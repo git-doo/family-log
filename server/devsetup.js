@@ -136,21 +136,21 @@ export async function openDeviceSetup({ member = '', name = '' } = {}) {
         </ol>
       </details>
 
-      ${store.me.perms && store.me.perms.ledger ? `<details class="card"><summary><h3>⑦ 가계부 — 새마을금고·삼성카드 문자 자동으로 받기 (SMS to URL Forwarder, 무료)</h3></summary>
+      ${store.me.perms && store.me.perms.ledger ? `<details class="card"><summary><h3>⑦ 가계부 — 카드·은행 문자 자동으로 받기 (문자판 앱이 아닐 때 · SMS to URL Forwarder, 무료)</h3></summary>
         <ol>
           <li>문자가 오면 우리 앱으로 바로 보내 주는 <b>무료·광고 없는</b> 앱이에요. Play 스토어에는 없어서 <b>Obtainium</b>(④에서 설치)으로 받아요.</li>
           <li><b>Obtainium</b> → 아래쪽 <b>Add App</b> → <b>App Source URL</b>에 아래 <b>앱 주소</b>를 붙여넣고 <b>Add</b> → <b>Install</b>. ('이 출처 허용' 창이 뜨면 켜요)</li>
           <li><b>SMS to URL Forwarder</b>를 열면 권한을 물어요 → <b>문자(SMS) 허용</b>, <b>알림 허용</b>을 눌러요.</li>
           <li>오른쪽 아래 <b>＋</b>(추가)를 눌러 규칙을 만들어요.
             ${tbl([
-              ['Sender (보낸 사람)', '<b>*</b> (별표 하나 = 모든 문자. 우리 서버가 새마을금고·삼성카드만 골라 저장해요)'],
+              ['Sender (보낸 사람)', '<b>*</b> (별표 하나 = 모든 문자. 우리 서버가 ⚙ 카드·은행 문자에서 고른 것만 골라 저장하고 나머지는 버려요. 다른 문자도 서버까지는 가니, 싫으면 카드사 번호만 넣어도 돼요)'],
               ['Webhook URL', '아래 <b>URL</b> (복사 버튼)'],
               ['Payload template (보내는 내용)', '처음 들어 있는 그대로 둬요 (<code>"text":"%text%"</code>가 들어 있으면 돼요)'],
               ['Headers · 나머지', '그대로 둬요'],
             ])}</li>
           <li><b>Save</b>(저장)를 누르고, 규칙 스위치가 켜져 있는지 봐요.</li>
           <li>휴대폰 <b>설정 → 애플리케이션 → SMS to URL Forwarder → 배터리 → '제한 없음'</b>. (자동 실행이 있으면 켜기)</li>
-          <li><b>확인</b>: 다음 새마을금고·삼성카드 문자가 오면, 우리 앱 가계부 <b>＋ 기록</b> 창 위 <b>📩 문자로 받은 내역</b>에 숫자가 생겨요. 서버가 잠깐 막혀도 앱이 최대 10번까지 다시 보내요.</li>
+          <li><b>확인</b>: 다음 카드·은행 문자가 오면, 우리 앱 가계부 <b>＋ 기록</b> 창 위 <b>📩 문자로 받은 내역</b>에 숫자가 생겨요. 서버가 잠깐 막혀도 앱이 최대 10번까지 다시 보내요.</li>
           <li>예전에 쓰던 <b>MacroDroid</b> 매크로는 꺼 두거나 지워도 돼요. (둘 다 켜져 있어도 같은 문자는 한 번만 들어가요)</li>
         </ol>
         <div class="kv">${row('앱 주소', 'https://github.com/bogkonstantin/android_income_sms_gateway_webhook')}${row('URL', `${base}/sms?key=${info.key}`)}</div>

@@ -20,22 +20,27 @@ class StartActivity : FormActivity() {
 
     private fun draw() {
         clear()
-        title("우리가족 기록장")
-        p("가족 일정·가계부·사진·건강을 한곳에 모으는 앱이에요. 우리 집 서버(무료 Cloudflare)에만 저장돼요.")
-        h("👪 가족에게 초대받았나요?")
-        p("관리자 폰의 ⚙ 설정 → 🔐 로그인·기기 → 초대 QR을 찍거나, 카톡으로 받은 초대 링크를 붙여 넣으세요.")
-        b("📷 초대 QR 찍기", primary = true) { startActivityForResultCompat() }
-        b("🔗 복사한 초대 링크 붙여넣기") { pasteLink() }
-        h("🆕 우리 집 서버를 새로 만들어요 (관리자)")
-        p("Cloudflare 무료 계정과 API 토큰만 있으면 앱이 서버를 대신 만들어 줘요. 처음 한 번, 10분쯤 걸려요.")
-        b("서버 만들기 시작") { startActivity(Intent(this, InstallActivity::class.java)) }
-        b("✅ 시작 전 준비 점검 (권한·배터리)") { startActivity(Intent(this, ChecklistActivity::class.java)) }
-        h("🔑 관리자인데 폰을 바꿨나요?")
-        p("서버 주소(…-api.…workers.dev)를 넣으면 복구 코드 화면이 열려요.")
-        val addr = input("https://family-log-api.내이름.workers.dev")
-        b("복구 코드로 들어가기") {
-            val base = baseOf(addr.text.toString())
-            if (base == null) toast("서버 주소를 확인해 주세요 (https:// 로 시작)") else open(base, "/recover")
+        title("우리가족 기록장", "가족 일정·가계부·사진·건강을 한곳에. 기록은 우리 집 서버(내 Cloudflare 무료 계정)에만 저장돼요.")
+        card {
+            h("👪 가족에게 초대받았어요")
+            p("관리자 폰의 ⚙ 설정 → 🔐 로그인·기기 → 초대 QR을 찍거나, 카톡으로 받은 초대 링크를 붙여 넣으세요.")
+            b("📷  초대 QR 찍기", primary = true) { startActivityForResultCompat() }
+            b("🔗  복사한 초대 링크 붙여넣기") { pasteLink() }
+        }
+        card {
+            h("🆕 우리 집 서버를 처음 만들어요")
+            p("관리자 한 명만 하면 돼요. Cloudflare 무료 계정과 API 토큰만 있으면 앱이 서버를 대신 만들어 줘요. (처음 한 번, 10분쯤)")
+            b("서버 만들기 시작", primary = true) { startActivity(Intent(this, InstallActivity::class.java)) }
+            b("✅  준비 점검 (알림·배터리·권한)") { startActivity(Intent(this, ChecklistActivity::class.java)) }
+        }
+        card {
+            h("🔑 관리자인데 폰을 바꿨어요")
+            p("서버 주소를 넣으면 '복구 코드' 화면이 열려요.")
+            val addr = input("family-log-api.내이름.workers.dev")
+            b("복구 코드로 들어가기") {
+                val base = baseOf(addr.text.toString())
+                if (base == null) toast("서버 주소를 확인해 주세요") else open(base, "/recover")
+            }
         }
     }
 

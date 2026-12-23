@@ -25,24 +25,34 @@ class InstallActivity : FormActivity() {
 
     private fun intro() {
         clear()
-        title("서버 만들기")
-        p("우리 집 기록은 내 Cloudflare 계정(무료)에만 저장돼요. 아래 1~3을 한 번만 하면, 나머지는 앱이 해요.")
-        h("1. Cloudflare 가입")
-        p("이메일로 가입하고 메일 인증까지 해 주세요. 이미 있으면 넘어가요.")
-        b("Cloudflare 가입 화면 열기") { web("https://dash.cloudflare.com/sign-up") }
-        h("2. R2(사진 창고) 켜기")
-        p("대시보드 왼쪽 메뉴 → R2 객체 저장소 → '구매(무료 플랜)'. 카드 등록을 물을 수 있지만, 무료 한도(10GB) 안에서는 돈이 나가지 않아요.")
-        b("R2 화면 열기") { web("https://dash.cloudflare.com/?to=/:account/r2/overview") }
-        h("3. API 토큰 만들기")
-        p("오른쪽 위 사람 모양 → 내 프로필 → API 토큰 → 토큰 생성 → '사용자 지정 토큰 만들기'.\n권한을 4줄 넣어요 (모두 '계정'):\n · Workers 스크립트 — 편집\n · D1 — 편집\n · Workers R2 저장소 — 편집\n · 계정 설정 — 읽기\n'요약으로 계속' → '토큰 생성' → 나온 토큰을 복사하세요.")
-        b("API 토큰 화면 열기") { web("https://dash.cloudflare.com/profile/api-tokens") }
-        h("4. 토큰 붙여넣기")
-        val tok = input("여기에 API 토큰 붙여넣기", secret = true)
-        p("토큰은 서버 업데이트·키 저장에도 쓰려고 내 서버의 비밀값으로만 보관해요. 다른 곳으로 보내지 않아요.", "#888888", 13f)
-        b("다음", primary = true) {
-            val t = tok.text.toString().trim()
-            if (t.length < 20) { toast("토큰을 붙여 넣어 주세요"); return@b }
-            checkToken(t)
+        title("서버 만들기", "우리 집 기록은 내 Cloudflare 계정(무료)에만 저장돼요. 아래 1~3을 한 번만 하면 나머지는 앱이 해요.")
+        card {
+            h("1️⃣  Cloudflare 가입")
+            p("이메일로 가입하고 메일 인증까지 해 주세요. 이미 있으면 넘어가요.")
+            b("가입 화면 열기") { web("https://dash.cloudflare.com/sign-up") }
+        }
+        card {
+            h("2️⃣  R2(사진 창고) 켜기")
+            p("대시보드 왼쪽 메뉴 → R2 객체 저장소 → 무료 플랜 '구매'.")
+            note("카드 등록을 물을 수 있지만, 무료 한도(10GB) 안에서는 돈이 나가지 않아요.")
+            b("R2 화면 열기") { web("https://dash.cloudflare.com/?to=/:account/r2/overview") }
+        }
+        card {
+            h("3️⃣  API 토큰 만들기")
+            p("오른쪽 위 사람 모양 → 내 프로필 → API 토큰 → 토큰 생성 → '사용자 지정 토큰 만들기'.")
+            note("권한 4줄 (모두 '계정'):\n · Workers 스크립트 — 편집\n · D1 — 편집\n · Workers R2 저장소 — 편집\n · 계정 설정 — 읽기", "#EAF1FD", "#1E4FA3")
+            p("'요약으로 계속' → '토큰 생성' → 나온 토큰을 복사하세요.")
+            b("API 토큰 화면 열기") { web("https://dash.cloudflare.com/profile/api-tokens") }
+        }
+        card {
+            h("4️⃣  토큰 붙여넣기")
+            val tok = input("여기에 API 토큰 붙여넣기", secret = true)
+            p("토큰은 서버 업데이트·키 저장에만 쓰려고 내 서버의 비밀값으로 보관해요.", "#8A93A3", 13f)
+            b("다음", primary = true) {
+                val t = tok.text.toString().trim()
+                if (t.length < 20) { toast("토큰을 붙여 넣어 주세요"); return@b }
+                checkToken(t)
+            }
         }
     }
 
