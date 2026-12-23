@@ -42,7 +42,13 @@ object Updater {
     private fun toast(a: Activity, s: String, long: Boolean = false) =
         a.runOnUiThread { Toast.makeText(a, s, if (long) Toast.LENGTH_LONG else Toast.LENGTH_SHORT).show() }
 
-    fun install(a: Activity, url: String) {
+    // 문자판은 업데이트도 문자판으로 (기본판 파일로 바뀌어 문자 받기가 사라지지 않게)
+    fun pick(url: String): String = if (!BuildConfig.HAS_SMS) url
+        else if (url.contains("/api/app/apk") && !url.contains("kind=")) url + (if (url.contains('?')) "&" else "?") + "kind=sms"
+        else url.replace("/FamilyLog.apk", "/FamilyLog-sms.apk")
+
+    fun install(a: Activity, url0: String) {
+        val url = pick(url0)
         if (busy && !stuck()) { report("download", 0, "이미 진행 중이에요. 잠시만 기다려 주세요"); return }
         pendingUrl = url
         if (Build.VERSION.SDK_INT >= 26 && !a.packageManager.canRequestPackageInstalls()) {

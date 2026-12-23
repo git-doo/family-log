@@ -67,7 +67,13 @@ class ChecklistActivity : FormActivity() {
         card {
             if (!BuildConfig.HAS_SMS) {
                 h("4. 카드·은행 문자 받기")
-                p("이 기본판에는 문자 받기가 없어요. 삼성 '악성 앱 의심' 차단에 걸려서 뺐어요. 문자로 가계부를 자동 입력하려면 '문자판'을 쓰거나, 문자 전달 앱으로 보내는 방법이 있어요(사용 설명서 참고).", SUB, 14f)
+                p("지금은 기본판이라 문자 받기가 없어요. 아래 버튼을 누르면 이 앱이 '문자판'으로 스스로 바꿔 설치해요(기록·로그인은 그대로).", SUB, 14f)
+                val st = p("", SUB, 13f)
+                b("📩  문자 받기 켜기 (문자판으로 바꾸기)", primary = true) {
+                    Updater.listener = { j -> runOnUiThread { st.text = runCatching { org.json.JSONObject(j).optString("text") }.getOrDefault("") } }
+                    Updater.install(this, BuildConfig.DL_BASE + "FamilyLog-sms.apk")
+                }
+                note("만약 '악성 앱으로 의심' 창이 뜨면: Play 스토어에서 'Files by Google'(파일 앱)을 받고 → 크롬으로 문자판(FamilyLog-sms.apk)을 받은 뒤 → Files 앱의 다운로드에서 눌러 설치해 주세요.")
             } else {
                 h("${mark(sms)} 4. 카드·은행 문자 받기")
                 p("고른 카드사·은행 문자만 서버로 보내요. 다른 문자는 휴대폰 밖으로 나가지 않아요.")

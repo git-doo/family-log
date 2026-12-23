@@ -1085,7 +1085,7 @@ async function extraApi(req, env, url, user) {
   // 범용판: 앱 새 버전은 GitHub 릴리스에서 (R2에 app/version.json이 없을 때)
   if ((p === "/api/app/version" || p === "/api/app/apk") && m === "GET" && (PUBLIC_CFG.releaseBase || PUBLIC_CFG.releaseRepo) && !(await env.MEDIA.head("app/version.json").catch(() => null))) {
     let base = ghBase();
-    if (p === "/api/app/apk") return Response.redirect(base + "FamilyLog.apk", 302);
+    if (p === "/api/app/apk") return Response.redirect(base + (url.searchParams.get("kind") === "sms" ? "FamilyLog-sms.apk" : "FamilyLog.apk"), 302);
     let cache = typeof caches < "u" ? caches.default : null, ck = new Request("https://cache.family-log/app-version");
     let hit = cache && (await cache.match(ck).catch(() => null));
     let v = hit ? await hit.json().catch(() => null) : null;

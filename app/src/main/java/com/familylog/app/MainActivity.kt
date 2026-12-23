@@ -195,6 +195,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         if (::web.isInitialized) { web.settings.textZoom = Prefs.textZoom(this); web.onResume() }
+        Updater.listener = { j -> runOnUiThread { if (::web.isInitialized) web.evaluateJavascript("window.__apkProgress&&window.__apkProgress($j)", null) } }
         Updater.resume(this)
         Punch.retryIfPending(this)
         // 헬스 커넥트는 앱이 열려 있을 때 읽는 게 가장 확실해요 (30분에 한 번)
