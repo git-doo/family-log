@@ -23,6 +23,13 @@ android {
     // 서명 키는 저장소에 없어요: GitHub Actions가 비밀값(KEYSTORE_B64, KEYSTORE_PASS)으로 release.jks를 만들어 줘요
     val ksFile = file("release.jks")
     val ksPass = System.getenv("KEYSTORE_PASS") ?: ""
+    // lite: 삼성 '악성 앱 의심' 차단에 걸리는 권한(문자 받기·접근성 서비스)을 뺀 기본판 / full: 모두 들어 있는 판
+    flavorDimensions += "kind"
+    productFlavors {
+        create("lite") { dimension = "kind"; buildConfigField("boolean", "HAS_SMS", "false") }
+        create("full") { dimension = "kind"; buildConfigField("boolean", "HAS_SMS", "true") }
+    }
+
     signingConfigs {
         create("release") {
             if (ksFile.exists() && ksPass.isNotEmpty()) {

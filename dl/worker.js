@@ -4,6 +4,7 @@
 // 받은 횟수는 날짜·파일별로 세요 (누가 받았는지는 남기지 않아요)
 const FILES = {
   "FamilyLog.apk": "application/vnd.android.package-archive",
+  "FamilyLog-sms.apk": "application/vnd.android.package-archive",
   "server.zip": "application/zip",
   "version.json": "application/json",
 };
@@ -48,7 +49,7 @@ export default {
         headers: {
           "content-type": FILES[name],
           "cache-control": name === "version.json" ? "no-cache" : "public, max-age=300",
-          ...(name === "FamilyLog.apk" ? { "content-disposition": 'attachment; filename="FamilyLog.apk"' } : {}),
+          ...(name.endsWith(".apk") ? { "content-disposition": `attachment; filename="${name}"` } : {}),
           "access-control-allow-origin": "*",
         },
       });

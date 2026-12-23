@@ -27,4 +27,4 @@ jobs:
           node -e "import('./server/track-worker.js').then(()=>console.log('track ok'))"
           node -e "import('./dl/worker.js').then(()=>console.log('dl ok'))"
       - name: 앱 화면 열어 보기 시험
-        run: gradle :app:testDebugUnitTest --no-daemon
+        run: gradle :app:testLiteDebugUnitTest --no-daemon

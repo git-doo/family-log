@@ -57,6 +57,10 @@ class ChecklistActivity : FormActivity() {
         if (!inst) b("이 출처 허용 켜기") { open(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))) }
 
         val sms = has(Manifest.permission.RECEIVE_SMS)
+        if (!BuildConfig.HAS_SMS) {
+            h("4. 카드·은행 문자 받기")
+            p("이 기본판에는 문자 받기가 없어요(삼성 '악성 앱 의심' 차단을 피하려고 뺐어요). 문자를 자동으로 넣고 싶으면 '문자판'을 설치하세요 — 사용 설명서 참고.", "#777777", 13f)
+        } else {
         h("${mark(sms)} 4. 카드·은행 문자 받기 (가계부 자동 입력)")
         p("고른 카드사·은행 문자만 서버로 보내요. 다른 문자는 휴대폰 밖으로 나가지 않아요.")
         if (!sms) {
@@ -65,6 +69,8 @@ class ChecklistActivity : FormActivity() {
                 p("'제한된 설정'이라며 허용이 안 되면: 아래 버튼 → 오른쪽 위 ⋮ → '제한된 설정 허용' → 지문/비밀번호 → 다시 위 버튼을 눌러 주세요.", "#C0392B", 13f)
                 b("앱 정보 열기 (제한된 설정 허용)") { appInfo() }
             }
+        }
+
         }
 
         h("${mark(healthOk)} 5. 수면·걸음 (헬스 커넥트)")
