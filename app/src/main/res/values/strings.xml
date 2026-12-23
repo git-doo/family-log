@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">우리가족 기록장</string>
+    <string name="settings_title">앱 설정</string>
+    <string name="widget_name">기록장 위젯</string>
+    <string name="widget_pick">위젯에 보여 줄 것</string>
+    <string name="volume_service">기록장 출퇴근 (볼륨키 두 번)</string>
+    <string name="volume_service_desc">볼륨 키를 위·아래 상관없이 빠르게 두 번 누르면 지금 시각을 출퇴근 후보로 보내요. 회사 입·출 시각(위치 기준) 30분 안쪽인 것만 근무 기록에 반영돼요. 다른 화면 내용은 읽지 않아요.</string>
+    <string name="punch_now">지금 출퇴근 기록</string>
+    <string name="wname_cal">일정 달력</string>
+    <string name="wdesc_cal">이번 달 일정·공휴일</string>
+    <string name="wname_work">근무 달력</string>
+    <string name="wdesc_work">날짜별 근무 시간·누적 %</string>
+    <string name="wname_health">헬스 달력</string>
+    <string name="wdesc_health">날짜별 걸음 수·수면</string>
+    <string name="wname_map">오늘 동선 지도</string>
+    <string name="wdesc_map">오늘 다닌 길 (15분마다)</string>
+    <string name="wname_today">오늘 요약</string>
+    <string name="wdesc_today">오늘 근무·걸음·수면·일정</string>
+    <string name="wname_punch">출퇴근 버튼</string>
+    <string name="wdesc_punch">누르면 지금 시각으로 입문·출문 기록</string>
+</resources>

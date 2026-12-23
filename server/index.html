@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>우리가족 기록장</title>
+<meta name="application-name" content="우리가족 기록장">
+<meta name="apple-mobile-web-app-title" content="우리가족 기록장">
+<script>/* 설정의 화면 모드(라이트·다크)를 그리기 전에 적용 */try{var t=JSON.parse(localStorage.getItem('theme')||'""');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}</script>
+<meta name="theme-color" content="#f5f6f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#11141b" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%93%92%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+/* ---------- 색과 글꼴 ----------
+   빨강 = 일요일·공휴일, 파랑 = 토요일 (한국 벽걸이 달력 관례)
+   청자색 = 버튼·오늘·수입, 황토색 = 가계부 */
+:root{
+  --paper:#f5f6f2; --sheet:#ffffff;
+  --ink:#1c2130; --ink-2:#596172; --ink-3:#8b92a0;
+  --rule:#e4e7e0; --rule-strong:#cdd2ca;
+  --sun:#d4363e; --sat:#2652c4;
+  --out:#b35900; /* 지출: 일요일·공휴일 빨강과 겹치지 않게 주황 */
+  --jade:#1f7a69; --jade-tint:#e0f0ea; --jade-ink:#ffffff;
+  --gold:#a8701a; --gold-tint:#f8eedb;
+  --warn:#a2490c; --warn-tint:#fbeee2;
+  --violet:#6a4fd1; --violet-tint:#ece7fb; --edit:#d9480f; --danger-ink:#a4261b; --danger-tint:#fde4e1;
+  --shadow:0 12px 32px rgba(18,26,38,.16);
+  --font-ui:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+  --font-num:"Barlow Condensed","IBM Plex Sans KR",system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#11141b; --sheet:#191e28;
+    --ink:#e6e9ef; --ink-2:#a7aebb; --ink-3:#6c7483;
+    --rule:#252b37; --rule-strong:#343c4b;
+    --sun:#ff6b6f; --sat:#80a3ff; --out:#f0a04b;
+    --jade:#4cc0a6; --jade-tint:#16352f; --jade-ink:#08201b;
+    --gold:#e0b45c; --gold-tint:#33291a;
+    --warn:#f0a36a; --warn-tint:#3a2618;
+    --violet:#b7a4ff; --violet-tint:#2a2442; --edit:#ff9f5a; --danger-ink:#ff8a80; --danger-tint:#3d1f22;
+    --shadow:0 12px 32px rgba(0,0,0,.55);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#11141b; --sheet:#191e28;
+  --ink:#e6e9ef; --ink-2:#a7aebb; --ink-3:#6c7483;
+  --rule:#252b37; --rule-strong:#343c4b;
+  --sun:#ff6b6f; --sat:#80a3ff; --out:#f0a04b;
+  --jade:#4cc0a6; --jade-tint:#16352f; --jade-ink:#08201b;
+  --gold:#e0b45c; --gold-tint:#33291a;
+  --warn:#f0a36a; --warn-tint:#3a2618;
+  --violet:#b7a4ff; --violet-tint:#2a2442; --edit:#ff9f5a; --danger-ink:#ff8a80; --danger-tint:#3d1f22;
+  --shadow:0 12px 32px rgba(0,0,0,.55);
+  color-scheme:dark;
+}
+
+/* ---------- 기본 ---------- */
+/* 지도(Leaflet): 위에 열리는 창보다 앞으로 튀어나오지 않게 가두고, 다크 모드에서는 지도 그림을 어둡게 */
+.leaflet-container{z-index:0;isolation:isolate}
+:root .leaflet-container .leaflet-bar a{background:var(--sheet);color:var(--ink);border-bottom-color:var(--rule)}
+:root .leaflet-container .leaflet-bar{border-color:var(--rule-strong)}
+:root .leaflet-container .leaflet-control-attribution{background:color-mix(in srgb,var(--sheet) 82%,transparent);color:var(--ink-3)}
+:root .leaflet-container .leaflet-control-attribution a{color:var(--ink-2)}
+:root .leaflet-tooltip{background:var(--sheet);color:var(--ink);border-color:var(--rule-strong)}
+:root .leaflet-tooltip-top::before{border-top-color:var(--sheet)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.82) contrast(.92) saturate(.55)}}
+:root[data-theme="dark"] .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.82) contrast(.92) saturate(.55)}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.55 var(--font-ui);-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere;
+  padding-bottom:calc(66px + env(safe-area-inset-bottom));-webkit-tap-highlight-color:transparent}
+body.sheet-open{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{line-height:1.3}
+.num{font-family:var(--font-num);font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+#app{max-width:1120px;margin:0 auto}
+.tab-panel{padding:10px 10px 28px}
+@media (min-width:600px){.tab-panel{padding:20px 24px 36px}}
+
+/* ---------- 아래 탭 ---------- */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(var(--n,5),1fr);
+  background:var(--sheet);border-top:1px solid var(--rule);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar button{appearance:none;border:0;background:none;min-height:62px;padding:8px 4px 9px;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:3px;font-size:12.5px;font-weight:600;color:var(--ink-3);cursor:pointer;position:relative}
+.tabbar svg{width:24px;height:24px}
+.tabbar.five{grid-template-columns:repeat(var(--n,5),1fr)}
+.tabbar.five button{font-size:11.5px;letter-spacing:-.02em;padding-left:1px;padding-right:1px}
+.tabbar.five button span{white-space:nowrap}
+@media (max-width:420px){.tabbar.five button{font-size:10.5px;letter-spacing:-.05em}.tabbar.five svg{width:22px;height:22px}}
+.tabbar [data-tab="med"][hidden]{display:none}
+.tabbar button[aria-selected="true"]{color:var(--jade)}
+.tabbar button[aria-selected="true"]::before{content:"";position:absolute;top:-1px;left:32%;right:32%;height:3px;border-radius:0 0 3px 3px;background:var(--jade)}
+
+/* ---------- 버튼과 입력 ---------- */
+.btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;padding:0 18px;
+  border:1px solid var(--rule-strong);border-radius:12px;background:var(--sheet);color:var(--ink);font-weight:600;cursor:pointer}
+.btn svg{width:19px;height:19px}
+.btn.primary{background:var(--jade);border-color:var(--jade);color:var(--jade-ink)}
+.btn.danger{color:var(--sun);border-color:var(--rule-strong);background:transparent}
+.btn.danger-fill{background:var(--sun);border-color:var(--sun);color:#fff}
+.btn:disabled{opacity:.55;cursor:default}
+.icon-btn{appearance:none;flex:0 0 auto;width:40px;height:40px;border:0;border-radius:999px;background:transparent;color:var(--ink-2);
+  display:inline-grid;place-items:center;cursor:pointer;padding:0}
+.icon-btn:hover{background:var(--rule)}
+.icon-btn svg{width:21px;height:21px}
+.form{display:grid;gap:16px}
+.field{display:grid;gap:6px;min-width:0}
+.field > span:first-child{font-size:13px;font-weight:600;color:var(--ink-2)}
+input,select,textarea{width:100%;min-height:48px;padding:10px 12px;border:1px solid var(--rule-strong);border-radius:12px;background:var(--sheet);color:var(--ink)}
+input[type="checkbox"]{width:20px;height:20px;min-height:0;accent-color:var(--jade);margin:0}
+textarea{min-height:88px;resize:vertical;line-height:1.5}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--jade);box-shadow:0 0 0 3px var(--jade-tint)}
+.check{display:inline-flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;min-height:36px}
+.seg{display:flex;gap:3px;padding:3px;border:1px solid var(--rule);border-radius:12px;background:var(--paper)}
+.seg button{appearance:none;flex:1;min-height:42px;border:0;border-radius:9px;background:transparent;color:var(--ink-2);font-weight:600;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--sheet);color:var(--ink);box-shadow:0 0 0 1px var(--rule-strong),0 1px 3px rgba(0,0,0,.08)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{appearance:none;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:5px 13px;border:1px solid var(--rule-strong);
+  border-radius:999px;background:var(--sheet);font-size:14px;cursor:pointer}
+.chip .dot{width:9px;height:9px;border-radius:50%;background:var(--c,var(--ink-3))}
+.chip[aria-pressed="true"]{border-color:var(--jade);background:var(--jade-tint)}
+.btn-row{display:flex;gap:8px}
+.btn-row .btn{flex:1}
+.hint{margin:0;font-size:13px;color:var(--ink-3)}
+.form-error{margin:0;padding:10px 12px;border-radius:10px;background:var(--warn-tint);color:var(--warn);font-size:14px}
+
+/* ---------- 누구 (가족/사람) ---------- */
+.who{display:inline-block;font-size:12.5px;line-height:1.5;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--ink);white-space:nowrap}
+.who.fam{background:var(--paper);color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--rule)}
+.who-row{display:flex;flex-wrap:wrap;gap:4px}
+.who-picker .chip.fam[aria-pressed="true"]{border-color:var(--ink-2);background:var(--paper)}
+.who-picker .chip[aria-pressed="true"]:not(.fam){border-color:var(--c);background:color-mix(in srgb,var(--c) 15%,var(--sheet))}
+.btn.sm{min-height:36px;padding:0 12px;border-radius:10px;font-size:14px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--ink-2)}
+.choose-list{display:grid;gap:8px}
+.req{font-style:normal;font-size:11px;font-weight:700;color:var(--sun);margin-left:4px;vertical-align:1px}
+.amt-out{color:var(--out)}
+.amt-in{color:var(--sat)}
+
+/* ---------- 목록 ---------- */
+.list{list-style:none;margin:0;padding:0}
+.row{appearance:none;display:flex;align-items:center;gap:12px;width:100%;padding:11px 0;border:0;border-bottom:1px solid var(--rule);
+  background:none;text-align:left;color:var(--ink);cursor:pointer}
+.row.static{cursor:default}
+.row-main{flex:1;min-width:0;display:grid;gap:1px}
+.row-main b{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.row-main small{font-size:13px;color:var(--ink-2)}
+.row-main small.memo{white-space:pre-line;color:var(--ink-3)}
+.row-emoji{flex:0 0 28px;font-size:22px;text-align:center}
+
+/* ---------- 아래에서 올라오는 시트 ---------- */
+.sheet-wrap{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet-backdrop{position:absolute;inset:0;background:rgba(12,16,24,.45);opacity:0;transition:opacity .18s ease}
+.sheet{position:relative;width:100%;max-width:640px;max-height:min(92vh,920px);display:flex;flex-direction:column;background:var(--sheet);
+  border-radius:20px 20px 0 0;box-shadow:var(--shadow);transform:translateY(28px);opacity:0;transition:transform .22s ease,opacity .18s ease;
+  padding-bottom:env(safe-area-inset-bottom);outline:none}
+.sheet-wrap.open .sheet-backdrop{opacity:1}
+.sheet-wrap.open .sheet{transform:none;opacity:1}
+.sheet-wrap.closing .sheet{transform:translateY(28px);opacity:0}
+.sheet-wrap.closing .sheet-backdrop{opacity:0}
+.sheet-grip{width:40px;height:4px;margin:8px auto 0;border-radius:2px;background:var(--rule-strong)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 8px 2px 20px}
+.sheet-head h2{margin:0;font-size:16px;font-weight:700}
+.sheet-body{overflow-y:auto;padding:6px 20px 22px;overscroll-behavior:contain}
+.sheet-small .sheet-body{padding-top:2px}
+.confirm-msg{margin:4px 0 18px;font-size:16px}
+@media (min-width:720px){
+  .sheet-wrap{align-items:center;padding:24px}
+  .sheet{border-radius:20px;max-height:88vh}
+  .sheet-grip{display:none}
+  .sheet-head{padding-top:12px}
+}
+@media (prefers-reduced-motion:reduce){.sheet,.sheet-backdrop{transition:none}}
+
+/* ---------- 알림 ---------- */
+#toast-root{position:fixed;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom));z-index:60;display:grid;justify-items:center;gap:8px;padding:0 12px;pointer-events:none}
+/* 아래에서 올라온 창이 열려 있으면 버튼을 가리지 않도록 위쪽에 */
+body.sheet-open #toast-root{bottom:auto;top:calc(10px + env(safe-area-inset-top))}
+.toast{pointer-events:auto;max-width:540px;display:flex;align-items:center;gap:14px;padding:11px 14px;border-radius:12px;background:var(--ink);color:var(--paper);font-size:14px;box-shadow:var(--shadow)}
+.toast button{appearance:none;border:0;background:none;color:var(--jade-tint);font-weight:700;cursor:pointer;padding:4px 2px;white-space:nowrap}
+
+/* ---------- 사진 크게 보기 ---------- */
+.viewer{position:fixed;inset:0;z-index:80;background:#05070b;display:grid;place-items:center}
+.viewer-stage{position:relative;width:100%;height:100%;overflow:hidden;touch-action:none}
+.viewer-item{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:56px 8px;box-sizing:border-box;will-change:transform}
+/* 사진 전체가 한 화면에 들어오게 (높이 기준을 화면 크기로 직접 잡아요) */
+.viewer-item img,.viewer-item video{display:block;max-width:calc(100vw - 16px);max-height:calc(100vh - 112px);max-height:calc(100dvh - 112px);width:auto;height:auto;object-fit:contain;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.viewer .icon-btn{position:absolute;z-index:2;color:#fff;background:rgba(255,255,255,.12);width:44px;height:44px}
+.viewer-close{top:calc(10px + env(safe-area-inset-top));right:10px}
+.viewer-prev{left:8px;top:50%;transform:translateY(-50%)}
+.viewer-next{right:8px;top:50%;transform:translateY(-50%)}
+.viewer-count{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;color:#cfd3da;font-size:16px}
+
+/* ---------- 준비 중 / 오류 ---------- */
+.soon{max-width:460px;margin:12vh auto 0;padding:0 8px;text-align:center}
+.soon h1{margin:6px 0 10px;font-size:26px}
+.soon p{margin:0;color:var(--ink-2)}
+.soon .soon-step{font-weight:600;color:var(--jade)}
+.panel-error{max-width:520px;margin:10vh auto 0;padding:0 8px}
+.panel-error h1{font-size:20px}
+.panel-error p{color:var(--ink-2);word-break:break-all}
+</style>
+</head>
+<body>
+<div id="splash" hidden><img alt="우리가족 기록장" decoding="async"></div>
+<style>#splash{position:fixed;inset:0;z-index:9999;background:#014334;display:flex;align-items:center;justify-content:center;transition:opacity .6s ease}#splash img{width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .35s ease}#splash img.on{opacity:1}#splash.out{opacity:0;pointer-events:none}#splash[hidden]{display:none}</style>
+<script>/* 여는 그림: 앱을 열 때마다, 그리고 잠깐(10초 이상) 나갔다 돌아올 때도 저장해 둔 사진 중 한 장을 골라 보여 줘요 */
+(function(){var el=document.getElementById('splash');var L=window.__splashList&&window.__splashList.length?window.__splashList:(window.__splash?[window.__splash]:[]);
+var pick=function(){var last='';try{last=localStorage.getItem('splashLast')||'';}catch(e){}var c=L.length>1?L.filter(function(s){return s!==last;}):L;var r=new Uint32Array(1);(window.crypto||{getRandomValues:function(x){x[0]=Math.random()*4294967296;return x;}}).getRandomValues(r);var s=c[r[0]%c.length];try{localStorage.setItem('splashLast',s);}catch(e){}return s;};
+var skip=false;try{skip=sessionStorage.getItem('splash')==='1';sessionStorage.removeItem('splash');}catch(e){}
+var img=el.firstChild,t0=0,done=true,tm=0;img.onload=function(){img.className='on';};
+function show(){if(!L.length)return;clearTimeout(tm);done=false;el.className='';img.className='';el.hidden=false;img.src=pick();if(img.complete&&img.naturalWidth)img.className='on';t0=Date.now();tm=setTimeout(hide,6000);}
+function hide(){if(done)return;done=true;setTimeout(function(){el.className='out';setTimeout(function(){if(done)el.hidden=true;},700);},Math.max(0,1200-(Date.now()-t0)));}
+window.__hideSplash=hide;el.addEventListener('click',hide);
+if(!skip)show();
+/* 사진 고르기·카메라처럼 앱 안에서 잠깐 다른 화면을 연 경우는 빼요 */
+var busyUntil=0,oc=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){if(this.type==='file')busyUntil=Date.now()+10*60*1000;return oc.apply(this,arguments);};
+document.addEventListener('click',function(e){var t=e.target;if(t&&t.closest&&t.closest('input[type=file],label'))busyUntil=Date.now()+10*60*1000;},true);
+window.__noSplashFor=function(ms){busyUntil=Date.now()+(ms||60000);};
+var hiddenAt=0;document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){hiddenAt=Date.now();return;}
+var away=hiddenAt?Date.now()-hiddenAt:0;var picked=Date.now()<busyUntil;busyUntil=0;if(away>=10000&&!picked){show();setTimeout(hide,1300);}});
+L.forEach(function(s){var p=new Image();p.src=s;});})();</script>
+<main id="app">
+  <section class="tab-panel" id="panel-schedule" data-tab="schedule" aria-label="일정/가계부"></section>
+  <section class="tab-panel" id="panel-weekly" data-tab="weekly" aria-label="스케쥴" hidden></section>
+  <section class="tab-panel" id="panel-trip" data-tab="trip" aria-label="여행일정" hidden></section>
+  <section class="tab-panel" id="panel-home" data-tab="home" aria-label="길찾기" hidden></section>
+  <section class="tab-panel" id="panel-med" data-tab="med" aria-label="의료비/쿠폰" hidden></section>
+  <section class="tab-panel" id="panel-scrap" data-tab="scrap" aria-label="스크랩" hidden></section>
+</main>
+
+<nav class="tabbar" role="tablist" aria-label="메뉴">
+  <button type="button" role="tab" data-tab="schedule" aria-selected="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.5" fill="currentColor" stroke="none"/></svg>
+    <span>일정/가계부</span>
+  </button>
+  <button type="button" role="tab" data-tab="weekly" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M9.2 9.5v11M14.8 9.5v11"/><path d="M5.8 12.5h1.6M11.2 15h1.6M16.6 13h1.6" stroke-width="2.6"/></svg>
+    <span>스케쥴</span>
+  </button>
+  <button type="button" role="tab" data-tab="trip" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="7" width="16" height="13" rx="2.5"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M9 7v13M15 7v13"/></svg>
+    <span>여행일정</span>
+  </button>
+  <button type="button" role="tab" data-tab="home" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg>
+    <span>길찾기</span>
+  </button>
+  <button type="button" role="tab" data-tab="med" aria-selected="false" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h11A2.5 2.5 0 0 1 20 7.5v1.8a2.7 2.7 0 0 0 0 5.4v1.8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5v-1.8a2.7 2.7 0 0 0 0-5.4z"/><path d="M12 9v6M9 12h6"/></svg>
+    <span>의료비/쿠폰</span>
+  </button>
+  <button type="button" role="tab" data-tab="scrap" aria-selected="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/><path d="M9.5 9h5M9.5 12h3.5"/></svg>
+    <span>스크랩</span>
+  </button>
+</nav>
+<script>/* 지난번에 메뉴가 5개였으면 처음부터 5개로 그려요 (4개 → 5개로 바뀌며 깜빡이지 않게) */
+try{var nv=document.querySelector('.tabbar');if(localStorage.getItem('tabs5')==='1'){nv.classList.add('five');nv.querySelector('[data-tab="med"]').hidden=false;}nv.style.setProperty('--n',nv.querySelectorAll('button:not([hidden])').length);}catch(e){}</script>
+
+<div id="sheet-root"></div>
+<div id="toast-root" aria-live="polite"></div>
+
+<script type="module">
+import { loadBootstrap, storageGet, storageSet, esc, toast, can, takeResumed, store, api, send, hiddenTabs } from './core.js';
+
+// 탭별 파일. 아직 올리지 않은 파일은 '준비 중'으로 보여 줍니다.
+const TABS = {
+  schedule: { file: './schedule.js', needs: ['core.js', 'schedule.js', 'ledger.js', 'places.js', 'map.js', 'weather.js', 'emoji.js', 'paste.js', 'pasteparse.js', 'record.js', 'reccalc.js', 'recstats.js', 'workstats.js', 'bankimport.js', 'bankparse.js', 'ledgerstats.js', 'camera.js', 'devsetup.js', 'shealthparse.js'] },
+  weekly: { file: './weekly.js', needs: ['core.js', 'weekly.js'], soon: { step: '9단계', title: '스케쥴', text: '가족의 요일별 고정 시간표가 이곳에 생겨요. 가족 전체를 한 번에 보거나 한 사람씩 볼 수 있어요.' } },
+  home: { file: './gohome.js', needs: ['core.js', 'gohome.js', 'map.js'] },
+  med: { file: './med.js', needs: ['core.js', 'med.js', 'medparse.js', 'camera.js'] },
+  scrap: { file: './scrap.js', needs: ['core.js', 'scrap.js'] },
+  trip: { file: './trip.js', needs: ['core.js', 'trip.js', 'tripmap.js', 'map.js'], soon: { step: '10단계', title: '여행일정', text: '여행계획을 만들면 세부일정과 지도(장소 찾기)가 이곳에 생기고, 일정 탭에도 함께 들어가요.' } },
+};
+const status = {};
+const tabs = Array.from(document.querySelectorAll('.tabbar [data-tab]'));
+
+async function fileExists(file) {
+  try {
+    const r = await fetch(file, { method: 'HEAD', cache: 'no-store' });
+    return r.ok;
+  } catch {
+    return false;
+  }
+}
+
+async function show(name) {
+  try {
+    await showTab(name);
+  } finally {
+    if (window.__hideSplash) window.__hideSplash(); // 첫 화면이 그려지면 여는 그림을 내려요
+  }
+}
+async function showTab(name) {
+  if (!TABS[name]) name = 'schedule';
+  if (name === 'med' && !can('ledger')) name = 'schedule'; // 의료비/쿠폰은 가계부 권한이 있는 사람만
+  if (name !== 'schedule' && store.settings && hiddenTabs().has(name)) name = 'schedule'; // 숨긴 탭
+  for (const t of tabs) t.setAttribute('aria-selected', String(t.dataset.tab === name));
+  for (const p of document.querySelectorAll('.tab-panel')) p.hidden = p.dataset.tab !== name;
+  storageSet('tab', name);
+  if (status[name]) return;
+  status[name] = 'loading';
+  const panel = document.getElementById('panel-' + name);
+  const tab = TABS[name];
+  try {
+    const mod = await import(tab.file);
+    await mod.mount(panel);
+    status[name] = 'ready';
+  } catch (err) {
+    if (tab.soon && !(await fileExists(tab.file))) {
+      panel.innerHTML = `<div class="soon"><p class="soon-step">${tab.soon.step}에서 만들어요</p><h1>${tab.soon.title}</h1><p>${tab.soon.text}</p></div>`;
+      status[name] = 'soon';
+    } else {
+      console.error(err);
+      // 어떤 파일이 R2에 없는지 알려 줍니다.
+      const missing = [];
+      for (const f of tab.needs || []) if (!(await fileExists('./' + f))) missing.push(f);
+      const why = missing.length
+        ? `R2 버킷에 <b>${missing.map(esc).join(', ')}</b> 파일이 없어요. 업로드한 뒤 새로고침해 주세요.`
+        : esc(err && err.message ? err.message : err);
+      panel.innerHTML = `<div class="panel-error"><h1>화면을 불러오지 못했어요</h1><p>${why}</p>
+        <button type="button" class="btn" onclick="location.reload()">새로고침</button></div>`;
+      status[name] = null;
+    }
+  }
+}
+
+for (const t of tabs) t.addEventListener('click', () => show(t.dataset.tab));
+
+try {
+  await loadBootstrap();
+} catch (err) {
+  toast(err.message, { sticky: true });
+}
+{
+  const five = can('ledger') && !hiddenTabs().has('med');
+  document.querySelector('.tabbar [data-tab="med"]').hidden = !five;
+  // 숨긴 탭 (⚙ → 탭 보이기·숨기기). 일정/가계부 탭은 항상 보여요.
+  window.__applyTabs = () => {
+    const hid = hiddenTabs();
+    for (const t of tabs) if (t.dataset.tab !== 'schedule' && t.dataset.tab !== 'med') t.hidden = hid.has(t.dataset.tab);
+    const med = document.querySelector('.tabbar [data-tab="med"]');
+    med.hidden = !(can('ledger') && !hid.has('med'));
+    const nv = document.querySelector('.tabbar');
+    nv.classList.toggle('five', document.querySelectorAll('.tabbar button:not([hidden])').length >= 5);
+    nv.style.setProperty('--n', document.querySelectorAll('.tabbar button:not([hidden])').length);
+    const cur = tabs.find((t) => t.getAttribute('aria-selected') === 'true');
+    if (cur && cur.hidden) show('schedule');
+  };
+  window.__applyTabs();
+  // 휴대폰 앱에 '받을 카드·은행 문자' 목록을 알려 줘요 (그 문자만 서버로 보내게)
+  try { if (window.LifeLogApp && window.LifeLogApp.setSmsFormats) window.LifeLogApp.setSmsFormats((store.settings && store.settings.sms_formats) || '[]'); } catch {}
+  // 새로 설치한 집(관리자 혼자)이면 처음 설정 도우미를 띄워요
+  if (store.me && store.me.admin && (store.members || []).length <= 1 && !storageGet('wizardSeen', ''))
+    api('/setup/status')
+      .then((s) => {
+        if (s.done) return;
+        storageSet('wizardSeen', '1');
+        import('./wizard.js').then((m) => m.openWizard());
+      })
+      .catch(() => {});
+  try {
+    localStorage.setItem('tabs5', five ? '1' : '0');
+  } catch {}
+}
+// R2에 더 새 worker.js가 올라와 있으면 앱을 열 때 저절로 배포하고 새로고침해요 (관리자만)
+//  · 파일을 올리는 중일 수 있어서, 올린 지 40초가 지나야 배포해요
+//  · 같은 버전은 10분에 한 번만 시도해요 (실패해도 계속 되풀이하지 않게)
+async function autoDeploy() {
+  if (!(store.me && store.me.admin)) return;
+  let st;
+  try {
+    st = await api('/admin/deploy/auto');
+  } catch {
+    return;
+  }
+  if (!st || !st.newer || !st.ready) return;
+  if (st.age < 40) return setTimeout(autoDeploy, (41 - st.age) * 1000);
+  const tried = storageGet('autoDeploy', null);
+  if (tried && tried.v === st.r2 && Date.now() - tried.at < 10 * 60 * 1000) return;
+  storageSet('autoDeploy', { v: st.r2, at: Date.now() });
+  toast(`새 서버 버전(${st.r2})이 올라와 있어서 배포하는 중이에요…`, { ms: 20000 });
+  try {
+    await api('/admin/deploy', send('POST', { target: 'api' }));
+  } catch (err) {
+    return toast(`자동 배포를 못 했어요: ${err.message} · ⚙ → 서버 업데이트에서 직접 눌러 주세요.`, { sticky: true });
+  }
+  for (let i = 0; i < 12; i++) {
+    await new Promise((r) => setTimeout(r, i ? 1500 : 1000));
+    try {
+      const b = await api(`/bootstrap?t=${Date.now()}`);
+      if (b && b.version && b.version !== store.version) break;
+    } catch {}
+  }
+  try {
+    sessionStorage.setItem('splash', '1');
+  } catch {}
+  location.reload();
+}
+setTimeout(autoDeploy, 1500);
+
+// 새 휴대폰 앱(APK)이 R2에 올라와 있으면 위에 '업데이트' 띠를 띄워요. 누르면 바로 내려받아 설치 화면이 떠요
+async function checkAppUpdate(force = false, autostart = false) {
+  try {
+    if (!force && sessionStorage.getItem('apkLater')) return;
+    // 이미 띠가 있으면 그대로 써요 (설정 화면 '최신 버전 설치' 버튼은 바로 시작)
+    const old = document.querySelector('[data-apkbar]');
+    if (old) {
+      if (autostart) old.querySelector('[data-u="go"]:not([disabled])')?.click();
+      return;
+    }
+    const v = await api('/app/version');
+    const code = (s) => Number(String(s || '').split('.').pop()) || 0;
+    const cur = String(window.LifeLogApp.version() || '');
+    if (!v || !v.version || code(v.version) <= code(cur)) return;
+    const canInstall = typeof window.LifeLogApp.installUpdate === 'function';
+    const bar = document.createElement('div');
+    bar.dataset.apkbar = '1';
+    bar.style.cssText = 'position:fixed;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:9000;background:#1f5f4a;color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:14px';
+    bar.innerHTML = `<div style="display:flex;gap:8px;align-items:center"><span style="flex:1">📱 새 앱 <b>${esc(v.version)}</b>이 있어요${v.notes ? `<br><small style="opacity:.85">${esc(String(v.notes).split('\n')[0].slice(0, 80))}</small>` : ''}</span>` +
+      (canInstall ? '<button type="button" data-u="go" style="border:0;border-radius:10px;background:#fff;color:#1f5f4a;font-weight:800;padding:8px 12px;white-space:nowrap">업데이트</button>' : '<a href="/api/app/apk" style="color:#fff;font-weight:800">받기</a>') +
+      '<button type="button" data-u="later" aria-label="나중에" style="border:0;background:none;color:#fff;font-size:18px;padding:4px 6px">✕</button></div>' +
+      '<div data-u="prog" hidden style="margin-top:8px"><div style="height:8px;border-radius:6px;background:rgba(255,255,255,.25);overflow:hidden"><i data-u="fill" style="display:block;height:100%;width:0;background:#fff;border-radius:6px;transition:width .3s"></i></div><small data-u="msg" style="display:block;margin-top:5px;opacity:.95"></small></div>';
+    const prog = bar.querySelector('[data-u="prog"]');
+    const fill = bar.querySelector('[data-u="fill"]');
+    const msg = bar.querySelector('[data-u="msg"]');
+    const go = bar.querySelector('[data-u="go"]');
+    let heard = false;
+    // 휴대폰 앱이 알려 주는 진행 상황: 받는 중 n% → 설치 준비 → 설치 확인 창
+    window.__apkProgress = (p) => {
+      heard = true;
+      prog.hidden = false;
+      const pct = Math.max(0, Math.min(100, Number(p.pct) || 0));
+      fill.style.width = `${p.stage === 'error' || p.stage === 'cancel' || p.stage === 'perm' ? 0 : pct}%`;
+      fill.style.background = p.stage === 'error' ? '#ffb4a8' : '#fff';
+      msg.textContent = `${p.stage === 'download' ? `${pct}% · ` : ''}${p.text || ''}`;
+      if (go) {
+        const again = p.stage === 'error' || p.stage === 'cancel' || p.stage === 'perm';
+        go.disabled = !again;
+        go.textContent = again ? '다시 시도' : p.stage === 'download' ? `${pct}%` : p.stage === 'confirm' ? '확인 창' : '설치 중…';
+      }
+    };
+    bar.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-u="go"],[data-u="later"]');
+      if (!b) return;
+      if (b.dataset.u === 'go') {
+        heard = false;
+        b.textContent = '시작…';
+        b.disabled = true;
+        prog.hidden = false;
+        fill.style.width = '0';
+        msg.textContent = '새 앱 파일을 받기 시작해요…';
+        window.LifeLogApp.installUpdate(`${location.origin}/api/app/apk`);
+        // 옛 버전 앱은 진행 상황을 못 알려 줘요
+        setTimeout(() => {
+          if (!heard) msg.textContent = '받는 중이에요. 지금 앱은 진행률을 알려 주지 못하는 버전이라, 잠시 뒤 설치 창이 뜰 때까지 기다려 주세요 (보통 10~30초)';
+        }, 4000);
+        return;
+      }
+      sessionStorage.setItem('apkLater', '1');
+      bar.remove();
+    });
+    document.body.appendChild(bar);
+    if (autostart) go?.click();
+  } catch {}
+}
+window.__checkAppUpdate = checkAppUpdate;
+
+// 안드로이드 앱(APK) 안에서 열렸으면: 기기 정보와 위젯 자료를 앱으로 보내요
+if (window.LifeLogApp) {
+  document.documentElement.classList.add('in-app');
+  import('./widgetfeed.js')
+    .then((m) => {
+      m.sendDevice();
+      m.feedSoon();
+      setTimeout(checkAppUpdate, 3000);
+      // 권한 설정 등으로 나갔다 오면 띠가 사라질 수 있어서, 돌아올 때 다시 확인해요
+      let lastApkCheck = Date.now();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState !== 'visible' || Date.now() - lastApkCheck < 60000) return;
+        lastApkCheck = Date.now();
+        checkAppUpdate();
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'hidden') m.feed();
+      });
+    })
+    .catch(() => {});
+}
+
+// 카톡 알림의 '앱에서 보기'(?tab=med)로 들어오면 그 탭부터
+{
+  const qt = new URLSearchParams(location.search).get('tab');
+  if (qt) history.replaceState(history.state, '', location.pathname + location.search.replace(/[?&]tab=[^&]*/, '').replace(/^&/, '?'));
+  await show(qt && TABS[qt] ? qt : storageGet('tab', 'schedule'));
+  // 잠깐 다른 앱에 갔다 와서 새로 불렸으면 보던 위치로 스크롤
+  const sc = takeResumed('scroll');
+  if (sc && !qt)
+    requestAnimationFrame(() => {
+      if (sc.win) window.scrollTo(0, sc.win);
+      const p = document.querySelector('.tab-panel:not([hidden])');
+      if (p && sc.panel) p.scrollTop = sc.panel;
+    });
+}
+// 자동 팝업: 새 문자 → 가계부 입력 창, 새 달 → 지난달 요약
+import('./popups.js').then((m) => m.startPopups()).catch(() => {});
+</script>
+</body>
+</html>
