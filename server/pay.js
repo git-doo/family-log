@@ -1086,6 +1086,55 @@ function openRates(year) {
 
 // ---------- 급여명세서 ----------
 // 근거 모으기 (계약서·전월 근무·작년 원천징수·작년 명세서·직전 명세서)
+// ---------- 성과인센티브 소득세: '지급대상기간이 있는 상여' 법정 계산 (소득세법 시행령 제194조) ----------
+//   (이번 상여 + 그 기간의 월급여·다른 상여) ÷ 개월 수 → 간이세액 × 개월 수 − 그 기간에 이미 뗀 소득세
+//   기간을 어떻게 잡는지 회사마다 달라서, 몇 가지 방식으로 지난 성과인센티브를 다시 계산해 실제와 가장 잘 맞는 방식을 골라요.
+const PERF_WAYS = [
+  { id: 'year', label: '귀속연도 1~12월(월급여+다른 상여)', pick: (d, x, y) => slipYear(d.data, d.key) === y },
+  { id: 'yearReg', label: '귀속연도 1~12월(월급여만)', pick: (d, x, y) => slipYear(d.data, d.key) === y && d.data.type === 'regular' },
+  { id: 'last12', label: '지급일 전 12개월(월급여+다른 상여)', pick: (d, x) => d.key < x && d.key >= `${Number(x.slice(0, 4)) - 1}${x.slice(4)}` },
+  { id: 'last12Reg', label: '지급일 전 12개월(월급여만)', pick: (d, x) => d.key < x && d.key >= `${Number(x.slice(0, 4)) - 1}${x.slice(4)}` && d.data.type === 'regular' },
+];
+function perfTaxBy(way, date, year, bonus, cfg, exceptKey) {
+  const list = docs('slip').filter((d) => d.key !== exceptKey && d.data.type !== 'perf' && way.pick(d, date, year));
+  const regN = list.filter((d) => d.data.type === 'regular').length;
+  if (regN < 6) return null; // 월급여 명세서가 너무 적으면 계산 안 해요
+  const n = 12;
+  const S = list.reduce((a, d) => a + sum(d.data.earn || []), 0);
+  const paid = list.reduce((a, d) => a + (Number(((d.data.tax || []).find((t) => t.k === 'it') || {}).amt) || 0), 0);
+  const per = incomeTax(date, (S + bonus) / n, cfg, rateFor(Number(date.slice(0, 4))));
+  if (per == null) return null;
+  return { it: floor10(Math.max(0, per * n - paid)), regN, S, paid };
+}
+function perfTaxModel(date, year, cfg) {
+  if (!cfg || !cfg.family) return null;
+  const past = docs('slip')
+    .filter((d) => d.data.type === 'perf' && d.key < date)
+    .map((d) => ({ d, earn: sum(d.data.earn || []), it: Number(((d.data.tax || []).find((t) => t.k === 'it') || {}).amt) || 0 }))
+    .filter((x) => x.earn > 0 && x.it > 0);
+  let best = null;
+  for (const w of PERF_WAYS) {
+    const checks = past.map((x) => {
+      const r = perfTaxBy(w, x.d.key, slipYear(x.d.data, x.d.key), x.earn, cfg, x.d.key);
+      return r ? { key: x.d.key, real: x.it, calc: r.it, err: Math.abs(r.it - x.it) / x.it } : null;
+    });
+    if (past.length && checks.some((c) => !c)) continue;
+    const worst = checks.length ? Math.max(...checks.map((c) => c.err)) : 1;
+    if (!best || worst < best.worst) best = { w, checks, worst };
+  }
+  if (!best) return null;
+  const ok = best.worst <= 0.03;
+  const show = best.checks.map((c) => `${c.key.slice(0, 7)} 실제 ${won(c.real)} · 계산 ${won(c.calc)} (${(c.err * 100).toFixed(1)}%)`).join(' / ');
+  return {
+    ok,
+    calc: (bonus) => {
+      const r = perfTaxBy(best.w, date, year, bonus, cfg, null);
+      return r ? r.it : null;
+    },
+    note: `법정 계산 · ${best.w.label}${show ? ` · 지난 성과인센티브로 확인: ${show}` : ''}${ok ? '' : ' · 실제와 차이가 커서 추정이에요'}`,
+  };
+}
+
 async function slipContext(type, date) {
   const y = Number(date.slice(0, 4));
   const m = Number(date.slice(5, 7));
@@ -1199,7 +1248,12 @@ async function slipContext(type, date) {
       r = 0.2;
       why = '상여 기본 20%';
     }
-    if (r != null && r > 0 && r < 0.6) {
+    const pm = type === 'perf' && P.tax && P.tax.family ? perfTaxModel(date, ruleYear('perf', date), P.tax) : null;
+    if (pm) {
+      ctx.perfTax = pm;
+      ctx.notes.it = pm.note;
+    } else if (type === 'perf') ctx.notes.it = P.tax && P.tax.family ? '명세서 보고 직접 넣어요 (월급여 명세서가 6개월 넘게 있어야 계산해요)' : '⚙ 소득세 기준(가족 수·자녀)을 넣으면 법정 방식으로 계산해요. 지금은 직접 넣어요';
+    else if (r != null && r > 0 && r < 0.6) {
       ctx.bonusRate = r;
       ctx.notes.it = `급여 합계 × ${(r * 100).toFixed(r === 0.2 ? 0 : 2)}% (10원 미만 버림) · ${why}${type === 'perf' ? ' · 금액이 다르면 실제와 달라질 수 있어요(추정)' : ''}`;
     } else ctx.notes.it = '명세서 보고 직접 넣어요';
@@ -1302,7 +1356,7 @@ async function openSlip(doc, newType) {
         }
   }
   if (doc && T.rate) ctx.payRate = d0.rate;
-  const AUTO = new Set(['base', 'fot', 'conv', 'ot', 'hol', 'night', 'bonus', 'target', 'perf', 'np', 'hi', 'hi2', 'ltc', 'ltc2', 'pen', 'pen_co', 'lt', 'ei', ...(ctx.taxCfg || ctx.bonusRate ? ['it'] : [])]);
+  const AUTO = new Set(['base', 'fot', 'conv', 'ot', 'hol', 'night', 'bonus', 'target', 'perf', 'np', 'hi', 'hi2', 'ltc', 'ltc2', 'pen', 'pen_co', 'lt', 'ei', ...(ctx.taxCfg || ctx.bonusRate || ctx.perfTax ? ['it'] : [])]);
   const isAuto = (k) => AUTO.has(k) && !manual.has(k) && (k in autoValues(type, vals, ctx) || k === 'lt' || k === 'ei' || k === 'it');
   // 저장된 명세서는 연 그대로 보여 줘요: 근거(근무·계약서)는 '자동값 다시'를 눌러야, 지방소득세·고용보험은 값을 고칠 때 다시 계산해요
   let autoLive = !doc;
@@ -1320,6 +1374,10 @@ async function openSlip(doc, newType) {
       if (t != null) vals.it = t;
     }
     if (ctx.bonusRate && !manual.has('it')) vals.it = floor10(secs.earn.reduce((a, k) => a + (Number(vals[k]) || 0), 0) * ctx.bonusRate);
+    if (ctx.perfTax && !manual.has('it')) {
+      const t = ctx.perfTax.calc(secs.earn.reduce((a, k) => a + (Number(vals[k]) || 0), 0));
+      if (t != null) vals.it = t;
+    }
     const ch = chainValues(vals, secs.earn, secs.other, ctx.rate);
     if (!manual.has('lt')) vals.lt = ch.lt;
     if (!manual.has('ei') && secs.ded.includes('ei')) vals.ei = ch.ei;
