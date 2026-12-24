@@ -1179,7 +1179,31 @@ async function slipContext(type, date) {
     ctx.taxCal = taxCalib(P.tax);
     const n = kidsAt(date, P.tax.kids);
     ctx.notes.it = `간이세액표 · 가족 ${P.tax.family}명${n ? ` · 8~20세 자녀 ${n}명` : ''} · ${P.tax.pct || 100}%${ctx.taxCal ? ` · ${Number(ctx.taxCal.date.slice(5, 7))}월 명세서로 보정` : ''} (월급여 합계 기준)`;
-  } else ctx.notes.it = type === 'regular' ? '⚙ 소득세 기준(가족 수·자녀)을 넣으면 간이세액표로 계산해요. 지금은 직접 넣어요' : '명세서 보고 직접 넣어요';
+  } else if (type !== 'regular') {
+    // 상여(목표·성과인센티브, 연차수당 등) 소득세: 같은 종류의 지난 명세서에서 실제로 떼인 비율을 그대로 써요.
+    // 삼성전자는 목표인센티브·연차수당 등에 20%(10원 미만 버림)를 떼요(2024~2026 명세서 확인). 성과인센티브는 금액에 따라 달라서 '추정'이에요.
+    const prev = docs('slip')
+      .filter((x) => x.data.type === type && x.key < date && type !== 'custom')
+      .sort((a, b) => (a.key < b.key ? 1 : -1))
+      .find((x) => (x.data.tax || []).some((t) => t.k === 'it' && Number(t.amt) > 0) && (x.data.earn || []).some((e) => Number(e.amt) > 0));
+    let r = null;
+    let why = '';
+    if (prev) {
+      const earn = (prev.data.earn || []).reduce((a2, e) => a2 + (Number(e.amt) || 0), 0);
+      const it = Number((prev.data.tax || []).find((t) => t.k === 'it').amt) || 0;
+      r = it / earn;
+      if (Math.abs(r - 0.2) < 0.0015) r = 0.2; // 10원 버림 때문에 생기는 작은 차이는 20%로
+      r = Math.round(r * 10000) / 10000;
+      why = `${prev.key.slice(0, 4)}년 ${Number(prev.key.slice(5, 7))}월 ${(TYPES[type] || {}).label || ''} 명세서 비율 ${(r * 100).toFixed(r === 0.2 ? 0 : 2)}%`;
+    } else if (type !== 'perf' && type !== 'custom') {
+      r = 0.2;
+      why = '상여 기본 20%';
+    }
+    if (r != null && r > 0 && r < 0.6) {
+      ctx.bonusRate = r;
+      ctx.notes.it = `급여 합계 × ${(r * 100).toFixed(r === 0.2 ? 0 : 2)}% (10원 미만 버림) · ${why}${type === 'perf' ? ' · 금액이 다르면 실제와 달라질 수 있어요(추정)' : ''}`;
+    } else ctx.notes.it = '명세서 보고 직접 넣어요';
+  } else ctx.notes.it = '⚙ 소득세 기준(가족 수·자녀)을 넣으면 간이세액표로 계산해요. 지금은 직접 넣어요';
   return ctx;
 }
 
@@ -1278,7 +1302,7 @@ async function openSlip(doc, newType) {
         }
   }
   if (doc && T.rate) ctx.payRate = d0.rate;
-  const AUTO = new Set(['base', 'fot', 'conv', 'ot', 'hol', 'night', 'bonus', 'target', 'perf', 'np', 'hi', 'hi2', 'ltc', 'ltc2', 'pen', 'pen_co', 'lt', 'ei', ...(ctx.taxCfg ? ['it'] : [])]);
+  const AUTO = new Set(['base', 'fot', 'conv', 'ot', 'hol', 'night', 'bonus', 'target', 'perf', 'np', 'hi', 'hi2', 'ltc', 'ltc2', 'pen', 'pen_co', 'lt', 'ei', ...(ctx.taxCfg || ctx.bonusRate ? ['it'] : [])]);
   const isAuto = (k) => AUTO.has(k) && !manual.has(k) && (k in autoValues(type, vals, ctx) || k === 'lt' || k === 'ei' || k === 'it');
   // 저장된 명세서는 연 그대로 보여 줘요: 근거(근무·계약서)는 '자동값 다시'를 눌러야, 지방소득세·고용보험은 값을 고칠 때 다시 계산해요
   let autoLive = !doc;
@@ -1295,6 +1319,7 @@ async function openSlip(doc, newType) {
       const t = incomeTax(d0.date, secs.earn.reduce((a, k) => a + (Number(vals[k]) || 0), 0), ctx.taxCfg, ctx.rate, ctx.taxCal);
       if (t != null) vals.it = t;
     }
+    if (ctx.bonusRate && !manual.has('it')) vals.it = floor10(secs.earn.reduce((a, k) => a + (Number(vals[k]) || 0), 0) * ctx.bonusRate);
     const ch = chainValues(vals, secs.earn, secs.other, ctx.rate);
     if (!manual.has('lt')) vals.lt = ch.lt;
     if (!manual.has('ei') && secs.ded.includes('ei')) vals.ei = ch.ei;
