@@ -1090,16 +1090,43 @@ function openRates(year) {
 //   (이번 상여 + 그 기간의 월급여·다른 상여) ÷ 개월 수 → 간이세액 × 개월 수 − 그 기간에 이미 뗀 소득세
 //   기간을 어떻게 잡는지 회사마다 달라서, 몇 가지 방식으로 지난 성과인센티브를 다시 계산해 실제와 가장 잘 맞는 방식을 골라요.
 const PERF_WAYS = [
+  { id: 'annual', label: '연말정산 방식(귀속연도 1년 결정세액 − 이미 뗀 세금)' },
   { id: 'year', label: '귀속연도 1~12월(월급여+다른 상여)', pick: (d, x, y) => slipYear(d.data, d.key) === y },
   { id: 'yearReg', label: '귀속연도 1~12월(월급여만)', pick: (d, x, y) => slipYear(d.data, d.key) === y && d.data.type === 'regular' },
   { id: 'last12', label: '지급일 전 12개월(월급여+다른 상여)', pick: (d, x) => d.key < x && d.key >= `${Number(x.slice(0, 4)) - 1}${x.slice(4)}` },
   { id: 'last12Reg', label: '지급일 전 12개월(월급여만)', pick: (d, x) => d.key < x && d.key >= `${Number(x.slice(0, 4)) - 1}${x.slice(4)}` && d.data.type === 'regular' },
+  // 지급대상기간이 없는 상여로 볼 때: 지급한 해 1월 1일 ~ 지급일 (1월에 주면 1개월)
+  { id: 'ytd', label: '지급한 해 1월~지급일(월급여+다른 상여)', n: (x) => Number(x.slice(5, 7)), min: 1, pick: (d, x) => d.key < x && d.key.slice(0, 4) === x.slice(0, 4) },
+  { id: 'ytdReg', label: '지급한 해 1월~지급일(월급여만)', n: (x) => Number(x.slice(5, 7)), min: 1, pick: (d, x) => d.key < x && d.key.slice(0, 4) === x.slice(0, 4) && d.data.type === 'regular' },
 ];
+// 연말정산 방식: 귀속연도 1년 총급여(이번 성과인센티브 포함)로 결정세액을 다시 계산 − 그해 이미 뗀 소득세
+//   공제는 명세서로 알 수 있는 것만: 근로소득공제, 기본공제(가족 수 × 150만), 국민연금·건강·장기요양·고용보험, 근로소득세액공제, 자녀세액공제, 표준세액공제(13만)
+function annualTax(year, G, ins, family, kids) {
+  const E = Math.min(20e6, G <= 5e6 ? G * 0.7 : G <= 15e6 ? 3.5e6 + (G - 5e6) * 0.4 : G <= 45e6 ? 7.5e6 + (G - 15e6) * 0.15 : G <= 100e6 ? 12e6 + (G - 45e6) * 0.05 : 14.75e6 + (G - 100e6) * 0.02);
+  const taxable = Math.max(0, G - E - 1.5e6 * family - ins);
+  const t = yearTax(taxable);
+  const lim = G <= 33e6 ? 740000 : G <= 70e6 ? Math.max(660000, 740000 - (G - 33e6) * 0.008) : G <= 120e6 ? Math.max(500000, 660000 - (G - 70e6) * 0.5) : Math.max(200000, 500000 - (G - 120e6) * 0.5);
+  const work = Math.min(lim, t <= 1.3e6 ? t * 0.55 : 715000 + (t - 1.3e6) * 0.3);
+  const kid = !kids ? 0 : year >= 2025 ? (kids === 1 ? 250000 : 550000 + (kids - 2) * 400000) : kids === 1 ? 150000 : 350000 + (kids - 2) * 300000;
+  return Math.max(0, t - work - kid - 130000);
+}
+function perfTaxAnnual(date, year, bonus, cfg, exceptKey) {
+  const list = docs('slip').filter((d) => d.key !== exceptKey && d.key < (exceptKey || '9999') && slipYear(d.data, d.key) === year && d.data.type !== 'perf');
+  const regN = list.filter((d) => d.data.type === 'regular').length;
+  if (regN < 6) return null;
+  const S = list.reduce((a, d) => a + sum(d.data.earn || []), 0);
+  const paid = list.reduce((a, d) => a + (Number(((d.data.tax || []).find((t) => t.k === 'it') || {}).amt) || 0), 0);
+  const ins = list.reduce((a, d) => a + (d.data.ded || []).filter((x) => ['np', 'hi', 'ltc', 'hi2', 'ltc2', 'ei'].includes(x.k)).reduce((b, x) => b + (Number(x.amt) || 0), 0), 0);
+  const kids = kidsAt(`${year}-12-31`, cfg.kids);
+  const due = annualTax(year, S + bonus, ins, cfg.family, kids);
+  return { it: floor10(Math.max(0, due - paid)), regN, S, paid, ins };
+}
 function perfTaxBy(way, date, year, bonus, cfg, exceptKey) {
+  if (way.id === 'annual') return perfTaxAnnual(date, year, bonus, cfg, exceptKey);
   const list = docs('slip').filter((d) => d.key !== exceptKey && d.data.type !== 'perf' && way.pick(d, date, year));
   const regN = list.filter((d) => d.data.type === 'regular').length;
-  if (regN < 6) return null; // 월급여 명세서가 너무 적으면 계산 안 해요
-  const n = 12;
+  const n = way.n ? way.n(date) : 12;
+  if (regN < (way.min || 6)) return null; // 월급여 명세서가 너무 적으면 계산 안 해요
   const S = list.reduce((a, d) => a + sum(d.data.earn || []), 0);
   const paid = list.reduce((a, d) => a + (Number(((d.data.tax || []).find((t) => t.k === 'it') || {}).amt) || 0), 0);
   const per = incomeTax(date, (S + bonus) / n, cfg, rateFor(Number(date.slice(0, 4))));
@@ -1113,13 +1140,15 @@ function perfTaxModel(date, year, cfg) {
     .map((d) => ({ d, earn: sum(d.data.earn || []), it: Number(((d.data.tax || []).find((t) => t.k === 'it') || {}).amt) || 0 }))
     .filter((x) => x.earn > 0 && x.it > 0);
   let best = null;
+  const all = [];
   for (const w of PERF_WAYS) {
     const checks = past.map((x) => {
       const r = perfTaxBy(w, x.d.key, slipYear(x.d.data, x.d.key), x.earn, cfg, x.d.key);
-      return r ? { key: x.d.key, real: x.it, calc: r.it, err: Math.abs(r.it - x.it) / x.it } : null;
+      return r ? { key: x.d.key, real: x.it, calc: r.it, err: Math.abs(r.it - x.it) / x.it, S: r.S, paid: r.paid, n: w.n ? w.n(x.d.key) : 12, regN: r.regN } : null;
     });
     if (past.length && checks.some((c) => !c)) continue;
     const worst = checks.length ? Math.max(...checks.map((c) => c.err)) : 1;
+    all.push(`${w.label}: ${checks.map((c) => `${c.key.slice(2, 7)} 계산 ${won(c.calc)} (${c.n}개월·월급여 ${c.regN}장·합계 ${won(c.S)}·기납부 ${won(c.paid)})`).join(', ')}`);
     if (!best || worst < best.worst) best = { w, checks, worst };
   }
   if (!best) return null;
@@ -1131,7 +1160,7 @@ function perfTaxModel(date, year, cfg) {
       const r = perfTaxBy(best.w, date, year, bonus, cfg, null);
       return r ? r.it : null;
     },
-    note: `법정 계산 · ${best.w.label}${show ? ` · 지난 성과인센티브로 확인: ${show}` : ''}${ok ? '' : ' · 실제와 차이가 커서 추정이에요'}`,
+    note: `법정 계산 · ${best.w.label}${show ? ` · 지난 성과인센티브로 확인: ${show}` : ''}${ok ? '' : ` · 실제와 차이가 커서 추정이에요 · [방식별 계산] ${all.join(' | ')}`}`,
   };
 }
 
