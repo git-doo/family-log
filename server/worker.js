@@ -1517,6 +1517,19 @@ async function setupApi(req, env, url, user) {
     } catch (e) { return json3({ error: `키를 저장하지 못했어요: ${e.message}` }, 502); }
     return json3({ ok: true, note: "저장했어요. 몇 초 뒤부터 적용돼요." });
   }
+  // 위치·건강·문자를 받는 track 서버가 켜져 있는지 확인하고, 꺼져 있으면(workers.dev 주소 꺼짐) 켜요
+  if (p === "/api/setup/track" && m === "GET") {
+    let track = url.origin.replace(/-api(?=[.-])/, "-track");
+    let probe = async () => { try { let r = await fetch(track + "/version", { headers: { "user-agent": "family-log" } }); let j = await r.json().catch(() => null); return !!(j && j.version); } catch { return false; } };
+    if (await probe()) return json3({ ok: true, track });
+    if (!(cfToken(env) && cfAccount(env))) return json3({ ok: false, track, error: "track 서버에 닿지 않아요 (Cloudflare 토큰이 없어서 자동으로 켤 수 없어요)" });
+    let script = env.SCRIPT_TRACK || DEPLOY_TARGETS.track.script, tried = [];
+    for (let path of [`/workers/scripts/${script}/subdomain`, `/workers/services/${script}/environments/production/subdomain`]) {
+      try { await cfApi(env, path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ enabled: true, previews_enabled: false }) }); tried.push(path + " ok"); break; } catch (e) { tried.push(path + " " + e.message); }
+    }
+    for (let i = 0; i < 5; i++) { await new Promise((r) => setTimeout(r, 2000)); if (await probe()) return json3({ ok: true, fixed: true, track }); }
+    return json3({ ok: false, track, tried, error: "track 서버를 켜 봤지만 아직 닿지 않아요. 1~2분 뒤 다시 확인해 주세요." });
+  }
   if (p === "/api/setup/done" && m === "POST") { await auPut(env, "_wizard_done", "1"); return json3({ ok: true }); }
   return json3({ error: "없는 주소예요." }, 404);
 }

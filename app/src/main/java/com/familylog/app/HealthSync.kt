@@ -73,7 +73,7 @@ object HealthSync {
         if (sleep.length() == 0 && steps.length() == 0 && hr.length() == 0) { sp.edit().putLong("hc_last", now.epochSecond).apply(); return "새 기록 없음" }
         val body = JSONObject().put("sleep", sleep).put("steps", steps).put("heart_rate", hr).put("source", "familylog-app").toString()
         val res = Net.request("$track/health", "POST", body, Net.bearer(key))
-        if (!res.ok) return "보내지 못했어요 (${res.code})"
+        if (!res.ok) return "보내지 못했어요 (${res.code}${if (res.code < 0) " 서버에 닿지 않음: " + res.body.take(80) else ""})"
         sp.edit().putLong("hc_last", now.epochSecond).apply()
         return "보냈어요: 수면 ${sleep.length()} · 걸음 ${steps.length()} · 심박 ${hr.length()}"
     }

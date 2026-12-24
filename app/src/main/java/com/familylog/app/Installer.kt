@@ -179,6 +179,11 @@ class Installer(private val token: String, private val say: (String) -> Unit) {
         uploadWorker(trackName, files.getValue("track-worker.js"), trackBindings())
         uploadWorker(apiName, files.getValue("worker.js"), apiBindings())
         schedules(apiName, listOf("*/10 * * * *", "0 23 * * *", "0 19 * * *"))
+        // workers.dev 주소 켜기는 가끔 조용히 실패해요: 상태를 다시 확인해서 꺼져 있으면 한 번 더
+        for (n in listOf(trackName, apiName)) runCatching {
+            val st = cf("/accounts/$account/workers/scripts/$n/subdomain") as? JSONObject
+            if (st?.optBoolean("enabled", true) == false) cf("/accounts/$account/workers/scripts/$n/subdomain", "POST", JSONObject().put("enabled", true).put("previews_enabled", false).toString().toByteArray())
+        }
         say("다 됐어요! 서버가 켜질 때까지 잠깐 기다려요…")
     }
 

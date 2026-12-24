@@ -358,6 +358,15 @@ try {
   window.__applyTabs();
   // 휴대폰 앱에 '받을 카드·은행 문자' 목록을 알려 줘요 (그 문자만 서버로 보내게)
   try { if (window.LifeLogApp && window.LifeLogApp.setSmsFormats) window.LifeLogApp.setSmsFormats((store.settings && store.settings.sms_formats) || '[]'); } catch {}
+  // 관리자 앱: 하루 한 번 track 서버(위치·건강·문자 받는 곳)가 켜져 있는지 확인하고 꺼져 있으면 켜요
+  if (store.me && store.me.admin && window.LifeLogApp && storageGet('trackCheck', '') !== new Date().toDateString())
+    api('/setup/track')
+      .then((r) => {
+        if (r.ok) storageSet('trackCheck', new Date().toDateString());
+        if (r.fixed) toast('위치·건강·문자 받는 서버를 켰어요');
+        else if (!r.ok) toast(r.error || 'track 서버에 닿지 않아요', { sticky: true });
+      })
+      .catch(() => {});
   // 새로 설치한 집(관리자 혼자)이면 처음 설정 도우미를 띄워요
   if (store.me && store.me.admin && (store.members || []).length <= 1 && !storageGet('wizardSeen', ''))
     api('/setup/status')
