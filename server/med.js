@@ -137,6 +137,11 @@ const SORTS = [
   ['abc', 'ㄱㄴㄷ'],
   ['amt', '금액'],
 ];
+const addDaysStr = (d, k) => {
+  const t = new Date(d + 'T00:00:00Z');
+  t.setUTCDate(t.getUTCDate() + k);
+  return t.toISOString().slice(0, 10);
+};
 let cpQuery = '';
 let panel = null;
 let coupons = [];
@@ -308,7 +313,7 @@ function coState(c) {
   const cs = companySupport(c, patientKind(c));
   if (!feat('samsung') && !c.co_date && !(c.co_received > 0)) return { cls: 'off hide-co', text: '', todo: false, cs }; // 삼성전자 기능을 끄면 회사 청구는 안 보여요
   if (c.co_skip) return { cls: 'off', text: '회사 · 안 함', todo: false, cs };
-  if (c.co_received > 0) return { cls: 'done', text: `회사 · 받음 ${won(c.co_received)}원`, todo: false, cs };
+  if (c.co_received > 0) return { cls: 'done', text: `회사 · ${c.co_got ? `${fmtD(c.co_got)} ` : ''}받음 ${won(c.co_received)}원`, todo: false, cs };
   if (c.co_date) return { cls: 'wait', text: `회사 · ${fmtD(c.co_date)} 청구함${cs.support ? ` (${won(cs.support)}원)` : ''}`, todo: true, cs };
   if (!cs.ok) return { cls: 'off', text: `회사 · 대상 아님`, todo: false, cs };
   return { cls: 'todo', text: `회사 · 청구 가능 ${won(cs.support)}원 (세후)`, todo: true, cs };
@@ -1294,7 +1299,10 @@ function openMedForm(c, files = [], opts = {}) {
       <div class="grid2">
         <label class="field"><span>청구한 날</span><input name="co_date" type="date"></label>
         <label class="field"><span>받은 금액</span><input name="co_received" class="money" inputmode="numeric" placeholder="0"></label>
+        <label class="field"><span>입금된 날</span><input name="co_got" type="date"></label>
+        <div class="field"><span>&nbsp;</span><button type="button" class="btn" data-act="co-pick">💰 '전자의료비' 입금에서 고르기</button></div>
       </div>
+      <p class="hint co-linked"></p>
       <label class="ck"><input type="checkbox" name="co_skip"> 회사에 청구하지 않아요</label>
       </div>
       <h3>🛡 실비 청구</h3>
@@ -1320,7 +1328,7 @@ function openMedForm(c, files = [], opts = {}) {
   };
   for (const [k] of [...MONEY_FIELDS, ...NP_ITEMS]) setField(k, st[k]);
   setField('discount', st.discount);
-  for (const k of [...TEXT_FIELDS, 'co_date', 'co_received', 'co_skip', 'ins_company', 'ins_date', 'ins_received', 'ins_skip', 'memo']) setField(k, st[k]);
+  for (const k of [...TEXT_FIELDS, 'co_date', 'co_received', 'co_got', 'co_skip', 'ins_company', 'ins_date', 'ins_received', 'ins_skip', 'memo']) setField(k, st[k]);
   bindMoney(f);
 
   // 수진자: 가족 칩 + 이름
@@ -1346,6 +1354,8 @@ function openMedForm(c, files = [], opts = {}) {
     for (const k of TEXT_FIELDS) o[k] = el(k).value.trim();
     o.co_date = el('co_date').value;
     o.co_received = toNum(el('co_received').value);
+    o.co_got = el('co_got').value;
+    o.co_ledger = st.co_ledger || '';
     o.co_skip = el('co_skip').checked ? 1 : 0;
     o.ins_company = el('ins_company').value.trim();
     o.ins_date = el('ins_date').value;
@@ -1524,7 +1534,45 @@ function openMedForm(c, files = [], opts = {}) {
     }
     calc();
   });
+  const coLinked = () => {
+    const p = f.querySelector('.co-linked');
+    if (p) p.textContent = st.co_ledger ? '가계부 입금 내역과 연결돼 있어요.' : '';
+  };
+  coLinked();
   f.addEventListener('click', async (e) => {
+    // 🏢 회사 의료비: 가계부의 '전자의료비' 입금 중에서 골라 받은 금액·입금된 날 채우기
+    const cp = e.target.closest('[data-act="co-pick"]');
+    if (cp) {
+      const from = el('co_date').value || el('paid_date').value || el('date_from').value || addDaysStr(todayStr(), -180);
+      let rows = [];
+      try {
+        rows = await busy(cp, () => api(`/ledger?from=${addDaysStr(from, -3)}&to=${addDaysStr(todayStr(), 1)}`));
+      } catch (err) {
+        return toast(err.message);
+      }
+      const hits = (Array.isArray(rows) ? rows : rows.rows || [])
+        .filter((r) => r.type === 'income' && /전자\s*의료비/.test(`${r.title || ''} ${r.memo || ''} ${r.merchant || ''}`))
+        .sort((a, b) => (a.date < b.date ? 1 : -1));
+      if (!hits.length) return toast(`${from} 이후 가계부에 '전자의료비' 입금이 없어요. 은행 내역을 먼저 가져와 주세요.`, { ms: 4000 });
+      const used = new Map(claims.filter((c) => c.co_ledger && c.id !== st.id).map((c) => [c.co_ledger, c]));
+      const k = await chooseSheet(
+        '회사에서 들어온 의료비 입금을 골라 주세요. 받은 금액과 입금된 날이 채워져요.',
+        hits.slice(0, 30).map((r) => {
+          const u = used.get(r.id);
+          return { key: r.id, label: `${r.date.slice(5).replace('-', '/')} · ${won(r.amount)}원${u ? ` · (이미 ${u.patient || ''} ${u.hospital || ''} 청구에 연결)` : ''}`, primary: !u };
+        }),
+        { title: '💰 전자의료비 입금' },
+      );
+      if (!k) return;
+      const r = hits.find((x) => x.id === k);
+      el('co_received').value = won(r.amount);
+      el('co_got').value = r.date;
+      st.co_ledger = r.id;
+      coLinked();
+      el('co_received').dispatchEvent(new Event('input', { bubbles: true }));
+      toast(`${r.date.slice(5).replace('-', '/')} ${won(r.amount)}원을 넣었어요`);
+      return;
+    }
     const rm = e.target.closest('[data-rm]');
     if (rm) {
       e.stopPropagation();
