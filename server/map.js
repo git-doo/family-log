@@ -108,6 +108,11 @@ const CSS = `
 .mc-date{font-weight:700;font-size:15px}
 .mc-picker{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
 .mc-info{margin:4px 0 6px;font-size:13px;color:var(--ink-2)}
+.mc-loc{width:44px;height:44px;border:0;border-radius:12px;background:#fff;color:#495057;box-shadow:0 1px 5px rgba(0,0,0,.3);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.mc-loc svg{width:24px;height:24px}
+.mc-loc.on{color:#12b886}
+.mc-loc.busy svg{animation:mcLocSpin 1s linear infinite}
+@keyframes mcLocSpin{to{transform:rotate(360deg)}}
 .mc-view{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
 .mc-play{display:grid;gap:6px;margin:0 0 8px;padding:8px 10px;border:1px solid var(--rule);border-radius:12px;background:var(--sheet)}
 .mc-play .r1{display:flex;align-items:center;gap:8px}
@@ -355,6 +360,32 @@ export async function mountMap(box) {
   let hasRoute = false;
   let follow = false;
   let followMe = false; // 📍 내 위치로를 누르면 내가 움직이는 대로 지도가 따라가요
+  // 지도 오른쪽 아래 '내 위치' 버튼: 누르면 지금 위치로 바로 가고, 초록이면 따라가는 중
+  let locBtn = null;
+  const LocCtl = L.Control.extend({
+    options: { position: 'bottomright' },
+    onAdd() {
+      const b = L.DomUtil.create('button', 'mc-loc');
+      b.type = 'button';
+      b.title = '내 위치로 바로 가기';
+      b.setAttribute('aria-label', '내 위치로 바로 가기');
+      b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>';
+      L.DomEvent.disableClickPropagation(b);
+      L.DomEvent.on(b, 'click', (e) => {
+        L.DomEvent.preventDefault(e);
+        const hb = box.querySelector('[data-view="here"]');
+        if (hb) hb.click();
+      });
+      locBtn = b;
+      return b;
+    },
+  });
+  new LocCtl().addTo(map);
+  const markLoc = (busy) => {
+    if (!locBtn) return;
+    locBtn.classList.toggle('on', followMe);
+    locBtn.classList.toggle('busy', !!busy);
+  };
   // 지도는 날짜를 바꿔도 지금 보고 있는 자리·배율을 그대로 둬요. 동선 전체는 버튼으로만.
   let positioned = false;
   let routePts = [];
@@ -841,12 +872,18 @@ export async function mountMap(box) {
     }
     // 📍 내 위치로: 저장된 값 말고 지금 GPS를 새로 받아요. 누른 뒤로는 움직이면 지도가 따라가요(손으로 지도를 밀면 멈춰요)
     followMe = true;
-    if (here) map.setView([here.lat, here.lng], Math.max(map.getZoom(), 15));
+    markLoc(true);
+    if (here) map.setView([here.lat, here.lng], Math.max(map.getZoom(), 16));
     findHere(true).then((h) => {
+      markLoc(false);
       here = h || here;
+      if (!here) {
+        followMe = false;
+        markLoc(false);
+      }
       if (!here) return toast('위치를 쓸 수 없어요. 앱의 위치 권한을 확인해 주세요.');
       showHere();
-      map.setView([here.lat, here.lng], Math.max(map.getZoom(), 15));
+      map.setView([here.lat, here.lng], Math.max(map.getZoom(), 16));
     });
   });
   // 주변 식당: 왼쪽 카카오, 오른쪽 TMAP. 반경 원과 번호 점을 지도에 같이 그려요.
@@ -1053,7 +1090,10 @@ export async function mountMap(box) {
     if (watchId != null) navigator.geolocation.clearWatch(watchId);
     watchId = null;
   };
-  map.on('dragstart', () => (followMe = false));
+  map.on('dragstart', () => {
+    followMe = false;
+    markLoc(false);
+  });
   const onVis = () => {
     if (!alive()) {
       stopWatch();
