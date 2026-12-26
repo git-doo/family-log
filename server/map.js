@@ -354,6 +354,7 @@ export async function mountMap(box) {
   }
   let hasRoute = false;
   let follow = false;
+  let followMe = false; // 📍 내 위치로를 누르면 내가 움직이는 대로 지도가 따라가요
   // 지도는 날짜를 바꿔도 지금 보고 있는 자리·배율을 그대로 둬요. 동선 전체는 버튼으로만.
   let positioned = false;
   let routePts = [];
@@ -806,21 +807,22 @@ export async function mountMap(box) {
 
   // 지금 위치: 지도 가운데(그날 동선이 없을 때)와 주변 식당 기준
   const foodList = $('.mc-flist', box);
-  const findHere = () =>
+  const findHere = (fresh) =>
     new Promise((resolve) => {
       if (!navigator.geolocation) return resolve(null);
       navigator.geolocation.getCurrentPosition(
-        (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
+        (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, at: Date.now() }),
         () => resolve(null),
-        { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
+        { enableHighAccuracy: true, timeout: 12000, maximumAge: fresh ? 0 : 60000 }
       );
     });
   const showHere = () => {
     hereLayer.clearLayers();
     if (!here) return;
     // 내 지금 위치: 동선(파랑)·가족(분홍)과 헷갈리지 않게 초록 + 연한 테두리
+    if (here.acc > 25 && here.acc < 3000) L.circle([here.lat, here.lng], { radius: here.acc, stroke: false, fillColor: '#12b886', fillOpacity: 0.1, interactive: false }).addTo(hereLayer);
     L.circleMarker([here.lat, here.lng], { radius: 14, stroke: false, fillColor: '#12b886', fillOpacity: 0.18, interactive: false }).addTo(hereLayer);
-    L.circleMarker([here.lat, here.lng], { radius: 7, color: '#ffffff', weight: 2.5, fillColor: '#12b886', fillOpacity: 1 }).bindTooltip('내 지금 위치').addTo(hereLayer);
+    L.circleMarker([here.lat, here.lng], { radius: 7, color: '#ffffff', weight: 2.5, fillColor: '#12b886', fillOpacity: 1 }).bindTooltip(`내 지금 위치${here.at ? ` · ${new Date(here.at).toTimeString().slice(0, 5)}` : ''}${here.acc ? ` · 오차 약 ${Math.round(here.acc)}m` : ''}`).addTo(hereLayer);
     if (!positioned) lookAt([here.lat, here.lng]);
   };
   box.addEventListener('click', (e) => {
@@ -837,9 +839,12 @@ export async function mountMap(box) {
       else toast('이 날은 동선이 없어요');
       return;
     }
-    findHere().then((h) => {
+    // 📍 내 위치로: 저장된 값 말고 지금 GPS를 새로 받아요. 누른 뒤로는 움직이면 지도가 따라가요(손으로 지도를 밀면 멈춰요)
+    followMe = true;
+    if (here) map.setView([here.lat, here.lng], Math.max(map.getZoom(), 15));
+    findHere(true).then((h) => {
       here = h || here;
-      if (!here) return toast('위치를 쓸 수 없어요. 브라우저의 위치 권한을 확인해 주세요.');
+      if (!here) return toast('위치를 쓸 수 없어요. 앱의 위치 권한을 확인해 주세요.');
       showHere();
       map.setView([here.lat, here.lng], Math.max(map.getZoom(), 15));
     });
@@ -1027,6 +1032,52 @@ export async function mountMap(box) {
   if (here) lookAt([here.lat, here.lng]);
   await load();
   showHere();
+  // 실시간: 지도를 보고 있는 동안 내 초록 점은 GPS가 바뀔 때마다 바로 옮기고,
+  // 오늘 동선·가족 마지막 위치는 1분마다 서버에서 새로 받아요. 지도를 닫거나 화면이 꺼지면 멈춰요.
+  let watchId = null;
+  const alive = () => document.body.contains(map.getContainer());
+  const startWatch = () => {
+    if (watchId != null || !navigator.geolocation) return;
+    watchId = navigator.geolocation.watchPosition(
+      (p) => {
+        if (!alive()) return stopWatch();
+        here = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, at: Date.now() };
+        showHere();
+        if (followMe) map.panTo([here.lat, here.lng], { animate: true });
+      },
+      () => {},
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 }
+    );
+  };
+  const stopWatch = () => {
+    if (watchId != null) navigator.geolocation.clearWatch(watchId);
+    watchId = null;
+  };
+  map.on('dragstart', () => (followMe = false));
+  const onVis = () => {
+    if (!alive()) {
+      stopWatch();
+      document.removeEventListener('visibilitychange', onVis);
+      return;
+    }
+    if (document.hidden) stopWatch();
+    else {
+      startWatch();
+      if (day === dayNow() && !playing) load();
+    }
+  };
+  document.addEventListener('visibilitychange', onVis);
+  startWatch();
+  const tick = setInterval(() => {
+    if (!alive()) {
+      clearInterval(tick);
+      stopWatch();
+      return;
+    }
+    if (document.hidden || playing || day !== dayNow()) return;
+    if (box.querySelector('[data-stay].on') || box.querySelector('.mc-stays-d[open]')) return; // 머문 곳을 보고 있을 땐 그대로
+    load();
+  }, 60000);
   loadFood();
   setTimeout(() => map.invalidateSize(), 300);
   // 폴드를 접고 펼치면 정사각형 크기가 바뀌어서 지도를 다시 맞춰요

@@ -438,7 +438,7 @@ export const hiddenTabs = () => {
   const mine = storageGet('my_tabs_hidden', '');
   return new Set(mine ? parse(mine) : parse(store.settings && store.settings.tabs_hidden));
 };
-export const APP_VERSION = '2026.12.25-c';
+export const APP_VERSION = '2026.12.26-a';
 
 export const store = {
   me: { email: '', admin: false, member_id: '', name: '', perms: { ledger: false, route: false, edit: false, health: false } },
