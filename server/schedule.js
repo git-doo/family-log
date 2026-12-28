@@ -750,7 +750,34 @@ function renderStrip() {
 
 /* ================= ⚙ 설정: 긴 칸은 접어 두기 ================= */
 // 제목을 누르면 펼쳐져요. 펼친 칸은 이 휴대폰에 기억해요(다음에 열 때도 펼쳐진 채로).
-const FOLD = ['여는 그림', '문제 알림', '무료 사용량', '키즈워치 연결', '키즈노트 연결', '카톡 월간 요약', '가족 구성원', '카드·계좌', '카드 정산 기간', '구글 시트 저장', '서버 업데이트', '내 휴대폰 연결', '앱 버전'];
+const FOLD = ['로그인·기기', '카드·은행 문자', '기능·탭 보이기', '공휴일 표시', '처음 설정 도우미', '전체 내려받기', '휴대폰 달력 연동', '로그인한 계정', '내 맞춤', '여는 그림', '문제 알림', '무료 사용량', '키즈워치 연결', '키즈노트 연결', '카톡 월간 요약', '가족 구성원', '카드·계좌', '카드 정산 기간', '구글 시트 저장', '서버 업데이트', '내 휴대폰 연결', '앱 버전'];
+// 설정 단순하게: 자주 쓰는 칸만 위에 두고, 나머지는 맨 아래 '더 보기' 안에 모아요
+const MORE = ['무료 사용량', '키즈노트 연결', '카드·계좌', '카드 정산 기간', '공휴일 표시', '구글 시트 저장', '처음 설정 도우미', '전체 내려받기', '서버 업데이트', '휴대폰 달력 연동', '내 휴대폰 연결', '로그인한 계정', '여는 그림', '내 맞춤', '앱 버전'];
+function simplifySettings(root) {
+  const secs = $$(':scope > .set-sec', root).filter((s) => {
+    const h = s.querySelector('h3');
+    const t = h ? h.textContent : '';
+    if (t.includes('문제 알림')) return !store.alerts; // 알림이 없으면 안쪽으로
+    return MORE.some((k) => t.includes(k));
+  });
+  if (!secs.length) return;
+  const d = document.createElement('details');
+  d.className = 'set-more';
+  let open = {};
+  try {
+    open = JSON.parse(storageGet('setOpen', '{}')) || {};
+  } catch {}
+  d.open = !!open['더 보기'];
+  d.innerHTML = '<summary><h3>🛠 더 보기 <small class="fold-note">관리·고급 설정</small></h3></summary><div class="set-more-body"></div>';
+  d.addEventListener('toggle', () => {
+    open['더 보기'] = d.open;
+    storageSet('setOpen', JSON.stringify(open));
+  });
+  const body = d.lastElementChild;
+  for (const s of secs) body.appendChild(s);
+  const rep = $(':scope > .rep-sec', root);
+  root.insertBefore(d, rep || null);
+}
 function foldSettings(root) {
   let open = {};
   try {
@@ -1522,6 +1549,7 @@ async function openSettings() {
       ? '관리자 · 가계부·근무를 포함해 모두 볼 수 있어요 (동선·헬스는 각자 자기 것만)'
       : `${store.me.name || '가족'} · ${can('edit') ? '기록(등록·수정·삭제)과 ' : '보기만 가능 · '}볼 수 있는 것: ${['일정', '장소', can('ledger') ? '가계부' : '', can('route') ? '내 동선·헬스' : ''].filter(Boolean).join(', ')}`;
     sheet.body.innerHTML = `
+      ${window.LifeLogApp ? `<div class="set-quick">${window.LifeLogApp.openChecklist ? '<button type="button" class="btn" data-act="app-check">✅ 준비 점검</button>' : ''}<button type="button" class="btn" data-act="app-settings">📱 휴대폰 앱 설정</button></div>` : ''}
       ${admin ? '<section class="set-sec alert-sec"><h3>⚠️ 문제 알림</h3><div class="alert-box"><p class="hint">확인 중…</p></div></section>' : ''}
       ${admin ? '<section class="set-sec usage-sec"><h3>📊 무료 사용량</h3><div class="usage-box"><p class="hint">확인 중…</p></div></section>' : ''}
       ${admin && feat('kidsnote') ? '<section class="set-sec kn-sec"><h3>🏫 키즈노트 연결</h3><div class="kn-box"><p class="hint">확인 중…</p></div></section>' : ''}
@@ -1627,7 +1655,6 @@ async function openSettings() {
       </section>` : ''}
       <section class="set-sec">
         <h3>앱 버전</h3>
-        ${window.LifeLogApp && window.LifeLogApp.openChecklist ? `<button type="button" class="btn wide" data-act="app-check" style="margin-bottom:8px">✅ 준비 점검 (알림·배터리·문자·헬스 커넥트)</button>` : ''}
         ${window.LifeLogApp ? `<button type="button" class="btn wide" data-act="app-settings" style="margin-bottom:8px">📱 휴대폰 앱 설정 (글자 크기·위치 기록·볼륨키 출퇴근·위젯)</button>` : /Android/i.test(navigator.userAgent) ? `<a class="btn wide primary" href="/api/app/apk" download="LifeLog.apk" style="margin-bottom:6px;display:block;text-align:center;text-decoration:none">📱 안드로이드 앱 받기 (위젯·볼륨키 출퇴근)</a><p class="muted" style="margin:0 0 10px;font-size:12px">받은 파일을 눌러 설치하세요. 'Play 프로텍트' 경고가 뜨면 '세부정보 → 무시하고 설치'를 누르면 돼요.</p>` : ''}
         <div class="ver-list" style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px">
           <span>화면</span><b>${esc(APP_VERSION)}</b>
@@ -1638,8 +1665,19 @@ async function openSettings() {
           ${store.session && store.session.exp ? `<span>로그인 유지 (API)</span><b>${loginSpan(store.session)}${store.session.app ? ` <small>앱 ${esc(store.session.app)}</small>` : ''}</b><span>로그인 유지 (첫 화면)</span><b class="ver-page">확인 중…</b>` : ''}
         </div>
         <p class="hint ver-note">${store.version && store.version !== APP_VERSION ? '⚠️ 화면과 서버 버전이 달라요. R2에 올린 뒤 배포를 눌렀는지, 앱을 새로고침했는지 확인해 주세요.' : '화면과 서버가 같으면 잘 올라간 거예요. 수신 Worker는 바뀐 때만 배포해서 날짜가 더 예전일 수 있어요.'}</p>
-      </section>`;
+      </section>
+      ${admin ? '<section class="set-sec cu-sec"><h3>🎨 내 맞춤</h3><div class="cu-box"><p class="hint">확인 중…</p></div></section>' : ''}
+      <section class="set-sec rep-sec"><button type="button" class="btn wide" data-act="report">💬 문제·제안 보내기</button></section>`;
     foldSettings(sheet.body);
+    import('./mine.js')
+      .then((m) => {
+        const cb = $('.cu-box', sheet.body);
+        if (cb) m.mountCustomBox(cb);
+        const more = $('.set-more-body', sheet.body) || sheet.body;
+        m.renderCustomSettings(more);
+      })
+      .catch(() => {});
+    simplifySettings(sheet.body);
     drawSplash();
     // 휴대폰 앱 최신 버전·계정 ID (자동 업데이트 설정에 써요)
     api(window.LifeLogApp && typeof window.LifeLogApp.healthSync === 'function' ? '/app/version?app=family' : '/app/version')
@@ -1723,6 +1761,10 @@ async function openSettings() {
       try {
         window.LifeLogApp.openChecklist();
       } catch {}
+      return;
+    }
+    if (e.target.closest('[data-act="report"]')) {
+      import('./mine.js').then((m) => m.openReport());
       return;
     }
     if (e.target.closest('[data-act="app-settings"]')) {
@@ -2188,11 +2230,23 @@ const CSS = `
 .cal-nav .icon-btn.emo{font-size:18px;line-height:1}
 .cal-title{flex:none}
 .cal-month{white-space:nowrap}
+/* 화면 높이가 낮으면(가로 폰) 큰 달 글씨·칸 높이를 줄여 달력이 더 보이게 */
+@media (max-height:520px) and (orientation:landscape){.cal-month-num{font-size:38px}.cal-month-unit{font-size:16px}.cal-head{padding:2px 2px 6px}.day{min-height:64px}}
 .cal-nav{flex-wrap:nowrap;min-width:0}
 /* 좁은 폰: 버튼 줄이 화면보다 길면 두 줄로 (화면이 옆으로 밀려 ⚙가 잘리던 문제) */
 @media (max-width:470px){.cal-head{align-items:flex-end}.cal-nav{flex:1 1 0;flex-wrap:wrap;justify-content:flex-end;row-gap:4px}}
 @media (max-width:430px){.cal-nav .icon-btn{width:34px;min-width:34px}.cal-nav .today-btn{padding:0 10px}}
 .cal-nav .today-btn{white-space:nowrap}
+.set-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:0 0 14px}
+.set-quick .btn{min-height:46px;font-weight:700}
+.set-more{margin:14px 0 6px;border-top:1px solid var(--rule);padding-top:6px}
+.set-more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:8px 0}
+.set-more>summary::-webkit-details-marker{display:none}
+.set-more>summary h3{margin:0;font-size:16px}
+.set-more>summary::after{content:'⌄';font-size:20px;color:var(--ink-3);transition:transform .2s}
+.set-more[open]>summary::after{transform:rotate(180deg)}
+.set-more-body{padding-left:2px}
+.rep-sec{margin-top:10px}
 .cal-legend{display:flex;justify-content:flex-end;gap:12px;margin:6px 2px 0;font-size:12px;color:var(--ink-3)}
 .cal-legend span{display:inline-flex;align-items:center;gap:3px}
 .cal-legend .lg-cam{color:var(--jade)}

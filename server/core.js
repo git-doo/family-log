@@ -165,9 +165,11 @@ async function apiInner(path, opts = {}) {
 
 // ---------- 문제 알림: 화면에서 난 오류를 관리자에게 보내요 (한 번 켜진 화면에서 같은 내용은 한 번, 최대 10건) ----------
 const reported = new Set();
+export const recentErrors = []; // '문제·제안 보내기'에 붙이는 최근 오류 (이 화면에서 난 것만)
 export function reportError(kind, msg, detail = '') {
   try {
     const m = String(msg || '').slice(0, 400);
+    if (m && recentErrors.length < 10 && !recentErrors.some((x) => x.msg === m)) recentErrors.push({ kind, msg: m, at: Date.now() });
     if (!m || reported.has(m) || reported.size >= 10) return;
     reported.add(m);
     fetch('/api/errlog', {
@@ -439,7 +441,7 @@ export const hiddenTabs = () => {
   const mine = storageGet('my_tabs_hidden', '');
   return new Set(mine ? parse(mine) : parse(store.settings && store.settings.tabs_hidden));
 };
-export const APP_VERSION = '2026.12.28-h';
+export const APP_VERSION = '2026.12.29-a';
 
 export const store = {
   me: { email: '', admin: false, member_id: '', name: '', perms: { ledger: false, route: false, edit: false, health: false } },
