@@ -247,10 +247,10 @@ export async function mountRecord(box) {
 const weekHtml = () => WEEK.map((w, i) => `<span class="${i === 0 ? 'red' : i === 6 ? 'blue' : ''}">${w}</span>`).join('');
 
 // ---------- 불러오기 ----------
-// 서버가 한 번에 31일씩 계산하므로, 남은 날이 있으면 이어서 불러요.
+// 서버가 한 번에 10일씩 계산하므로(무료 한도: 한 번에 DB 50번), 남은 날이 있으면 이어서 불러요.
 // who: 관리자가 다른 가족 Health를 볼 때 그 사람 id (자료는 R.other에 따로 담아요. 근무 달력은 늘 내 것)
 async function fetchRange(from, to, who = '') {
-  for (let i = 0; i < 15; i++) {
+  for (let i = 0; i < 45; i++) {
     const r = await api(`/records?from=${from}&to=${to}${who ? `&who=${encodeURIComponent(who)}` : ''}`);
     if (who) {
       if (who !== R.who) return; // 그사이 다른 사람으로 바꿨으면 버려요

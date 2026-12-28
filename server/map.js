@@ -52,9 +52,13 @@ const inKorea = (lat, lng) => lat >= KOREA.south && lat <= KOREA.north && lng >=
 // 브이월드 타일이 실패하면 같은 칸을 MapTiler로 다시 받아요. 한 번 실패하면 그 뒤로는 바로 MapTiler를 써요.
 let vworldDown = false;
 // 지금 실제로 어느 바탕지도가 보이는지 (설정 문구에 표시)
-export const tileStat = { vworld: 0, maptiler: 0, fail: 0, onChange: null };
+export const tileStat = { vworld: 0, maptiler: 0, osm: 0, fail: 0, onChange: null };
+// 지도 키(브이월드·MapTiler)를 아직 안 넣은 서버는 오픈스트리트맵 무료 지도를 바로 받아요
+const useOsm = () => !!(store.features && store.features.osmTiles && !store.features.vworldKey);
+const osmUrl = (c) => `https://tile.openstreetmap.org/${c.z}/${c.x}/${c.y}.png`;
 const tileSeen = (src, ok) => {
   if (!ok) tileStat.fail++;
+  else if (/openstreetmap/.test(src)) tileStat.osm++;
   else if (/vworld/.test(src)) tileStat.vworld++;
   else tileStat.maptiler++;
   if (tileStat.onChange) tileStat.onChange();
@@ -67,7 +71,11 @@ const vworldUrl = (c) => {
 };
 export function tileLayerClass(L) {
   return L.TileLayer.extend({
+    getAttribution() {
+      return useOsm() ? '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자' : this.options.attribution;
+    },
     getTileUrl(c) {
+      if (useOsm()) return osmUrl(c);
       const lat = tileLat(c.y + 0.5, c.z);
       const lng = tileLng(c.x + 0.5, c.z);
       return inKorea(lat, lng) && !vworldDown ? vworldUrl(c) : `/api/tiles/maptiler/${c.z}/${c.x}/${c.y}`;
@@ -297,8 +305,10 @@ export async function mountMap(box) {
   // 실제로 받은 바탕지도 표시: 브이월드가 안 되면 알려 줘요
   const srcEl = $('.mc-src', box);
   tileStat.onChange = () => {
-    const { vworld, maptiler, fail } = tileStat;
-    srcEl.textContent = vworld
+    const { vworld, maptiler, osm, fail } = tileStat;
+    srcEl.textContent = osm
+      ? '지도: 오픈스트리트맵 (무료 기본 지도 · 브이월드 키를 넣으면 더 자세한 국내 지도)'
+      : vworld
       ? `지도: 브이월드 ✓${maptiler ? ' (해외·일부 칸 MapTiler)' : ''}`
       : maptiler
         ? `지도: MapTiler (브이월드를 못 받아서 대신 보여 줘요${store.features && store.features.vworldKey ? ' — 브이월드 키·등록 주소 확인 필요' : ' — 브이월드 키 없음'})`
