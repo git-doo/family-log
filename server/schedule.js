@@ -2189,6 +2189,8 @@ const CSS = `
 .cal-title{flex:none}
 .cal-month{white-space:nowrap}
 .cal-nav{flex-wrap:nowrap;min-width:0}
+/* 좁은 폰: 버튼 줄이 화면보다 길면 두 줄로 (화면이 옆으로 밀려 ⚙가 잘리던 문제) */
+@media (max-width:470px){.cal-head{align-items:flex-end}.cal-nav{flex:1 1 0;flex-wrap:wrap;justify-content:flex-end;row-gap:4px}}
 @media (max-width:430px){.cal-nav .icon-btn{width:34px;min-width:34px}.cal-nav .today-btn{padding:0 10px}}
 .cal-nav .today-btn{white-space:nowrap}
 .cal-legend{display:flex;justify-content:flex-end;gap:12px;margin:6px 2px 0;font-size:12px;color:var(--ink-3)}

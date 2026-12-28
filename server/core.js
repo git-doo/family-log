@@ -157,7 +157,8 @@ async function apiInner(path, opts = {}) {
   const body = type.includes('application/json') ? await res.json().catch(() => null) : null;
   // 서버 오류(500대)는 서버가 직접 남겨요. 여기서는 그 밖의 이상한 응답만 알려요
   if (!res.ok && res.status !== 403 && res.status < 500 && res.status !== 400 && res.status !== 404)
-    reportError('api', `HTTP ${res.status} ${path.split('?')[0]}`, body && body.error);
+    // 409 = '아직 키·설정을 안 넣었어요' 안내라 오류 기록에 남기지 않아요
+    if (res.status !== 409) reportError('api', `HTTP ${res.status} ${path.split('?')[0]}`, body && body.error);
   if (!res.ok) throw new Error(friendlyError(body && body.error) || `요청이 실패했어요 (HTTP ${res.status})`);
   return body;
 }
@@ -438,7 +439,7 @@ export const hiddenTabs = () => {
   const mine = storageGet('my_tabs_hidden', '');
   return new Set(mine ? parse(mine) : parse(store.settings && store.settings.tabs_hidden));
 };
-export const APP_VERSION = '2026.12.28-g';
+export const APP_VERSION = '2026.12.28-h';
 
 export const store = {
   me: { email: '', admin: false, member_id: '', name: '', perms: { ledger: false, route: false, edit: false, health: false } },

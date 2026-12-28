@@ -55,10 +55,12 @@ let vworldDown = false;
 export const tileStat = { vworld: 0, maptiler: 0, osm: 0, fail: 0, onChange: null };
 // 지도 키(브이월드·MapTiler)를 아직 안 넣은 서버는 오픈스트리트맵 무료 지도를 바로 받아요
 const useOsm = () => !!(store.features && store.features.osmTiles && !store.features.vworldKey);
+// 무료 지도: CARTO(오픈스트리트맵 자료, 앱 화면에서도 막히지 않아요) → 안 되면 오픈스트리트맵 원본
+const cartoUrl = (c) => `https://${'abcd'[(c.x + c.y) % 4]}.basemaps.cartocdn.com/rastertiles/voyager/${c.z}/${c.x}/${c.y}${devicePixelRatio > 1.5 ? '@2x' : ''}.png`;
 const osmUrl = (c) => `https://tile.openstreetmap.org/${c.z}/${c.x}/${c.y}.png`;
 const tileSeen = (src, ok) => {
   if (!ok) tileStat.fail++;
-  else if (/openstreetmap/.test(src)) tileStat.osm++;
+  else if (/openstreetmap|cartocdn/.test(src)) tileStat.osm++;
   else if (/vworld/.test(src)) tileStat.vworld++;
   else tileStat.maptiler++;
   if (tileStat.onChange) tileStat.onChange();
@@ -72,10 +74,10 @@ const vworldUrl = (c) => {
 export function tileLayerClass(L) {
   return L.TileLayer.extend({
     getAttribution() {
-      return useOsm() ? '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자' : this.options.attribution;
+      return useOsm() ? '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> 기여자 · © <a href="https://carto.com/attributions">CARTO</a>' : this.options.attribution;
     },
     getTileUrl(c) {
-      if (useOsm()) return osmUrl(c);
+      if (useOsm()) return cartoUrl(c);
       const lat = tileLat(c.y + 0.5, c.z);
       const lng = tileLng(c.x + 0.5, c.z);
       return inKorea(lat, lng) && !vworldDown ? vworldUrl(c) : `/api/tiles/maptiler/${c.z}/${c.x}/${c.y}`;
@@ -83,6 +85,11 @@ export function tileLayerClass(L) {
     createTile(coords, done) {
       let swapped = false;
       const tile = L.TileLayer.prototype.createTile.call(this, coords, (err, el) => {
+        if (err && !swapped && /cartocdn/.test(el.src)) {
+          swapped = true;
+          el.src = osmUrl(coords);
+          return;
+        }
         if (err && !swapped && /vworld/.test(el.src)) {
           swapped = true;
           vworldDown = true;
@@ -307,7 +314,7 @@ export async function mountMap(box) {
   tileStat.onChange = () => {
     const { vworld, maptiler, osm, fail } = tileStat;
     srcEl.textContent = osm
-      ? '지도: 오픈스트리트맵 (무료 기본 지도 · 브이월드 키를 넣으면 더 자세한 국내 지도)'
+      ? '지도: 무료 기본 지도(오픈스트리트맵) · 브이월드 키를 넣으면 더 자세한 국내 지도'
       : vworld
       ? `지도: 브이월드 ✓${maptiler ? ' (해외·일부 칸 MapTiler)' : ''}`
       : maptiler
