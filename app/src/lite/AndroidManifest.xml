@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- 기본판: 문자 받기·볼륨키(접근성) 빼기 -->
+    <uses-permission android:name="android.permission.RECEIVE_SMS" tools:node="remove" />
+    <application>
+        <receiver android:name=".SmsReceiver" tools:node="remove" />
+        <service android:name=".VolumeKeyService" tools:node="remove" />
+    </application>
+</manifest>

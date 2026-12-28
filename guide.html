@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>우리가족 기록장 사용 설명서</title>
+<meta name="claude:search" content="가족 일정·가계부·여행·의료비·근무 기록을 한곳에 모으는 안드로이드 앱 '우리가족 기록장'의 상세 사용 설명서입니다. 설치, 가족 초대, 탭별 기능, 설정이 하는 일, 보안·백업, 무료 한도, 자주 묻는 질문을 단계별로 설명하고 예시 화면을 함께 보여 줍니다. 앱 매뉴얼, 기능 설명서, 도움말 페이지에 해당합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f5f6f2,#11141b);--paper:light-dark(#ffffff,#1a1f29);--ink:light-dark(#1b1e1a,#e9ebe6);--ink2:light-dark(#4a5048,#b9beb6);--ink3:light-dark(#757b72,#8b9189);--rule:light-dark(#dfe2da,#2c3340);--jade:light-dark(#1f7a63,#4cc3a0);--jadebg:light-dark(#e3f1ec,#173329);--brick:light-dark(#b9412b,#ff8a70);--brickbg:light-dark(#fbe9e4,#3a1f1a);--gold:light-dark(#9a6a00,#f2c14e);--goldbg:light-dark(#fbf1d9,#352a12);--blue:light-dark(#2453b5,#8db1ff);--bluebg:light-dark(#e6edfb,#1b2640)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 "IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,h4{line-height:1.25;margin:0}
+a{color:var(--jade)}
+pre,.scroll{overflow-x:auto}code{font-size:.92em;background:var(--bluebg);padding:1px 5px;border-radius:5px}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.top .wrap{display:flex;gap:10px;align-items:center;padding-block:10px}
+.top b{font-size:15px;white-space:nowrap}
+.top input{flex:1;font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--rule);border-radius:12px;background:var(--paper);color:var(--ink)}
+.top input:focus{outline:2px solid var(--jade);outline-offset:1px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:0 18px 10px;max-width:1040px;margin:0 auto;scrollbar-width:none}
+.chips a{flex:none;text-decoration:none;color:var(--ink2);border:1px solid var(--rule);background:var(--paper);border-radius:999px;padding:6px 12px;font-size:13.5px;font-weight:600}
+.chips a:hover,.chips a:focus{color:var(--jade);border-color:var(--jade)}
+#nohit{display:none;margin:18px 0;color:var(--ink3)}
+</style>
+<header class="top">
+  <div class="wrap"><b>📒 사용 설명서</b><input id="q" type="search" placeholder="찾을 말 (예: 볼륨키, 쿠폰, 초대)" aria-label="설명서에서 찾기"></div>
+  <nav class="chips" aria-label="장 바로가기">
+    <a href="#start">처음</a><a href="#quick">빠른 길</a><a href="#prep">설치 전 준비</a><a href="#install">설치</a><a href="#family">가족 초대</a><a href="#tour">화면 둘러보기</a><a href="#t-cal">일정/가계부</a><a href="#t-week">스케쥴</a><a href="#t-trip">여행</a><a href="#t-home">길찾기</a><a href="#t-med">의료비/쿠폰</a><a href="#t-scrap">스크랩</a><a href="#samsung">삼성전자 전용</a><a href="#apk">휴대폰 앱</a><a href="#ios">아이폰</a><a href="#settings">설정 ⚙</a><a href="#keys">바깥 서비스</a><a href="#privacy">보안·백업</a><a href="#free">무료 한도</a><a href="#update">업데이트</a><a href="#faq">문제 해결</a><a href="#help">도움 받기</a><a href="#words">용어</a>
+  </nav>
+</header>
+
+<style>
+.hero{background:#1f7a63;color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:28px;align-items:center;padding-block:40px 44px}
+.hero h1{font-size:clamp(32px,6vw,50px);line-height:1.08;letter-spacing:-.01em}
+.hero p{font-size:17.5px;color:#e6f5ef;max-width:34em;margin:14px 0 0}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.hero .meta span{background:rgba(255,255,255,.14);border-radius:999px;padding:5px 12px;font-size:13.5px}
+.dl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:22px}
+.dl a{color:#fff;font-weight:600}
+.dl .dlb{background:#fff;color:#1f7a63;text-decoration:none;border-radius:14px;padding:12px 18px;font-size:17px;font-weight:700;min-height:44px;display:inline-flex;align-items:center}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+/* 예시 휴대폰 화면 */
+.phone{width:min(100%,300px);margin:0 auto;border-radius:30px;background:#0e1116;padding:10px;box-shadow:0 18px 40px rgba(0,0,0,.28)}
+.scr{border-radius:22px;overflow:hidden;background:#f5f6f2;color:#1b1e1a;font-size:11.5px;line-height:1.35}
+.scr .sb{display:flex;justify-content:space-between;padding:6px 12px 2px;font-size:10px;color:#555}
+.scr .hd{display:flex;justify-content:space-between;align-items:flex-end;padding:4px 12px 6px}
+.scr .hd b{font-size:22px;letter-spacing:-.02em}
+.scr .ic{display:flex;gap:6px;font-size:13px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;padding:0 8px}
+.cal i{font-style:normal;text-align:center;font-size:9.5px;color:#888;padding:2px 0}
+.cal div{background:#fff;border-radius:6px;min-height:34px;padding:2px 3px;font-size:9.5px;position:relative}
+.cal div.su{color:#c0392b}.cal div.sa{color:#2453b5}.cal div.to{outline:2px solid #1f7a63}
+.cal em{display:block;font-style:normal;font-size:8px;border-radius:3px;padding:0 2px;margin-top:1px;color:#fff;white-space:nowrap;overflow:hidden}
+.cal s{display:block;text-decoration:none;font-size:8px;color:#b9412b}
+.sum3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:8px}
+.sum3 div{background:#fff;border-radius:8px;padding:5px 6px}.sum3 small{display:block;color:#777;font-size:9px}.sum3 b{font-size:13px}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:#fff;border-top:1px solid #e3e5df;padding:5px 2px 8px;text-align:center;font-size:8.5px;color:#777}
+.tabs span.on{color:#1f7a63;font-weight:700}
+.tabs span::before{content:"";display:block;width:16px;height:14px;margin:0 auto 2px;border:1.6px solid currentColor;border-radius:4px}
+</style>
+<section class="hero" id="start">
+  <div class="wrap">
+    <div>
+      <h1>우리 가족의 하루를<br>한곳에, 우리 서버에</h1>
+      <p>일정·가계부·여행·의료비·쿠폰·스크랩, 그리고 원하면 출퇴근과 수면까지. 이 설명서는 앱의 모든 탭과 버튼이 <b>무엇을 하는지, 왜 있는지, 무엇을 설정하면 어떻게 되는지</b>를 처음 쓰는 분도 따라 할 수 있게 하나씩 적었어요.</p>
+      <div class="meta"><span>안드로이드 앱 + 웹</span><span>Cloudflare 무료 서버</span><span>가족은 QR로 참여</span><span>서버 2026.12.28-d 기준</span></div>
+      <div class="dl"><a class="dlb" href="https://family-log-dl.sw84-doo.workers.dev/FamilyLog.apk">📥 안드로이드 앱 받기 (기본판)</a><a href="#prep">받기 전에 꼭 읽기 (2분)</a></div>
+    </div>
+    <figure style="margin:0" aria-label="예시 화면: 일정/가계부 탭">
+      <div class="phone"><div class="scr">
+        <div class="sb"><span>9:41</span><span>LTE ▮▮▮ 82%</span></div>
+        <div class="hd"><div><small style="color:#888">2026</small><br><b>12월</b></div><div class="ic">🔍 📋 📊 🚗 ⚙</div></div>
+        <div class="cal">
+          <i>일</i><i>월</i><i>화</i><i>수</i><i>목</i><i>금</i><i>토</i>
+          <div class="su">6</div><div>7<em style="background:#e67e22">🎹 피아노</em></div><div>8<s>-1.2만</s></div><div>9</div><div>10<em style="background:#2980b9">🦷 치과</em><s>-3.9만</s></div><div>11</div><div class="sa">12</div>
+          <div class="su">13<em style="background:#8e44ad">🎂 할머니</em></div><div>14<s>-6.4만</s></div><div class="to">15<em style="background:#16a085">✈️ 제주</em></div><div>16<em style="background:#16a085">✈️ 제주</em></div><div>17</div><div>18<s>-8,500</s></div><div class="sa">19</div>
+        </div>
+        <div class="sum3"><div><small>지출</small><b>184만</b></div><div><small>입금</small><b>412만</b></div><div><small>D-DAY</small><b>성탄절 D-10</b></div></div>
+        <div class="tabs"><span class="on">일정/가계부</span><span>스케쥴</span><span>여행</span><span>길찾기</span><span>의료비</span><span>스크랩</span></div>
+      </div></div>
+      <figcaption style="text-align:center;font-size:12.5px;color:#d7efe6;margin-top:10px">예시 화면 (가상의 가족 자료)</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+main{padding-bottom:60px}
+.ch{padding:44px 0 8px;border-bottom:1px solid var(--rule)}
+.ch>h2{font-size:clamp(26px,4.5vw,36px);margin-bottom:8px}
+.ch>.lead{font-size:17.5px;color:var(--ink2);max-width:44em;margin:0 0 18px}
+.ch h3{font-size:21px;margin:30px 0 8px;padding-top:4px}
+.ch h4{font-size:17px;margin:20px 0 6px}
+.ch p{max-width:46em;margin:8px 0}
+.ch ul,.ch ol{max-width:46em;padding-left:1.3em;margin:8px 0}
+.ch li{margin:4px 0}
+.why{background:var(--jadebg);border-radius:14px;padding:12px 16px;margin:12px 0;max-width:48em}
+.why b:first-child{color:var(--jade)}
+.warn{background:var(--brickbg);border-radius:14px;padding:12px 16px;margin:12px 0;max-width:48em}
+.warn b:first-child{color:var(--brick)}
+.tip{background:var(--goldbg);border-radius:14px;padding:12px 16px;margin:12px 0;max-width:48em}
+.tip b:first-child{color:var(--gold)}
+.tag{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;margin:0 3px;vertical-align:2px;white-space:nowrap}
+.t-ad{background:var(--bluebg);color:var(--blue)}.t-apk{background:var(--jadebg);color:var(--jade)}.t-ss{background:var(--brickbg);color:var(--brick)}.t-key{background:var(--goldbg);color:var(--gold)}.t-opt{background:var(--rule);color:var(--ink2)}
+.steps{counter-reset:s;list-style:none;padding:0!important}
+.steps>li{counter-increment:s;position:relative;padding-left:40px;margin:12px 0}
+.steps>li::before{content:counter(s);position:absolute;left:0;top:1px;width:28px;height:28px;border-radius:50%;background:var(--jade);color:#fff;font-weight:700;font-size:14px;display:grid;place-items:center}
+table{border-collapse:collapse;width:100%;max-width:56em;margin:10px 0 16px;background:var(--paper);border-radius:12px;overflow:hidden;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--rule)}
+th{font-size:13px;color:var(--ink3);font-weight:600;background:color-mix(in srgb,var(--rule) 40%,var(--paper))}
+details{background:var(--paper);border:1px solid var(--rule);border-radius:14px;margin:10px 0;max-width:52em}
+summary{cursor:pointer;padding:12px 16px;font-weight:700;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"＋";float:right;color:var(--ink3)}
+details[open] summary::after{content:"−"}
+details>div{padding:0 16px 12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:24px;align-items:start}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.flow span{background:var(--paper);border:1px solid var(--rule);border-radius:12px;padding:8px 12px;font-weight:600;font-size:14.5px}
+.flow i{font-style:normal;color:var(--ink3)}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.2em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.7em;color:var(--ink3);font-size:12.5px;white-space:normal}.stack td:empty{display:none}}
+.hide{display:none!important}
+mark{background:var(--goldbg);color:inherit;border-radius:3px}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+
+<main class="wrap">
+<p id="nohit">찾는 말이 들어간 곳이 없어요. 다른 말로 찾아 보세요.</p>
+
+<section class="ch" data-s>
+  <h2>이 앱은 무엇이고, 왜 이렇게 만들었나요</h2>
+  <p class="lead">흩어져 있던 가족의 기록(달력 앱, 가계부 앱, 메모, 영수증 사진, 카톡 링크…)을 <b>한 앱, 한 달력</b>에 모으고, 그 자료를 남의 회사가 아니라 <b>우리 가족 이름으로 만든 무료 서버</b>에 두기 위해 만들었어요.</p>
+  <div class="why"><b>왜 내 서버인가요?</b> 가계부·병원비·급여처럼 민감한 자료를 광고 회사나 모르는 서비스에 맡기지 않기 위해서예요. 서버는 Cloudflare(전 세계에서 쓰는 인터넷 회사)의 무료 요금제로 우리 가족만의 공간을 만들어 쓰고, 그 안의 자료는 우리 가족만 볼 수 있어요. 앱은 그 서버에 접속하는 '창문'이에요.</div>
+  <h3>한눈에 보는 구성</h3>
+  <div class="flow"><span>📱 가족 휴대폰 (앱)</span><i>⇄</i><span>☁️ 우리 가족 서버 (Cloudflare 무료)</span><i>⇄</i><span>🗄 자료(DB) · 🖼 사진 저장소</span></div>
+  <ul>
+    <li><b>휴대폰 앱</b>: <b>안드로이드용</b>이에요. 앱 잠금, 위젯, 볼륨키 출퇴근, 위치 기록, 카드 문자 받기, 수면·걸음 가져오기처럼 휴대폰만 할 수 있는 일을 해요. <b>아이폰·컴퓨터</b>는 같은 화면을 인터넷 브라우저(사파리·크롬)로 써요. 아이폰에서 되는 것과 안 되는 것은 <a href="#ios">아이폰에서 쓰기</a>에 정리했어요.</li>
+    <li><b>우리 가족 서버</b>: 관리자 한 명이 한 번 만들어요. 앱이 자동으로 만들어 줘요(<a href="#install">설치</a>).</li>
+    <li><b>가족</b>: 관리자가 보여 주는 <b>초대 QR</b>을 찍으면 끝이에요(<a href="#family">가족 초대</a>).</li>
+  </ul>
+  <h3>설명서에 붙은 표시</h3>
+  <table class="stack"><thead><tr><th>표시</th><th>뜻</th></tr></thead><tbody>
+    <tr><td><span class="tag t-ad">관리자</span></td><td>서버를 만든 사람(관리자)만 보이거나 바꿀 수 있어요.</td></tr>
+    <tr><td><span class="tag t-apk">휴대폰 앱</span></td><td>안드로이드 앱에서만 돼요. 브라우저로 볼 때는 안 보여요.</td></tr>
+    <tr><td><span class="tag t-ss">삼성전자 전용</span></td><td>삼성전자 근무 규정(근무시간·급여·의료비 회사 지원)에 맞춰 계산해요. ⚙ 설정에서 <b>삼성전자 기능 켜기</b>를 해야 보여요. 다른 회사에 다니면 숫자가 맞지 않으니 켜지 마세요.</td></tr>
+    <tr><td><span class="tag t-key">바깥 서비스</span></td><td>카카오·구글 같은 바깥 서비스 열쇠(키)를 넣어야 켜지는 기능이에요. 없어도 앱은 돌아가요(<a href="#keys">바깥 서비스</a>).</td></tr>
+    <tr><td><span class="tag t-opt">선택</span></td><td>안 해도 되는 설정이에요. 하면 더 편해져요.</td></tr>
+  </tbody></table>
+</section>
+
+<section class="ch" id="quick" data-s>
+  <h2>빠른 길 — 나는 누구인가요?</h2>
+  <p class="lead">설명서가 길어요. 다 읽을 필요 없어요. <b>내 역할</b>에 맞는 순서만 따라 하고, 나머지는 필요할 때 위의 찾기 칸에서 찾아 보세요.</p>
+  <table class="stack"><thead><tr><th>나는</th><th>할 일 (순서대로)</th><th>걸리는 시간</th></tr></thead><tbody>
+    <tr><td><b>관리자</b><br><small>서버를 만들 사람 1명</small></td><td>⓪ <a href="#prep">설치 전 준비</a> ① <a href="#install">설치</a>(Cloudflare 가입 → 토큰 → 앱 설치 → 자동 설치) ② <a href="#setup">처음 설정 마법사</a>(구글 키 · 카카오 키 · 카드사·은행) ③ <a href="#family">가족 초대</a> ④ <a href="#firstday">첫날 해 볼 것</a></td><td>40분~1시간<br><small>(한 번만)</small></td></tr>
+    <tr><td><b>어른 가족</b></td><td>① <a href="#prep">설치 전 준비</a> 후 앱 설치 ② <b>초대 QR로 참여</b> ③ 원하면 위치·헬스·카드 문자 연결(<a href="#apk">휴대폰 앱</a>) ④ 앱 잠금 켜기</td><td>5~15분</td></tr>
+    <tr><td><b>아이</b></td><td>앱 설치 → 초대 QR로 참여. 관리자가 '기록하기·가계부'를 꺼 두면 달력·스케쥴·여행만 보여요.</td><td>5분</td></tr>
+    <tr><td><b>컴퓨터·아이폰</b>으로 보기</td><td>안드로이드 앱 ⚙ → 로그인한 계정 → <b>다른 기기에서 보기</b> QR</td><td>1분</td></tr>
+  </tbody></table>
+  <div class="tip"><b>어려우면 순서만 지키세요</b> 관리자의 설치가 끝나야 가족이 참여할 수 있어요. 설치 중 막히면 그 단계 이름으로 <a href="#faq">문제 해결</a>을 찾아 보세요. Cloudflare·구글·카카오 화면은 영어가 섞여 있어요. 크롬 오른쪽 위 ⋮ → <b>번역</b>을 켜고 따라 해도 돼요(버튼 이름은 이 설명서에 영어 그대로 적어 두었어요).</div>
+</section>
+
+<section class="ch" id="prep" data-s>
+  <h2>🛡 설치 전에 미리 해 둘 것 — 두세 번 다시 하지 않으려면</h2>
+  <p class="lead">스토어 밖에서 받은 앱은 휴대폰 보안 기능이 여러 번 막아요. 막힐 때마다 설정으로 나갔다 오면 설치가 처음부터 다시 시작되기도 해요. <b>아래를 설치 전에 한 번에</b> 해 두면 한 번에 끝나요. 관리자와 가족 모두 같아요.</p>
+  <div class="why"><b>왜 이렇게 막나요?</b> 스토어를 거치지 않은 앱 중에 문자·보안 정보를 훔치는 나쁜 앱이 있어서, 안드로이드와 삼성이 '처음 보는 앱'을 기본으로 막아요. 이 앱은 가족이 직접 만든 앱이라, 우리가 직접 '믿는다'고 알려 주는 과정이에요. 설치가 끝나면 다시 켜도 되는 것은 표에 적어 두었어요.</div>
+
+  <h3>A. 받기 전에 (휴대폰 설정)</h3>
+  <table class="stack"><thead><tr><th>무엇</th><th>어디서</th><th>어떻게</th><th>설치 뒤</th></tr></thead><tbody>
+    <tr><td><b>보안 위험 자동 차단</b> (삼성 갤럭시)</td><td>설정 → <b>보안 및 개인정보 보호</b> → <b>보안 위험 자동 차단</b></td><td><b>끄기</b>. 켜져 있으면 스토어 밖 앱 설치가 아예 막혀요. 최근 갤럭시는 처음부터 켜져 나와요.</td><td>다시 켜도 되지만, 켜 두면 <b>앱 업데이트도 막혀요</b>. 업데이트할 때마다 잠깐 꺼야 해요.</td></tr>
+    <tr><td><b>Play 프로텍트 검사</b></td><td>Play 스토어 → 오른쪽 위 프로필 → <b>Play 프로텍트</b> → ⚙</td><td>'Play 프로텍트로 앱 검사' <b>잠시 끄기</b></td><td>설치가 끝나면 <b>다시 켜세요</b>. 켜 둬도 이미 설치된 앱은 그대로 돼요.</td></tr>
+    <tr><td><b>크롬에 설치 허용</b></td><td>설정 → 애플리케이션 → ⋮ → <b>특별한 접근</b> → <b>출처를 알 수 없는 앱 설치</b> → <b>Chrome</b></td><td><b>허용</b> 켜기 (파일을 '내 파일'에서 열 거면 '내 파일'도)</td><td>그대로 둬도 되고, 꺼도 돼요.</td></tr>
+  </tbody></table>
+
+  <h3>B. 받기</h3>
+  <ol class="steps">
+    <li>휴대폰 크롬에서 아래 <b>기본판</b> 버튼을 눌러요. "위험할 수 있는 파일" 안내가 나오면 <b>무시하고 다운로드</b>.
+      <div class="dl" style="margin-top:10px"><a class="dlb" style="background:#1f7a63;color:#fff" href="https://family-log-dl.sw84-doo.workers.dev/FamilyLog.apk">📥 기본판 받기 (추천)</a><a href="https://family-log-dl.sw84-doo.workers.dev/FamilyLog-sms.apk" style="color:var(--jade)">문자판 직접 받기</a></div>
+      <div class="why" style="margin-top:10px"><b>기본판과 문자판, 무엇이 다른가요?</b> 둘은 같은 앱이고, 문자판만 <b>카드·은행 문자를 직접 받는</b> 기능이 더 있어요. 삼성 갤럭시는 문자 권한이 있는 앱을 <b>크롬·카톡에서 받아 설치하면 '악성 앱으로 의심'된다며 막아요</b>. 그래서 먼저 기본판을 깔고, 문자 받기가 필요하면 앱 안의 <b>✅ 준비 점검 → 📩 문자 받기 켜기</b>를 누르세요. 앱이 스스로 문자판으로 바꿔 깔아요(이 길은 막히지 않아요). 기록·설정은 그대로 이어져요.</div></li>
+    <li>알림줄이나 크롬 ⋮ → 다운로드에서 받은 파일을 눌러 <b>설치</b>.</li>
+    <li>"앱 검사 / 안전하지 않은 앱" 창이 그래도 뜨면 <b>세부정보 더보기 → 무시하고 설치</b>.</li>
+  </ol>
+
+  <h3>C. 설치 직후 한 번에 (앱이 순서대로 안내해요)</h3>
+  <p>앱을 처음 열면 <b>✅ 준비 점검</b> 화면이 아래 항목을 하나씩 확인하고, 안 된 것만 그 설정 화면으로 바로 보내 줘요. 다 초록이 되면 다음으로 넘어가요.</p>
+  <table class="stack"><thead><tr><th>무엇</th><th>왜 필요한가</th><th>어떻게</th></tr></thead><tbody>
+    <tr><td><b>제한된 설정 허용</b> <small>(안드로이드 13 이상)</small></td><td>스토어 밖 앱은 <b>문자 받기·접근성(볼륨키)</b> 허용 스위치가 회색으로 막혀 있어요. 안드로이드 15부터는 문자 권한도 여기에 들어가요.</td><td>앱이 먼저 한 번 요청 → "제한된 설정" 안내가 뜨면 <b>확인</b> → 앱이 열어 주는 <b>앱 정보 → 오른쪽 위 ⋮ → 제한된 설정 허용</b> → 지문/비밀번호 → 돌아오면 문자·접근성을 한꺼번에 허용</td></tr>
+    <tr><td><b>이 앱의 '출처를 알 수 없는 앱 설치'</b></td><td>나중에 앱이 <b>스스로 업데이트</b>를 깔 때 필요해요. 미리 안 하면 업데이트 도중 설정으로 나가서 다시 해야 해요.</td><td>점검 화면의 <b>허용하러 가기</b> → 켜기 → 뒤로</td></tr>
+    <tr><td><b>배터리 '제한 없음'</b></td><td>위치 기록·문자 받기·사진 올리기가 화면을 끈 뒤에도 끊기지 않게 해요.</td><td>점검 화면의 <b>제한 없음으로</b> → 허용</td></tr>
+    <tr><td><b>절전 예외 · 권한 자동 제거 끄기</b></td><td>삼성은 며칠 안 연 앱을 '잠자는 앱'으로 만들고, 안드로이드는 오래 안 쓴 앱의 권한을 빼요. 그러면 동선·문자가 조용히 멈춰요.</td><td>설정 → 배터리 → 백그라운드 사용 제한 → <b>절전 예외 앱</b>에 추가 / 앱 정보 → <b>앱을 사용하지 않으면 권한 제거</b> 끄기 (점검 화면이 바로 열어 줘요)</td></tr>
+    <tr><td><b>알림 허용</b></td><td>업데이트 진행 막대, 볼륨키 기록, 사진 올리기 완료를 알려 줘요.</td><td>처음 뜨는 창에서 <b>허용</b></td></tr>
+  </tbody></table>
+  <div class="tip"><b>순서가 중요해요</b> A를 먼저 하고 받으면 설치가 한 번에 돼요. C의 '제한된 설정 허용'은 앱을 깐 뒤에만 나타나는 메뉴라 미리 할 수 없어요. 그래서 앱의 준비 점검이 그 자리에서 안내해요.</div>
+</section>
+
+<section class="ch" id="install" data-s>
+  <h2>설치하기 — 관리자 한 명이 한 번</h2>
+  <p class="lead">가족 중 한 명(보통 휴대폰을 잘 다루는 사람)이 <b>관리자</b>가 되어 우리 가족 서버를 만들어요. 다른 가족은 이 장을 건너뛰고 <a href="#family">가족 초대</a>로 가면 돼요. 서버 만들기 20~30분, 처음 설정 마법사 20분쯤 걸려요. 중간에 멈춰도 다음에 이어서 할 수 있어요.</p>
+  <h3>준비물</h3>
+  <ul>
+    <li>안드로이드 휴대폰 (안드로이드 8 이상)</li>
+    <li>이메일 주소 하나 (Cloudflare 가입용)</li>
+    <li>구글 계정 (사진 글자 읽기용 구글 Vision 키, 구글 시트 백업)</li>
+    <li>카카오 계정 (장소 검색·여행 추천용 카카오 키)</li>
+    <li>신용·체크카드 한 장 — <b>Cloudflare(사진 저장소 R2)</b>와 <b>구글 Vision</b>은 무료로 쓰더라도 가입할 때 본인 확인용으로 카드 등록을 요구해요. 무료 한도(사진 10GB, 사진 글자 읽기 월 1,000장) 안에서는 돈이 나가지 않고, 앱이 한도 전에 스스로 멈춰요(<a href="#free">무료 한도</a>).</li>
+  </ul>
+  <div class="warn"><b>카드 등록이 꺼려지면</b> 사진 저장소는 꼭 필요해서 Cloudflare 카드 등록은 피할 수 없어요. 구글 Vision만 건너뛰면 사진 글자 읽기를 휴대폰이 대신 하는데, 영수증 표를 잘못 읽는 일이 많아져요(<a href="#setup">처음 설정 마법사</a>).</div>
+
+  <h3>1단계 · Cloudflare 가입</h3>
+  <ol class="steps">
+    <li>휴대폰 크롬에서 <code>dash.cloudflare.com/sign-up</code> 에 들어가 이메일과 비밀번호로 가입해요.</li>
+    <li>받은 메일함에서 <b>Verify email</b>(이메일 확인) 버튼을 눌러요.</li>
+    <li>"웹사이트를 추가하세요" 같은 화면이 나오면 <b>건너뛰어요</b>. 도메인(인터넷 주소)은 필요 없어요. 앱이 <code>○○○.workers.dev</code> 라는 무료 주소를 만들어 줘요.</li>
+    <li>왼쪽 메뉴의 <b>R2 Object Storage</b>를 한 번 눌러 <b>무료 요금제 시작(Purchase R2 / Free)</b>을 해 두세요. 이 단계만은 앱이 대신 못 해요(Cloudflare 규칙).</li>
+  </ol>
+  <div class="why"><b>왜 Cloudflare인가요?</b> 하루 10만 번 접속, 자료 5GB, 사진 10GB까지 무료라 한 가족이 쓰기에 충분해요. 서버를 직접 관리(전원·업데이트·보안)할 필요도 없어요.</div>
+
+  <h3>2단계 · 앱이 쓸 열쇠(API 토큰) 만들기</h3>
+  <p>앱이 내 Cloudflare 계정 안에 서버를 대신 만들 수 있게, <b>정해진 일만 할 수 있는 열쇠</b>를 하나 만들어요. 열쇠는 앱이 설치에만 쓰고 휴대폰 안에 암호화해서 보관해요.</p>
+  <div class="warn"><b>시작 전에 꼭</b> 마지막에 나오는 토큰은 <b>그 화면에서 딱 한 번만</b> 보여요. 그 화면을 <b>캡처하거나 카톡·메모에 붙여넣지 마세요</b>(캡처는 사진첩·클라우드에 남아요). 복사한 뒤 바로 앱에 붙여넣는 것까지 한 번에 하세요. 실수로 놓쳤으면 같은 화면에서 <b>Roll</b>로 새로 받으면 돼요.</div>
+  <p>앱의 <b>서버 만들기 → 3️⃣ API 토큰 화면 열기</b> 버튼을 누르면 이 화면이 바로 열려요. Cloudflare 화면은 자주 바뀌어요. 2026년 12월 기준 새 화면은 이렇게 해요.</p>
+  <ol class="steps">
+    <li>Cloudflare 오른쪽 위 사람 모양 → <b>My Profile</b>(내 프로필) → <b>API Tokens</b>(API 토큰) → <b>Create Token</b>(토큰 생성).</li>
+    <li>맨 아래 <b>Custom token</b>(사용자 지정 토큰) → <b>Get started</b>.</li>
+    <li>Token name에 <code>family-log</code> 처럼 아무 이름이나 써요.</li>
+    <li><b>Policies</b>(정책)에서 <b>+ Add</b> 또는 <b>Start from scratch</b> → 뜨는 창에서 <b>Start with an Account policy</b>(계정 정책)를 골라요. Zone·User가 아니라 <b>Account</b>예요.</li>
+    <li><b>Search for permission groups</b> 칸에 아래 이름을 하나씩 쳐서 찾고, 각각 오른쪽 권한을 골라 4줄을 넣어요. (예전 화면이면 <b>Permissions</b>에 맨 왼쪽을 모두 <b>Account</b>로 해서 4줄)
+      <table class="stack"><thead><tr><th>항목</th><th>권한</th><th>앱이 이걸로 하는 일</th></tr></thead><tbody>
+        <tr><td>Workers Scripts</td><td>Edit</td><td>서버 프로그램 올리기·업데이트</td></tr>
+        <tr><td>D1</td><td>Edit</td><td>가족 자료(DB) 만들기</td></tr>
+        <tr><td>Workers R2 Storage</td><td>Edit</td><td>사진 저장소 만들기</td></tr>
+        <tr><td>Account Settings</td><td>Read</td><td>계정 번호 읽기</td></tr>
+      </tbody></table>
+    </li>
+    <li>계정(리소스)은 <b>Include → 내 계정</b> 그대로 두고 <b>Continue to summary</b>(요약으로 계속) → <b>Create Token</b>(토큰 생성).</li>
+    <li>나온 긴 글자(토큰) 옆 <b>Copy</b>(복사)를 누르고, 캡처하지 말고 바로 앱으로 돌아가 <b>4️⃣ 토큰 붙여넣기</b> 칸에 붙여넣어요.</li>
+  </ol>
+  <div class="warn"><b>주의</b> 토큰은 서버 열쇠예요. 카톡·메모에 붙여넣거나 남에게 보내지 마세요. 잃어버리거나 새어 나갔다면 같은 화면에서 <b>Roll</b>(새로 만들기) 또는 <b>Delete</b>를 누르면 예전 토큰은 바로 쓸 수 없게 돼요.</div>
+
+  <h3>3단계 · 앱 설치</h3>
+  <p><a href="#prep">설치 전에 미리 해 둘 것</a>의 A → B → C 순서대로 하세요. 받기 버튼도 거기 있어요.</p>
+  <div class="why"><b>왜 구글 스토어에 없나요?</b> 이 앱은 가족마다 자기 서버에 붙는 개인용 앱이라 스토어 심사·광고·수수료 없이 직접 나눠요. 앱 업데이트도 앱이 스스로 알려 줘요(<a href="#update">업데이트</a>).</div>
+
+  <h3>4단계 · 첫 화면에서 '서버 만들기 시작'</h3>
+  <ol class="steps">
+    <li>앱을 열면 카드 세 장이 나와요: <b>👪 가족에게 초대받았어요</b> / <b>🆕 우리 집 서버를 처음 만들어요</b> / <b>🔑 관리자인데 폰을 바꿨어요</b>. 관리자는 가운데 카드의 <b>서버 만들기 시작</b>을 눌러요. (먼저 <b>✅ 준비 점검</b>을 해 두면 중간에 막히지 않아요)</li>
+    <li>서버 만들기 화면의 <b>1️⃣ 가입 → 2️⃣ R2 켜기 → 3️⃣ API 토큰</b>은 위 1·2단계에서 한 거예요. <b>4️⃣ 토큰 붙여넣기</b>에 붙여넣고 <b>다음</b>.</li>
+    <li>계정이 여러 개면 <b>계정 고르기</b>, 처음이면 <b>내 주소 이름 정하기</b>가 나와요. 영어 소문자·숫자로 3글자 이상(예: <code>kimfamily</code> → 앱 주소 <code>family-log-api.kimfamily.workers.dev</code>).</li>
+    <li><b>이대로 만들까요?</b>에서 주소를 확인하고 만들기를 누르면 앱이 차례로 만들어요. 진행 막대와 함께 지금 하는 일이 보여요:
+      <div class="flow"><span>계정 확인</span><i>→</i><span>자료(DB) 만들기</span><i>→</i><span>사진 저장소 만들기</span><i>→</i><span>서버 2개 올리기</span><i>→</i><span>화면 파일 올리기</span></div>
+    </li>
+    <li>끝나면 <b>관리자 등록</b> 화면이 열려요. 내 이름을 넣으면 서버가 표를 몇 번에 나눠 준비한 뒤(무료 한도 때문에 10~20초) <b>🔑 관리자 복구 코드</b>를 한 번 보여 줘요(아래). 적어 두고 나면 <b>처음 설정 마법사</b>가 열려요.</li>
+  </ol>
+  <h4>🔑 관리자 복구 코드 — 꼭 적어 두세요</h4>
+  <p>관리자 휴대폰을 잃어버리거나 고장 나면, 새 휴대폰을 초대해 줄 사람이 없어요. 그때 쓰는 <b>비상 열쇠</b>예요(예: <code>K7QF-29XM-H4TR-8WNB</code>).</p>
+  <ul>
+    <li><b>보관</b>: 종이에 적어 집에 두거나, 사진을 찍어 비밀 앨범에 두세요. 화면의 <b>복사</b>로 비밀번호 관리 앱에 넣어도 돼요. 단체방에는 올리지 마세요.</li>
+    <li><b>쓰는 법</b>: 새 휴대폰에 앱을 깔고 첫 화면의 <b>🔑 관리자인데 폰을 바꿨어요</b> 카드 → 서버 주소 입력 → <b>복구 코드로 들어가기</b> → 복구 코드 입력 → 관리자로 들어가요. 예전 휴대폰은 바로 연결이 끊겨요.</li>
+    <li>한 번 쓰면 새 코드가 나와요. 잃어버렸으면 ⚙ → 가족 구성원 → <b>복구 코드 새로 만들기</b>(예전 코드는 바로 막혀요).</li>
+    <li>더 안전하게: 믿을 수 있는 가족 한 명을 <b>부관리자</b>로 정해 두면, 관리자 휴대폰이 없어도 부관리자가 초대해 줄 수 있어요(<a href="#family">가족 초대</a>).</li>
+  </ul>
+
+  <h3 id="setup">5단계 · 처음 설정 마법사</h3>
+  <p>서버가 만들어지면 앱이 꼭 필요한 설정을 차례로 물어봐요. 화면 위에 <b>1/6 · 2/6…</b>로 어디쯤인지 보이고, <b>나중에 할게요</b>를 누르면 ⚙ 설정에서 언제든 이어서 할 수 있어요.</p>
+  <table class="stack"><thead><tr><th>순서</th><th>무엇</th><th>꼭?</th><th>안 하면</th></tr></thead><tbody>
+    <tr><td>1</td><td>구글 Vision 키 (사진 글자 읽기)</td><td><b>필수</b></td><td>영수증·쿠폰·의료비 사진을 휴대폰이 대신 읽어요. 정확도가 많이 떨어져요.</td></tr>
+    <tr><td>2</td><td>카카오 키 (장소 검색)</td><td>강력 추천</td><td>장소 검색·여행 추천·회식 장소·택시 길찾기가 안 돼요.</td></tr>
+    <tr><td>3</td><td>쓰는 카드사·은행 고르고 샘플 읽어 보기</td><td>추천</td><td>카드 문자·엑셀을 자동으로 가계부에 못 넣어요(붙여넣기는 돼요).</td></tr>
+    <tr><td>4</td><td>쓸 탭 고르기</td><td>추천</td><td>탭 6개가 모두 보여요(나중에 ⚙에서 바꿀 수 있어요).</td></tr>
+    <tr><td>5</td><td>쓸 기능 고르기 (선택 기능)</td><td>선택</td><td>키즈노트·휴대폰 달력 연동·예산은 꺼진 채로 시작해요.</td></tr>
+    <tr><td>6</td><td>가족 구성원 만들기</td><td>필수</td><td>나 혼자만 쓰게 돼요.</td></tr>
+    <tr><td>+</td><td>익명 사용 통계 보내기 동의</td><td>선택</td><td>아무것도 보내지 않아요(<a href="#privacy">무엇을 보내는지</a>).</td></tr>
+  </tbody></table>
+
+  <h4>① 구글 Vision 키 받기 (약 10분)</h4>
+  <div class="why"><b>왜 필수인가요?</b> 이 앱의 편리함 대부분이 '사진만 찍으면 채워지는 것'이에요. 휴대폰 안의 글자 읽기는 깨끗한 문자 캡처는 잘 읽지만, 병원 영수증 같은 <b>표·작은 글씨·기울어진 사진·영수증 종이</b>에서 숫자를 자주 틀려요. 구글 Vision은 이런 사진도 칸 위치까지 정확히 읽고, 앱의 영수증 읽기 규칙도 Vision에 맞춰 다듬어져 있어요. 한 가족은 월 1,000장 무료면 충분해요.</div>
+  <ol class="steps">
+    <li>크롬에서 <code>console.cloud.google.com</code> → 구글 계정으로 로그인 → 약관 동의.</li>
+    <li>위쪽 프로젝트 고르기 → <b>새 프로젝트</b> → 이름 <code>family-log</code> → 만들기.</li>
+    <li>위 검색창에 <b>Cloud Vision API</b> → 들어가서 <b>사용(Enable)</b>. 결제 계정을 만들라고 하면 카드를 등록해요(무료 체험 크레딧이 같이 생겨요).</li>
+    <li>왼쪽 메뉴 <b>API 및 서비스 → 사용자 인증 정보</b> → <b>+ 사용자 인증 정보 만들기 → API 키</b> → 나온 키를 복사해요.</li>
+    <li>(권장) 그 키의 <b>키 제한</b> → API 제한사항 → <b>Cloud Vision API</b>만 고르고 저장. 키가 새어도 다른 데 못 써요.</li>
+    <li>앱 마법사의 칸에 붙여넣고 <b>확인</b> → 앱이 시험 사진 한 장을 읽어 보고 "✅ 연결됐어요"를 띄워요.</li>
+  </ol>
+  <p>한 달에 1,000장이 넘으면 앱이 그 달은 휴대폰 글자 읽기로 바꾸고 "정확도가 낮을 수 있어요"라고 알려 줘요. 구글로 돈이 나가지 않게 막아 둬요.</p>
+
+  <h4>② 카카오 키 받기 (약 5분)</h4>
+  <ol class="steps">
+    <li><code>developers.kakao.com</code> → 카카오 계정으로 로그인 → 개발자 등록(이름·약관).</li>
+    <li><b>내 애플리케이션 → 애플리케이션 추가하기</b> → 앱 이름 <code>우리가족 기록장</code>, 회사 이름은 본인 이름.</li>
+    <li>만든 앱 → 왼쪽 메뉴 <b>앱 → 플랫폼 키</b>(예전 화면은 <b>앱 키</b>)의 <b>REST API 키</b>를 복사해 마법사에 붙여넣어요. JavaScript 키·네이티브 앱 키가 아니에요.</li>
+    <li>앱 설정에 <b>카카오맵</b> 사용 설정이 보이면 <b>ON</b>으로 바꿔 주세요(최근 새로 만든 앱은 이걸 켜야 장소 검색이 돼요).</li>
+    <li>(선택) 카톡 월간 요약을 받으려면 같은 앱에서 <b>카카오 로그인 → 활성화 ON</b>, <b>Redirect URI</b>에 <code>내 앱 주소/api/kakao/callback</code>(마법사가 복사 버튼으로 보여 줘요)을 넣고, <b>동의항목 → 카카오톡 메시지 전송</b>을 켜고, <b>보안 → Client Secret</b>을 만들어 마법사의 두 번째 칸에 넣어요. 카카오 화면 메뉴 이름은 자주 바뀌니, 안 보이면 왼쪽 메뉴에서 같은 단어를 찾아 주세요.</li>
+  </ol>
+
+  <h4>③ 쓰는 카드사·은행 고르기 + 샘플 읽어 보기</h4>
+  <p>가족마다 쓰는 카드·은행이 달라서, 앱이 '우리 집 형식'을 먼저 확인해요. 한 번 맞춰 두면 그 뒤로 오는 문자·엑셀은 저절로 읽혀요.</p>
+  <ol class="steps">
+    <li><b>쓰는 곳 고르기</b>: 카드사(삼성·신한·KB국민·현대·롯데·하나·우리·BC·NH농협 등)와 은행(KB국민·신한·우리·하나·NH농협·IBK기업·카카오뱅크·토스뱅크·새마을금고·우체국 등)을 여러 개 골라요. 목록에 없으면 <b>+ 직접 추가</b>.</li>
+    <li><b>샘플 넣기</b>: 고른 곳마다 실제 자료 하나를 넣어요 — 승인 문자 하나(복사해서 붙여넣기), 또는 카드 이용내역 엑셀·통장 거래내역 PDF 하나.</li>
+    <li><b>읽은 결과 확인</b>: 앱이 날짜·금액·가게·카드를 표로 보여 줘요. 맞으면 <b>✓ 맞아요</b>.</li>
+    <li><b>틀리면 가르치기</b>: 샘플 글자 위에서 금액 부분, 가게 부분을 손가락으로 눌러 "여기가 금액", "여기가 가게"라고 알려 줘요. 앱이 그 모양을 <b>우리 집 형식</b>으로 저장해요.</li>
+  </ol>
+  <div class="tip"><b>나중에 카드가 늘면</b> ⚙ → <b>카드사·은행 형식</b>에서 같은 방법으로 추가해요. 문자 형식이 바뀌어 잘못 읽히기 시작하면 그 문자로 다시 가르치면 돼요. 가르친 형식은 우리 서버에만 저장돼요.</div>
+
+  <h4>④ 쓸 탭 고르기</h4>
+  <p>가족마다 필요한 게 달라요. 안 쓰는 탭을 끄면 아래 탭 줄이 줄어 화면이 단순해져요. <b>일정/가계부</b> 탭은 끌 수 없어요(중심 화면이라서). 끈 탭의 자료는 지워지지 않고 숨기만 해요. 다시 켜면 그대로 나와요.</p>
+  <table class="stack"><thead><tr><th>탭</th><th>이런 집은 꺼도 돼요</th></tr></thead><tbody>
+    <tr><td>🗓 스케쥴</td><td>학원·고정 일정이 거의 없는 집</td></tr>
+    <tr><td>🧳 여행일정</td><td>여행 계획을 따로 안 짜는 집</td></tr>
+    <tr><td>🏠 길찾기</td><td>네이버·카카오맵으로 충분한 집</td></tr>
+    <tr><td>🎫 의료비/쿠폰</td><td>병원비 청구·쿠폰 관리가 필요 없는 집</td></tr>
+    <tr><td>🔖 스크랩</td><td>링크를 모을 일이 없는 집</td></tr>
+  </tbody></table>
+  <p>탭 설정은 <b>가족 전체 기본값</b>이고, 각자 ⚙ → <b>내 탭</b>에서 자기 화면만 더 줄일 수도 있어요.</p>
+
+  <h4>⑤ 쓸 기능 고르기 (선택 기능)</h4>
+  <table class="stack"><thead><tr><th>선택 기능</th><th>켜면</th></tr></thead><tbody>
+    <tr><td>🏫 키즈노트</td><td>어린이집·유치원 키즈노트 알림장·앨범을 달력에서 같이 봐요(<a href="#t-cal">자세히</a>)</td></tr>
+    <tr><td>📆 휴대폰 달력 연동</td><td>우리 일정을 삼성·구글·아이폰 기본 달력 앱에서도 봐요(<a href="#t-cal">자세히</a>)</td></tr>
+    <tr><td>💰 가계부 예산</td><td>분류별 한 달 예산과 남은 금액 표시(<a href="#t-cal">자세히</a>)</td></tr>
+    <tr><td>🏢 삼성전자 기능</td><td>각자 ⚙에서 켜요(<a href="#samsung">자세히</a>)</td></tr>
+  </tbody></table>
+
+  <h4>⑥ 가족 구성원 만들기</h4>
+  <p>나(관리자)는 이미 만들어져 있어요. 가족을 추가하고 초대하는 방법은 <a href="#family">가족 초대</a>에 있어요.</p>
+
+  <details><summary>앱이 내 Cloudflare에 만드는 것 (궁금한 분만)</summary><div>
+    <table class="stack"><thead><tr><th>이름</th><th>종류</th><th>하는 일</th></tr></thead><tbody>
+      <tr><td><code>family-log-api</code></td><td>Worker(서버)</td><td>앱 화면·자료 저장·계산·바깥 서비스 연결</td></tr>
+      <tr><td><code>family-log-track</code></td><td>Worker(서버)</td><td>휴대폰이 보내는 위치·헬스·카드 문자·출퇴근 기록 받기</td></tr>
+      <tr><td><code>family-log</code></td><td>D1(자료)</td><td>일정·가계부·의료비 등 글자로 된 모든 기록</td></tr>
+      <tr><td><code>family-log-media</code></td><td>R2(저장소)</td><td>사진·영상·영수증 원본 (비공개)</td></tr>
+    </tbody></table>
+    <p>지우고 싶으면 Cloudflare 대시보드에서 위 4개를 지우면 모든 자료가 사라져요(되돌릴 수 없어요).</p>
+  </div></details>
+  <details><summary>자동 설치가 막히면 — 직접 설치하는 방법</summary><div>
+    <p>회사 보안 정책 등으로 토큰을 만들 수 없을 때만 써요. Cloudflare 화면에서 위 표의 4개를 같은 이름으로 직접 만들고(D1 → Create, R2 → Create bucket, Workers → Create → Hello World), 앱 첫 화면 오른쪽 위 <b>⋮ → 직접 설치한 서버 주소 넣기</b>에 <code>https://family-log-api.○○○.workers.dev</code> 를 넣으면, 앱이 남은 파일을 올리고 관리자를 등록해요. 막히는 단계는 <a href="#faq">문제 해결</a>을 보세요.</p>
+  </div></details>
+</section>
+
+<section class="ch" id="family" data-s>
+  <h2>가족 초대와 권한 — QR 한 번이면 끝</h2>
+  <p class="lead">관리자가 가족 한 명 한 명을 <b>구성원</b>으로 만들고, 그 사람 몫의 <b>초대 QR</b>을 보여 주면, 가족은 앱을 깔고 QR을 찍기만 하면 돼요. 아이디·비밀번호는 없어요.</p>
+  <div class="two"><div>
+  <h3>관리자: 구성원 만들기</h3>
+  <ol class="steps">
+    <li>⚙ 설정 → <b>가족 구성원</b> → <b>+ 구성원 추가</b>.</li>
+    <li><b>이름</b>, <b>이모티콘</b>(달력에 표시), <b>색깔</b>(그 사람 일정 색), <b>생일</b>(선택 — 넣으면 달력에 생일이 저절로 떠요), <b>보이는 순서</b>를 정해요.</li>
+    <li>아래 <b>할 수 있는 것</b>에서 권한을 골라요(아래 표).</li>
+    <li><b>저장</b> → 그 사람 줄의 <b>📷 초대 QR</b>을 눌러 화면에 QR을 띄워요.</li>
+  </ol>
+  <h3>가족: 참여하기</h3>
+  <ol class="steps">
+    <li><a href="#prep">설치 전에 미리 해 둘 것</a>을 따라 앱을 설치해요(관리자와 같아요). 받기 버튼도 거기 있어요.</li>
+    <li>앱 첫 화면에서 <b>📷 초대 QR로 참여</b> → 카메라 허용 → 관리자 휴대폰의 QR을 비춰요.</li>
+    <li>"○○(으)로 참여했어요"가 뜨면 끝. 이 휴대폰은 이제 그 구성원으로 들어가요.</li>
+    <li>이어서 앱이 <b>쓸 기능</b>을 물어봐요. 켜고 싶은 것만 고르면, 그 기능에 필요한 허용 창이 하나씩 떠요(나중에 ⚙에서 바꿀 수 있어요).
+      <table class="stack"><thead><tr><th>기능</th><th>뜨는 허용 창</th></tr></thead><tbody>
+        <tr><td>📍 동선 기록</td><td>위치 → '항상 허용', 배터리 → '제한 없음'</td></tr>
+        <tr><td>💬 카드 문자 → 가계부</td><td>문자 받기·읽기 허용 <small>(가계부 권한이 있는 사람만)</small></td></tr>
+        <tr><td>❤️ 수면·걸음</td><td>Health Connect → 수면·걸음 읽기 허용</td></tr>
+        <tr><td>🔊 볼륨키 출퇴근 <span class="tag t-ss">삼성전자 전용</span></td><td>접근성 → 앱 서비스 켜기</td></tr>
+      </tbody></table></li>
+  </ol>
+  <div class="tip"><b>가족이 아이폰이면?</b> 앱 설치 대신 사파리에서 서버 주소를 열고, 관리자의 초대 QR을 아이폰 카메라로 찍어 참여해요. 자세한 건 <a href="#ios">아이폰에서 쓰기</a>를 보세요.</div>
+  <div class="tip"><b>멀리 사는 가족은?</b> QR 화면의 <b>링크 보내기</b>를 누르면 초대 링크를 카톡으로 보낼 수 있어요. 받은 사람이 링크를 누르면 앱이 열리며 참여돼요. 초대 링크는 <b>한 번 쓰면 끝</b>이고 24시간 뒤 저절로 사라져요.</div>
+  </div>
+  <figure style="margin:0" aria-label="예시 화면: 초대 QR">
+    <div class="phone"><div class="scr" style="padding-bottom:12px">
+      <div class="sb"><span>9:41</span><span>82%</span></div>
+      <div style="padding:6px 14px"><b style="font-size:15px">👧 지우 초대</b><p style="margin:4px 0 8px;color:#666">지우 휴대폰에서 앱을 열고 '초대 QR로 참여'로 찍어 주세요.</p>
+        <svg viewBox="0 0 21 21" style="width:150px;display:block;margin:4px auto;background:#fff;padding:6px;border-radius:8px" aria-hidden="true"><path fill="#111" d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zm1 1v5h5V1zm1 1h3v3h-3zM0 14h7v7H0zm1 1v5h5v-5zm1 1h3v3H2zM8 0h1v2H8zm2 1h2v1h-2zm-2 3h2v2H8zm3 0h1v3h-1zM9 8h3v1H9zm4 1h2v2h-2zM8 10h1v3H8zm3 1h2v1h-2zm5 0h2v2h-2zm-6 3h3v1h-3zm4 0h1v4h-1zm2 1h3v1h-3zm-6 2h2v3H8zm9 1h2v3h-2zm-3 2h2v1h-2zM0 8h2v1H0zm3 1h2v2H3zm-3 2h1v2H0zm19-3h2v2h-2z"/></svg>
+        <p style="text-align:center;margin:4px 0;color:#666">남은 시간 23:59 · 한 번만 쓸 수 있어요</p>
+        <div style="display:flex;gap:6px;justify-content:center"><span style="border:1px solid #ccc;border-radius:8px;padding:4px 8px">🔗 링크 보내기</span><span style="border:1px solid #ccc;border-radius:8px;padding:4px 8px">새 QR</span></div>
+      </div></div></div>
+    <figcaption style="text-align:center;font-size:12.5px;color:var(--ink3);margin-top:8px">예시 화면 (가상의 가족)</figcaption>
+  </figure></div>
+
+  <h3>관리자 · 부관리자</h3>
+  <ul>
+    <li><b>관리자</b>(1명): 서버를 만든 사람. 모든 설정·바깥 서비스 키·서버 업데이트·복구 코드를 다뤄요.</li>
+    <li><b>부관리자</b>(여러 명 가능, 추천 1명): ⚙ → 가족 구성원 → 그 사람 → <b>부관리자</b> 켜기. 가족 초대·권한 바꾸기·기기 연결 끊기를 할 수 있어요. 관리자 휴대폰이 없을 때 대신 초대해 줄 수 있어서, 부부라면 서로 한 명씩 맡는 걸 추천해요. 바깥 서비스 키·서버 업데이트·복구 코드는 못 다뤄요.</li>
+  </ul>
+  <h3>권한: 무엇을 켜면 무엇이 보이나요</h3>
+  <table class="stack"><thead><tr><th>권한</th><th>켜면</th><th>끄면</th><th>추천</th></tr></thead><tbody>
+    <tr><td><b>기록하기</b></td><td>일정·장소·가계부·여행·스케쥴을 넣고 고치고 지울 수 있어요.</td><td>보기만 해요. 아이에게 좋아요.</td><td>어른 켜기</td></tr>
+    <tr><td><b>가계부</b></td><td>달력에 금액, 요약 칸의 지출·입금, 카드 정산, 의료비/쿠폰 탭이 보여요.</td><td>돈과 관련된 숫자가 모두 숨겨져요. 의료비/쿠폰 탭도 안 보여요.</td><td>부부만 켜기</td></tr>
+    <tr><td><b>부모</b> (아이들 동선 보기)</td><td>아이 구성원의 동선(위치)을 지도에서 볼 수 있어요.</td><td>이 사람은 '아이'로 취급되고, 자기 동선만 봐요.</td><td>부모 켜기</td></tr>
+    <tr><td>동선·헬스 <small>(자동)</small></td><td colspan="2">각자 휴대폰에서 위치·헬스를 연결하면(<a href="#apk">휴대폰 앱</a>) <b>자기 것은 자기만</b> 봐요. 관리자도 다른 어른의 동선은 못 봐요.</td><td>—</td></tr>
+  </tbody></table>
+  <div class="why"><b>왜 이렇게 나눴나요?</b> 가족이라도 보여 주고 싶은 것이 달라요. 아이에게 부모 월급이나 카드값을 보여 줄 필요는 없고, 부부라도 각자의 위치 기록은 본인 것이에요. 그래서 '돈', '기록', '아이 위치'를 따로 켜고 끄게 했어요. 실제 차단은 서버가 하기 때문에 앱을 고쳐도 권한 밖의 자료는 오지 않아요.</div>
+
+  <h3>이럴 땐 이렇게</h3>
+  <details><summary>가족이 휴대폰을 바꿨어요</summary><div><p>관리자가 ⚙ → 가족 구성원 → 그 사람 → <b>📷 초대 QR</b>을 다시 띄워 새 휴대폰으로 찍으면 돼요. 예전 휴대폰은 자동으로 로그아웃돼요(한 사람에 휴대폰 한 대). 기록은 서버에 있어서 그대로예요.</p></div></details>
+  <details><summary>휴대폰을 잃어버렸어요</summary><div><p>관리자가 그 구성원 화면에서 <b>기기 연결 끊기</b>를 누르면, 잃어버린 휴대폰은 더 이상 아무것도 볼 수 없어요. 앱 잠금(<a href="#apk">휴대폰 앱</a>)을 켜 두면 그 전에도 안전해요.</p></div></details>
+  <details><summary>가족 구성원을 지우면 기록은 어떻게 되나요?</summary><div><p>⚙ → 가족 구성원 → 그 사람 → <b>구성원 지우기</b>. 그 사람 휴대폰은 바로 연결이 끊겨요.</p>
+    <ul><li><b>남는 것</b>: 그 사람이 넣은 일정·가계부·장소·사진·여행·의료비. 가족 기록이라서 그대로 남고, '누구' 표시만 "(지운 구성원)"으로 바뀌어요.</li>
+    <li><b>지워지는 것</b>: 그 사람만 보던 개인 기록 — 동선, 수면·걸음, 근무·급여. 다시 되돌릴 수 없어요.</li></ul>
+    <p>지우기 전에 그 사람의 개인 기록이 필요하면 💾 전체 내려받기로 먼저 받아 두세요.</p></div></details>
+  <details><summary>관리자 휴대폰을 잃어버렸어요</summary><div><p>부관리자가 있으면 부관리자가 관리자 이름으로 새 초대 QR을 띄워 주면 돼요. 없으면 새 휴대폰에서 <b>관리자 복구</b>에 복구 코드를 넣어요(<a href="#install">설치 4단계</a>). 둘 다 없으면 Cloudflare 계정으로 서버에 들어가 복구해야 해서 아주 번거로워요. 꼭 하나는 준비해 두세요.</p></div></details>
+  <details><summary>관리자를 바꾸고 싶어요</summary><div><p>지금 관리자가 ⚙ → 가족 구성원 → 새 관리자 → <b>관리자로 지정</b>을 누르면 넘어가요. 서버(Cloudflare 계정)는 처음 만든 사람 계정에 그대로 있으니, 계정 비밀번호도 함께 넘겨주거나 Cloudflare의 Members에 새 관리자 이메일을 추가해 두세요.</p></div></details>
+  <details><summary>컴퓨터·아이폰에서 보고 싶어요</summary><div><p>앱 ⚙ → <b>로그인한 계정</b> → <b>다른 기기에서 보기</b>를 누르면 QR이 나와요. 컴퓨터 브라우저에서 서버 주소를 열고 그 QR을 휴대폰으로 찍으면 그 브라우저가 로그인돼요. 위젯·볼륨키·앱 잠금 같은 휴대폰 전용 기능은 안드로이드 앱에서만 돼요.</p></div></details>
+</section>
+
+<section class="ch" id="tour" data-s>
+  <h2>화면 둘러보기 — 어디에 무엇이 있나요</h2>
+  <p class="lead">아래쪽 줄의 <b>탭</b>으로 큰 화면을 바꾸고, 위쪽 <b>아이콘</b>으로 자주 쓰는 도구를 열어요. 무언가를 누르면 화면 아래에서 <b>창(시트)</b>이 올라와요. 창은 ✕나 휴대폰의 뒤로가기로 닫혀요.</p>
+  <h3>아래 탭 6개</h3>
+  <table class="stack"><thead><tr><th>탭</th><th>무엇을 하나요</th><th>누가 보나요</th></tr></thead><tbody>
+    <tr><td>📅 일정/가계부</td><td>가족 달력. 일정·생일·공휴일·음력, 그날 쓴 돈, 장소·사진, 아래쪽 동선 지도와 날씨까지 한 화면</td><td>모두 (금액은 가계부 권한)</td></tr>
+    <tr><td>🗓 스케쥴</td><td>요일별로 반복되는 고정 시간표(학원·수업·운동)</td><td>모두</td></tr>
+    <tr><td>🧳 여행일정</td><td>여행 계획 짜기·자동 추천, 다녀온 뒤 실제 기록, 다녀온 곳 지도</td><td>모두</td></tr>
+    <tr><td>🏠 길찾기</td><td>지금 위치에서 집(또는 자주 가는 곳)까지 대중교통·차·도보 시간 비교</td><td>모두</td></tr>
+    <tr><td>🎫 의료비/쿠폰</td><td>쿠폰·상품권 보관(만료 알림, 일부 사용) + 병원비 영수증 정리·청구 관리</td><td>가계부 권한</td></tr>
+    <tr><td>🔖 스크랩</td><td>유튜브·인스타·블로그 링크를 붙여넣으면 요약해서 모아 둠</td><td>모두</td></tr>
+  </tbody></table>
+  <h3>위쪽 아이콘 (일정/가계부 탭)</h3>
+  <table class="stack"><thead><tr><th>아이콘</th><th>이름</th><th>하는 일</th></tr></thead><tbody>
+    <tr><td>‹ 12월 ›</td><td>달 바꾸기</td><td>화살표로 한 달씩, 가운데 '12월'을 누르면 달을 골라요. 달력을 옆으로 밀어도 넘어가요.</td></tr>
+    <tr><td>🔍</td><td>글자로 찾기</td><td>일정·가계부·장소·메모 전체에서 글자를 찾아요(예: "치과").</td></tr>
+    <tr><td>📋</td><td>붙여넣기</td><td>문자·메모·사진·달력 파일에서 여러 건을 한꺼번에 일정/가계부로 넣어요.</td></tr>
+    <tr><td>📊</td><td>가계부 분석</td><td>월별 수입·지출 흐름, 분류별 변화, 분석 문장 <span class="tag t-ad">가계부 권한</span></td></tr>
+    <tr><td>🚗</td><td>차계부</td><td>주유·연비·차량관리 비용 <span class="tag t-ad">가계부 권한</span></td></tr>
+    <tr><td>📷</td><td>찍어서 장소 기록</td><td>사진을 찍으면 위치·시간이 붙은 장소 기록이 바로 만들어져요.</td></tr>
+    <tr><td>⚙</td><td>설정</td><td>가족·카드·연결·화면 등 모든 설정(<a href="#settings">설정</a>)</td></tr>
+  </tbody></table>
+  <h3>공통으로 쓰는 손동작</h3>
+  <ul>
+    <li><b>누르기</b>: 열기·고르기. 날짜를 누르면 그날 기록 창이 열려요.</li>
+    <li><b>길게 누르기</b>: 달력 날짜를 0.5초 누르고 있으면 <b>여러 날 고르기</b>가 시작돼요(기간 일정 넣기·지우기).</li>
+    <li><b>옆으로 밀기</b>: 달력·사진 보기에서 다음/이전으로.</li>
+    <li><b>두 손가락 벌리기</b>: 지도·사진 확대.</li>
+  </ul>
+  <div class="tip"><b>입력하다 창을 닫아도 될까?</b> 사진 올리기·업데이트처럼 오래 걸리는 일은 창을 닫아도 휴대폰 알림줄에서 계속 진행돼요. 다만 글자를 쓰던 입력 창은 <b>저장</b>을 눌러야 남아요.</div>
+</section>
+
+<section class="ch" id="t-cal" data-s>
+  <h2>📅 일정/가계부 탭</h2>
+  <p class="lead">앱의 중심이에요. 달력 한 장에 <b>가족 일정, 생일·기념일, 공휴일·음력, 그날 쓴 돈, 다녀온 장소와 사진</b>이 함께 보여요. "그날 무슨 일이 있었지?"를 한 번에 떠올릴 수 있게 하려고 한 화면에 모았어요.</p>
+
+  <h3>달력 읽는 법</h3>
+  <table class="stack"><thead><tr><th>보이는 것</th><th>뜻</th></tr></thead><tbody>
+    <tr><td>빨간 날짜·공휴일 이름</td><td>일요일과 공휴일(대체공휴일 포함). 파란 날짜는 토요일.</td></tr>
+    <tr><td>작은 회색 글자</td><td>음력 날짜(1일·15일 등 일부만). 설정에서 켜고 끌 수 있어요.</td></tr>
+    <tr><td>색 띠</td><td>일정. 띠 색은 <b>누구 일정인지</b>(구성원 색), 앞의 그림은 일정 이모지예요. 여러 날 일정은 이어서 그려져요.</td></tr>
+    <tr><td>빨간/초록 숫자</td><td>그날 지출(−)·수입(+) 합계 <span class="tag t-ad">가계부 권한</span></td></tr>
+    <tr><td>📍·🖼 표시</td><td>그날 장소 기록·사진이 있다는 뜻</td></tr>
+    <tr><td>테두리 칸</td><td>오늘</td></tr>
+  </tbody></table>
+  <h4>달력 아래 요약 칸</h4>
+  <ul>
+    <li><b>지출 · 입금 · 합계</b>(만원 단위): 이번 달 가계부 합계 <span class="tag t-ad">가계부 권한</span></li>
+    <li><b>정산</b>: 카드 결제일 기준 기간(예: 전월 14일~이번 달 13일)에 쓴 카드값. 카드 회사가 청구하는 금액과 같은 기간으로 맞춰 보려고 따로 계산해요. 기간은 ⚙ → <b>카드 정산 기간</b>에서 정해요.</li>
+    <li><b>D-DAY</b>(달력 옆 또는 아래): 앞으로 30일 안의 일정·생일·공휴일을 날짜순으로 'D-3'처럼 남은 날과 함께 보여 줘요. 누르면 그날로 가요.</li>
+    <li><b>이번 달 장소·일정·사진·영상</b>: 누르면 이번 달 목록이 열려요.</li>
+  </ul>
+
+  <h3>날짜를 누르면 — 그날의 모든 기록</h3>
+  <p>그날의 일정·가계부·장소·사진이 모두 나오고, 아래 세 버튼으로 새로 넣어요: <b>＋ 일정</b>, <b>＋ 가계부</b>, <b>＋ 장소</b>. 맨 아래 <b>📅 여기부터 여러 날 고르기</b>는 기간 일정을 넣거나 지울 때 써요.</p>
+
+  <h3>일정 넣기</h3>
+  <ol class="steps">
+    <li><b>제목</b>을 써요. 쓰는 동안 <b>✨ 제목에 어울리는 이모지</b>가 추천돼요(예: "치과" → 🦷, "피아노" → 🎹). 눌러서 고르거나, 아래 묶음(음식·운동·학교…)에서 직접 골라요.</li>
+    <li><b>누구 일정인가요</b>: 구성원을 하나 이상 골라요. 고르지 않으면 🏠 가족 일정이에요. 고른 사람 색으로 달력에 그려져요.</li>
+    <li><b>날짜 기준</b>: <b>양력</b> 또는 <b>음력</b>. 음력을 고르면 해마다 음력 날짜에 맞춰 양력 날짜를 알아서 계산해요(제사·음력 생일에 좋아요).</li>
+    <li><b>반복</b>: 없음 / 매주 / 매월 / 매년. 생일·기념일은 매년으로.</li>
+    <li><b>시간</b>: 비워 두면 하루 종일. 시작·끝 시간을 넣으면 달력 칸에 시간 순서대로 놓여요.</li>
+    <li><b>끝나는 날</b>(여러 날 이어지는 일정): 여행·출장처럼 며칠 이어지면 끝나는 날을 넣어요. 달력에 한 줄로 이어 그려져요.</li>
+    <li><b>메모·사진</b>: 준비물, 주소, 초대장 사진 등을 붙여 둘 수 있어요.</li>
+    <li><b>🔔 알림</b>: 없음 / 정시 / 10분 전 / 1시간 전 / 하루 전(오전 9시) / 직접. <b>누구 일정</b>으로 고른 사람의 휴대폰에 알림이 와요(가족 일정이면 모두). 반복 일정은 매번 알려 줘요.</li>
+  </ol>
+  <div class="tip"><b>알림이 오려면</b> 안드로이드 앱은 알림 허용만 하면 돼요(인터넷이 끊겨도 휴대폰이 기억해 둔 알림은 와요). 아이폰은 사파리에서 <b>홈 화면에 추가</b>한 아이콘으로 열고, 처음 한 번 '알림 허용'을 눌러야 와요(iOS 16.4 이상). 각자 ⚙ → <b>일정 알림</b>에서 기본 알림 시간과 '가족 일정도 받기'를 정할 수 있어요.</div>
+  <div class="why"><b>왜 '누구'를 고르나요?</b> 가족 달력은 금방 복잡해져요. 사람마다 색이 정해져 있으면 멀리서 봐도 "이번 주는 첫째 일정이 많구나"가 보여요. 생일은 구성원 정보의 생일에서 저절로 만들어지니 따로 넣지 않아도 돼요.</div>
+
+  <h3>여러 날 한꺼번에 — 기간 고르기</h3>
+  <p>날짜를 <b>길게 누르거나</b> 그날 창의 <b>📅 여기부터 여러 날 고르기</b>를 누른 뒤 끝 날짜를 눌러요(달을 넘겨도 돼요). 고른 기간이 색으로 칠해지고 무엇을 할지 물어봐요.</p>
+  <table class="stack"><thead><tr><th>고르는 것</th><th>결과</th><th>이럴 때</th></tr></thead><tbody>
+    <tr><td>하나로 이어진 일정</td><td>시작~끝까지 한 줄로 이어진 일정 하나</td><td>여행, 출장, 방학</td></tr>
+    <tr><td>매일 같은 일정</td><td>날마다 따로 된 같은 일정을 한꺼번에 만들어요(하루씩 지울 수 있음)</td><td>매일 아침 등원, 단기 특강</td></tr>
+    <tr><td>기간 일정 지우기</td><td>그 기간의 일정을 골라서 한꺼번에 지워요(반복 일정은 안 지워져요)</td><td>잘못 넣은 일정 정리</td></tr>
+  </tbody></table>
+
+  <h3>가계부 넣기 <span class="tag t-ad">가계부 권한</span></h3>
+  <ol class="steps">
+    <li><b>지출 / 수입</b>을 골라요.</li>
+    <li><b>제목</b>(가게·내용)과 <b>금액</b>을 써요. 제목을 쓰면 <b>추천 분류</b>가 떠요 — 예전에 같은 이름을 어떤 분류로 넣었는지 기억해서 골라 줘요. 처음 보는 이름이면 낱말 규칙(예: "주유소" → 주유)으로 추천해요.</li>
+    <li><b>결제수단</b>: 카드(등록한 카드 중 하나) / 현금. 카드는 ⚙ → <b>카드·계좌</b>에서 이름을 붙여 두면 골라 쓰기 편해요.</li>
+    <li><b>🏢 회사</b>: 회사 카드로 쓰거나 회사에서 돌려받을 돈이면 켜요. 개인 지출 합계에서 빠지고 따로 모아 보여요.</li>
+    <li><b>반복</b>: 월세·보험료·통신비처럼 매달 나가는 돈은 <b>매월 ○일 자동 기록</b>을 켜면 그날마다 저절로 들어가요. 반복 항목을 고치면 "이번 것만 / 이후 모두"를 물어봐요.</li>
+  </ol>
+  <p>분류 목록 — 지출: 식비·카페·이자·생활비·보험·교육·공과금·회비·통신·경조사·주유·문화·여행·쇼핑·미용·건강·용돈·선물 / 수입: 월급·지원금·정산·용돈·보험·보너스·적금·학자금·강사료.</p>
+  <div class="tip"><b>분류를 '주유'로 고르면</b> 아래에 <b>⛽ 주유 정보</b> 칸이 생겨 차량·유종·주유량·단가·주행거리를 넣을 수 있어요. 영수증 사진을 찍으면 알아서 채워요 → <a href="#carlog">차계부</a>.</div>
+
+  <h3>가계부를 손으로 안 쓰는 방법 4가지</h3>
+  <details open><summary>① 카드·은행 문자를 자동으로 받기 <span class="tag t-apk">휴대폰 앱</span></summary><div>
+    <p>카드를 쓰면 오는 승인 문자를 <b>앱이 직접 받아서</b> 우리 서버로 보내요. 앱을 보고 있으면 <b>가계부 입력 창이 바로 떠요</b>. 금액·가게·날짜가 채워져 있어서 분류만 확인하고 저장하면 돼요. 앱을 안 보고 있었다면 <b>＋ 가계부</b> 창 위 <b>📩 문자로 받은 내역</b>에 숫자가 쌓여요.</p>
+    <p>켜는 법: 앱 ⚙ → <b>📱 휴대폰 앱 설정</b> → <b>💬 카드 문자 받기</b> 켜기 → '문자 받기·읽기 허용'. 다른 앱을 깔 필요 없어요.</p>
+    <div class="why"><b>문자를 다 보내는 건가요?</b> 아니에요. 앱이 휴대폰 안에서 먼저 골라서, <b>등록한 카드사·은행에서 온 승인·입출금 문자만</b> 보내요. 가족·친구 문자, 인증번호 문자는 휴대폰 밖으로 나가지 않아요. 보낸 문자는 가계부 권한이 있는 사람만 볼 수 있어요.</div>
+    <div class="tip"><b>어떤 카드·은행 문자를 알아보나요?</b> <a href="#setup">처음 설정 마법사</a>에서 고르고 샘플로 확인한 카드사·은행이에요. 새 카드를 만들었거나 처음 보는 문자가 오면 "모르는 형식이에요 · 가르치기"가 떠요. 눌러서 금액·가게 부분을 한 번 알려 주면 다음부터 저절로 읽어요.</div>
+  </div></details>
+  <details><summary>② 붙여넣기 📋 — 문자·메모·사진·달력 파일</summary><div>
+    <p>위쪽 📋를 누르고 세 가지 중 하나로 가져와요: <b>갤러리 사진</b>(캡처한 문자·영수증의 글자를 읽어요), <b>클립보드</b>(복사해 둔 글), <b>직접 붙여넣기</b>. 여러 건이 한꺼번에 들어와도 빈 줄·[Web발신] 같은 표시로 한 건씩 나눠요.</p>
+    <p>금액이 있으면 <b>지출/수입</b>, 없으면 <b>일정</b>으로 나눠 표로 보여 줘요. 칸을 고치면 글자색이 바뀌어 표시되고, <b>일괄 입력</b>을 누르면 '건너뜀'이 아닌 건이 모두 저장돼요. 구글·네이버 달력에서 내보낸 <b>.ics</b> 파일을 넣으면 그 일정을 통째로 옮길 수 있어요.</p>
+  </div></details>
+  <details><summary>③ 카드 이용내역 엑셀 가져오기 💳</summary><div>
+    <p>＋ 가계부 → <b>💳 카드 내역 가져오기</b>. 카드사 홈페이지(PC)에서 받은 이용내역 엑셀을 넣거나, 그 표를 복사해 붙여넣어요.</p>
+    <ul><li>같은 승인번호끼리 묶어 <b>승인 − 취소 = 남은 금액</b>을 계산해요. 전체 취소는 취소선으로 남고 합계에서 빠져요.</li>
+    <li>이미 문자로 들어온 건은 날짜·금액으로 찾아 <b>승인번호·할부·결제일만 채우고</b>, 없는 건만 새로 넣어요(💻 표시). 여러 번 넣어도 겹치지 않아요.</li>
+    <li><b>📤 카드 내역 내보내기</b>: 기간·카드·개인/회사를 골라 엑셀로 받거나 메일로 보낼 수 있어요(회사 경비 정산용).</li></ul>
+    <p class="tip" style="margin-top:8px"><b>읽는 엑셀</b>: 처음 설정에서 샘플로 확인한 카드사 형식. 처음 넣는 카드사 엑셀이면 앱이 '어느 열이 날짜·금액·가게·승인번호인지'를 물어보고, 한 번 고르면 기억해요.</p>
+  </div></details>
+  <details><summary>④ 통장 거래내역 · 카톡 대화 · 문자 백업 파일</summary><div>
+    <ul><li><b>🏦 통장 거래내역 가져오기</b>: 은행 '거래내역조회' PDF(또는 엑셀)를 넣으면 거래내역·월별 요약을 엑셀로 정리해 주고, 거래마다 분류를 추천해 한꺼번에 가계부에 넣어요. 처음 넣는 은행이면 카드 엑셀처럼 열을 한 번 골라 주면 기억해요.</li>
+    <li><b>💬 카카오톡 대화 파일(.txt)</b>: 카톡 '대화 내보내기'로 받은 파일에서 입출금 알림만 골라 넣어요.</li>
+    <li><b>📁 문자 백업 파일(.xml)</b>: 'SMS Backup &amp; Restore' 앱으로 백업한 문자에서 지난 카드·은행 문자를 한꺼번에 넣어요. 앱을 처음 쓸 때 몇 달 치를 채우기 좋아요.</li></ul>
+  </div></details>
+
+  <h3>가계부 분석 📊 <span class="tag t-ad">가계부 권한</span></h3>
+  <ul>
+    <li><b>월평균 지출·수입, 이번 달 지출, 남긴 비율</b>을 맨 위에 크게 보여 줘요.</li>
+    <li><b>월별 지출·수입·순증감</b> 막대, <b>분류별 지출(이번 달 vs 월평균)</b> — 평소보다 많이 쓴 분류가 눈에 띄게 표시돼요.</li>
+    <li>분류를 누르면 그 분류의 월별 흐름과 <b>어디에 썼나</b>(가게별) 목록이 나와요.</li>
+    <li><b>분석</b>: "이번 달 식비가 월평균보다 18% 많아요"처럼 숫자로 계산한 문장을 덧붙여요.</li>
+  </ul>
+  <div class="why"><b>왜 '월평균과 비교'인가요?</b> 지출 숫자만 보면 많은지 적은지 알기 어려워요. 우리 집 평소와 비교하면 줄일 곳이 바로 보여요.</div>
+
+  <h3>💰 가계부 예산 <span class="tag t-opt">선택</span> <span class="tag t-ad">가계부 권한</span></h3>
+  <p>"이번 달 식비는 80만 원까지"처럼 <b>분류별 한 달 예산</b>을 정하면, 쓸 때마다 남은 금액이 보여요. 줄이기로 한 것을 달 중간에 확인하려고 넣었어요.</p>
+  <ol class="steps">
+    <li>⚙ → <b>선택 기능 → 가계부 예산</b> 켜기 → 📊 분석 위의 <b>💰 예산 정하기</b>.</li>
+    <li>분류마다 금액을 넣어요. <b>월평균으로 채우기</b>를 누르면 지난 6개월 평균이 미리 들어가서, 조금씩 줄여 정하기 쉬워요. 전체 예산만 정해도 돼요.</li>
+    <li>예산 시작일은 월급날이나 카드 정산일에 맞춰 정할 수 있어요(기본: 매달 1일).</li>
+  </ol>
+  <ul>
+    <li><b>보이는 곳</b>: 달력 아래 요약 칸에 '예산 남음 ○○만', 분석 화면에 분류별 막대(쓴 만큼 차오르고 80%면 노란색, 넘으면 빨간색).</li>
+    <li><b>알림</b>: 한 분류가 80%·100%를 넘으면 가계부 권한이 있는 사람에게 한 번씩 알려 줘요(끌 수 있어요).</li>
+    <li>🏢 회사 표시한 지출은 예산에서 빠져요.</li>
+  </ul>
+
+  <h3>월간 요약</h3>
+  <p>새 달이 되면 앱을 처음 열 때 <b>지난달 요약</b>(💰 가계부 · 🏢 근무 · ❤️ 헬스)이 한 번 떠요. 📊 분석의 <b>📅 월간 요약</b>으로 언제든 다시 볼 수 있어요. ⚙ → <b>카톡 월간 요약</b>을 켜면 매달 1일에 카카오톡 '나와의 채팅'으로도 보내 줘요 <span class="tag t-key">카카오</span>.</p>
+
+  <h3 id="carlog">🚗 차계부 <span class="tag t-ad">가계부 권한</span></h3>
+  <p>가계부의 <b>주유</b> 항목과 <b>차량관리</b> 항목을 모아 연비와 차 유지비를 보여 줘요. 차를 여러 대 쓰면 제목에 차 이름을 쓰거나 주유 정보에서 차량을 고르면 차별로 나눠요(차 이름은 ⚙에서 정해요).</p>
+  <ol class="steps">
+    <li>가계부에서 분류를 <b>주유</b>로 고르면 <b>⛽ 주유 정보</b>가 열려요.</li>
+    <li><b>📷 주유 영수증 읽기</b>로 영수증을 찍으면 유종·주유량·단가·금액·주유소·날짜를 채워요. "단가 수량 금액"이 표로 찍힌 영수증도 '단가 × 수량 = 금액'이 맞는 숫자를 찾아 읽어요.</li>
+    <li><b>주행거리</b>(계기판 누적 km)는 직접 넣어요. 이 숫자가 있어야 연비가 계산돼요.</li>
+  </ol>
+  <table class="stack"><thead><tr><th>보이는 숫자</th><th>계산 방법</th></tr></thead><tbody>
+    <tr><td>구간 연비</td><td>(이번 주행거리 − 직전 주유 주행거리) ÷ 이번에 넣은 양. 주유할 때마다 나와요.</td></tr>
+    <tr><td>누적 연비</td><td>첫 주유 뒤 달린 거리 ÷ 그 뒤 넣은 기름 합계. 주유가 쌓일수록 정확해져요.</td></tr>
+    <tr><td>월별·연간</td><td>달마다 주유비·주유량·달린 거리·연비, 유종별 평균 단가</td></tr>
+    <tr><td>차량관리</td><td>가계부 분류 '차량관리'(정비·세금·보험)의 연간 합계</td></tr>
+  </tbody></table>
+  <div class="tip"><b>못 읽는 영수증이 있으면</b> 입력칸 아래 <b>🔍 읽은 글자 복사</b>를 눌러 관리자(또는 개발자)에게 보내 주세요. 실제로 읽은 글자를 보면 형식을 추가할 수 있어요.</div>
+
+  <h3>장소 기록과 사진</h3>
+  <ul>
+    <li><b>＋ 장소</b>: 날짜·시간·위치(지도 검색 또는 지금 위치)·장소 이름·내용·<b>사진·영상</b>(앨범에서 여러 장, 바로 찍기)을 넣어요. 사진은 원본 그대로 비공개 저장소에 올라가요.</li>
+    <li><b>📷 찍어서 장소 기록</b>(위쪽 아이콘): 찍는 순간의 위치·시간으로 장소 기록이 바로 만들어져요. 여러 장 연속 촬영도 돼요.</li>
+    <li><b>휴대폰에도 저장</b>: 앱에서 <b>바로 찍은</b> 사진·영상만 휴대폰 <b>Download</b> 폴더(갤러리 'Download' 앨범)에 한 장 더 저장해요. 앨범에서 고른 사진은 이미 휴대폰에 있으니 다시 저장하지 않아요. 장소 기록 화면의 체크로 끌 수 있어요.</li>
+    <li>사진을 누르면 크게 보여요(두 손가락 확대, 옆으로 넘기기). 뒤로가기는 사진만 닫아요.</li>
+    <li>장소 기록은 <a href="#t-trip">여행 실제 기록</a>에도 쓰여요 — 여행 중 찍은 사진이 일정표에 저절로 붙어요.</li>
+  </ul>
+
+  <h3>지도 (달력 아래)</h3>
+  <p>하루치 <b>동선</b>(움직인 길)과 <b>머문 곳</b>(오래 있을수록 진한 파랑), 다녀온 장소의 <b>열지도</b>를 보여 줘요. 하루는 <b>새벽 4시</b>에 시작해요 — 밤 2시에 집에 온 길은 전날 동선에 들어가요(하루 일과가 끊기지 않게).</p>
+  <ul>
+    <li><b>오늘 / 📍 내 위치로 / 🧭 그날 동선 전체</b>: 지도를 옮겨요.</li>
+    <li><b>◎ 내 위치 버튼</b>(지도 오른쪽 아래): 누르면 지금 GPS로 내 위치에 바로 가요. 버튼이 <b>초록색</b>이면 내가 움직이는 대로 지도가 따라와요. 손가락으로 지도를 밀면 따라가기가 멈춰요.</li>
+    <li><b>실시간</b>: 지도를 보고 있는 동안 내 초록 점은 GPS가 바뀔 때마다 바로 움직이고(점을 누르면 시각·오차), 오늘 동선과 가족 마지막 위치는 <b>1분마다</b> 새로 받아요. 가족 휴대폰이 보내는 위치는 배터리를 아끼려고 모아서 보내기 때문에 최대 15분쯤 늦을 수 있어요.</li>
+    <li>동선은 각자 휴대폰에서 <b>위치 기록</b>을 켜야 쌓여요(<a href="#apk">휴대폰 앱</a>). 내 동선은 나만, 아이 동선은 '부모' 권한이 있는 사람만 봐요.</li>
+    <li>지도를 길게 누르면 그 자리를 <b>장소로 등록</b>할 수 있어요.</li>
+  </ul>
+  <h4>⛽ 값싼 주유소</h4>
+  <p>지도 위 기름 종류(휘발유·경유·고급휘발유·등유·LPG·수소)를 고르면 지금 지도 화면 안 주유소를 <b>값싼 순</b>으로 10곳 보여 줘요 <span class="tag t-key">오피넷</span>. 오피넷은 하루 300번까지라 한 번에 반경 5km를 받아 두고 아껴 써요. 수소는 가격 자료가 없어 가까운 순이에요.</p>
+  <h4>🍻 회식 장소 찾기</h4>
+  <p>지도의 <b>🍻 회식 장소</b> → <b>인원 · 메뉴</b>(한식·중식… 또는 "삼겹살" 같은 세부 메뉴) · <b>룸 필요 여부 · 반경</b>을 고르고, 지도에 핀을 꽂으면 근처 식당을 추천해요 <span class="tag t-key">카카오</span>.</p>
+  <ul>
+    <li>정렬: 추천순 · 평점순 · 리뷰순 · 블로그 · 거리순.</li>
+    <li><b>🚐 픽업 차량</b>: 식당이 자기 차로 회사까지 데리러 오는지, 블로그 후기에서 '차량 픽업·셔틀' 이야기를 찾아 <b>있음 / 있을 수도 / 후기 없음</b>으로 보여 줘요. '픽업 차량 필요'를 고르면 그런 곳이 위로 올라와요.</li>
+    <li><b>🅿️ 주차</b>: 후기의 '주차 가능/어려움' 말을 세서 <b>주차 가능 / 어려움 / 될 수도</b>로 보여 줘요(근거 한 구절 포함).</li>
+  </ul>
+  <div class="warn"><b>추정이에요</b> 룸·좌석·픽업·주차는 공개 자료가 없어 후기로 짐작해요. 예약할 때 전화로 꼭 확인하세요.</div>
+
+  <h3>날씨</h3>
+  <p>지금 위치(또는 고른 도시)의 날씨와 1시간 간격 예보를 보여 줘요. 날씨 자료는 무료 공개 서비스(Open-Meteo)에서 바로 받고, 내 위치는 우리 서버에도 저장하지 않아요.</p>
+
+  <h3>🏫 키즈노트 <span class="tag t-opt">선택</span></h3>
+  <p>어린이집·유치원 앱 키즈노트의 알림장·앨범·공지와 사진을 날짜순으로 모아 보여 주고, 댓글도 쓸 수 있어요. 아이가 키즈노트를 쓰는 집만 필요해서 <b>기본은 꺼져 있어요</b>. ⚙ → <b>선택 기능 → 키즈노트</b>를 켜고, 키즈노트 아이디·비밀번호를 넣어요(2단계 인증을 켠 계정은 안 돼요). 사진은 무료 한도 안에서 조금씩 받아요.</p>
+
+  <h3>📆 휴대폰 달력 연동 <span class="tag t-opt">선택</span></h3>
+  <p>우리 일정을 휴대폰 <b>기본 달력 앱</b>(삼성 캘린더·구글 캘린더·아이폰 캘린더)에서도 볼 수 있게 해요. 늘 쓰던 달력 앱이나 워치에서 가족 일정을 같이 보고 싶을 때 좋아요.</p>
+  <ol class="steps">
+    <li>⚙ → <b>선택 기능 → 휴대폰 달력 연동</b> 켜기 → <b>내 구독 주소</b>가 만들어져요(누구 일정을 넣을지 고를 수 있어요).</li>
+    <li><b>안드로이드</b>: <b>구글 캘린더에 추가</b> 버튼 → 구글 캘린더(웹)에 구독이 생기고, 같은 구글 계정을 쓰는 삼성 캘린더에도 보여요. <b>아이폰</b>: <b>아이폰 캘린더에 추가</b> 버튼 → '구독' 확인.</li>
+  </ol>
+  <ul>
+    <li><b>보기 전용</b>이에요. 일정을 넣고 고치는 건 우리 앱에서 해요(두 군데서 고치다 엉키는 걸 막으려고).</li>
+    <li>새 일정이 바깥 달력에 보이기까지 구글은 몇 시간, 아이폰은 설정한 간격(기본 1시간)이 걸려요. 급한 건 우리 앱의 <b>일정 알림</b>을 쓰세요.</li>
+    <li>가계부·장소·여행은 들어가지 않아요. 구독 주소는 비밀 열쇠가 들어 있으니 남에게 보내지 마세요. 새어 나갔다면 <b>주소 새로 만들기</b>.</li>
+  </ul>
+
+  <h3>🔍 글자로 찾기</h3>
+  <p>일정·가계부·장소·메모·스크랩 전체에서 글자를 찾아요. 결과를 누르면 그날로 바로 가요. "작년 그 치과 어디였지?" 같은 때 써요.</p>
+</section>
+
+<section class="ch" id="t-week" data-s>
+  <h2>🗓 스케쥴 탭 — 매주 반복되는 시간표</h2>
+  <p class="lead">학원·방과후·수영·출근처럼 <b>요일마다 정해진 시간</b>을 한 표에 모아요. 달력에 매주 넣으면 달력이 지저분해지니까, 고정 일정은 여기에 따로 둬요.</p>
+  <ul>
+    <li>표는 요일이 가로, 시간이 세로예요. 기본 06:00~21:00이고, 그 밖의 시간을 넣으면 표가 그만큼 늘어나요.</li>
+    <li><b>＋</b> 또는 빈 칸을 눌러 넣어요: 누구 · 이모지 · 제목 · 요일(<b>평일 / 주말 / 매일</b> 버튼으로 한 번에 고를 수 있어요) · 시작·끝 시각(5분 단위).</li>
+    <li>같은 사람의 시간이 겹치면 <b>빨간색</b>으로 표시하고 "겹치는 곳이 2군데 있어요"라고 알려 줘요. 픽업 동선을 짤 때 실수를 줄여 줘요.</li>
+    <li>보기는 모두, 넣기·고치기는 <b>기록하기</b> 권한이 있는 사람만 할 수 있어요.</li>
+  </ul>
+</section>
+
+<section class="ch" id="t-trip" data-s>
+  <h2>🧳 여행일정 탭 — 계획부터 실제 기록까지</h2>
+  <p class="lead">여행 전에는 <b>계획을 자동으로 추천</b>받아 고치고, 다녀온 뒤에는 <b>실제로 어디서 얼마나 있었는지</b>를 동선과 사진으로 남겨요. 다녀온 곳은 지도에 색칠돼서 "우리 가족이 가 본 곳"이 한눈에 보여요.</p>
+  <div class="why"><b>왜 계획과 기록을 같이 두나요?</b> 계획은 여행 전에, 기록은 여행 뒤에 필요해요. 같은 여행 안에 두 개를 나란히 두면 "계획대로 갔는지", "다음에 또 갈 곳"을 비교하기 쉬워요. 여행 일정은 달력을 어지럽히지 않게 <b>달력에는 넣지 않아요</b>.</div>
+
+  <h3>여행 만들기</h3>
+  <ol class="steps">
+    <li>왼쪽 목록 맨 위 <b>여행계획 추가</b> → 제목, 나라·도시, 시작·끝 날짜, 하루 시간표 범위(예: 8시~22시)를 넣어요.</li>
+    <li>여행을 열면 <b>세부일정</b>(날짜별 시간표)과 <b>Overview</b>(도시의 장소를 찾아 모아 두는 칸)를 오갈 수 있어요.</li>
+    <li>시간표의 일정 칸을 누르면 장소 정보(카카오 평점·리뷰 수·분류), <b>네이버·카카오(해외는 구글) 지도 바로가기</b>, 메모·링크가 보여요.</li>
+  </ol>
+
+  <h3>🧭 여행 계획 추천</h3>
+  <div class="two"><div>
+  <p><b>최소로 넣을 것</b>: 첫날 도착 시각, 마지막 날 출발 시각, <b>숙소</b>(검색해서 고르고 묵는 밤 범위 지정). 그 밖에 <b>누구와</b>(우리가족 = 구성원 나이로 어른·아이 수 자동 / 직접 정하기)와 <b>하루 일정</b>(🐢 여유롭게 · 🚶 보통 · 🏃 알차게)을 골라요.</p>
+  <p><b>계획 추천받기</b>를 누르면 10~30초 뒤 테마가 다른 계획이 3~5개 나와요.</p>
+  <table class="stack"><thead><tr><th>테마</th><th>위주로 넣는 곳</th></tr></thead><tbody>
+    <tr><td>⚖️ 골고루 베스트</td><td>명소·박물관·자연·맛집 고르게</td></tr>
+    <tr><td>🎢 아이랑 신나게</td><td>놀이·체험·공원 (아이가 없으면 🛍️ 쇼핑·시장 나들이)</td></tr>
+    <tr><td>🏯 역사·문화 탐방</td><td>유적지·박물관·명소</td></tr>
+    <tr><td>🌿 자연·힐링 여유</td><td>자연·공원·카페, 쉬는 시간 넉넉히</td></tr>
+    <tr><td>🍜 맛집·카페 투어</td><td>평점 높은 식당, 카페 2곳, 시장</td></tr>
+  </tbody></table>
+  </div>
+  <figure style="margin:0" aria-label="예시 화면: 추천 계획 카드">
+    <div class="phone"><div class="scr" style="padding:8px 10px 12px">
+      <b style="font-size:14px">🧭 추천 계획 5가지</b>
+      <div style="background:#fff;border-radius:12px;padding:8px;margin-top:6px"><b style="font-size:13px">🎢 아이랑 신나게</b><br><span style="font-size:9.5px;background:#e3f1ec;border-radius:9px;padding:0 5px">놀이·체험</span> <span style="font-size:9.5px;background:#e3f1ec;border-radius:9px;padding:0 5px">공원</span><p style="margin:4px 0;color:#555">아이들이 뛰어놀 곳 위주로 숙소 근처에서 동선을 짧게 짰어요.</p><small style="color:#888">장소 8곳 · 이동 합계 약 96분 · 평균 ★4.3</small><p style="margin:4px 0"><b>12/20</b> 11:00 🎢 아쿠아리움 <span style="color:#999">🚗 12분 →</span> 12:20 🍽️ 고기국수 <span style="color:#999">🚶 6분 →</span> 14:00 🌳 숲길공원</p><div style="background:#1f7a63;color:#fff;text-align:center;border-radius:8px;padding:5px">이 계획으로 짜기</div></div>
+      <div style="background:#fff;border-radius:12px;padding:8px;margin-top:6px;opacity:.8"><b style="font-size:13px">🏯 역사·문화 탐방</b><p style="margin:4px 0;color:#555">유적지와 박물관을 차례로…</p></div>
+    </div></div>
+    <figcaption style="text-align:center;font-size:12.5px;color:var(--ink3);margin-top:8px">예시 화면 (가상의 장소)</figcaption>
+  </figure></div>
+  <h4>추천은 이렇게 짜여요</h4>
+  <ul>
+    <li>숙소에서 가까운 곳부터 차례로 이어서 <b>이동이 짧은 순서</b>로 넣어요(평점·리뷰가 높을수록, 가까울수록 먼저).</li>
+    <li>점심은 12시쯤, 저녁은 18시쯤 식당을, 오후에는 카페를 넣어요. 첫날은 도착 1시간 뒤부터, 마지막 날은 출발 1시간 반 전까지만 짜요.</li>
+    <li>아이가 있으면 저녁을 먹고 하루를 끝내요. 직접 넣어 둔 일정(예: 예약한 체험)은 그대로 두고 그 사이를 채워요.</li>
+    <li>국내는 카카오 장소, 해외는 오픈스트리트맵 장소를 써요 <span class="tag t-key">카카오</span>. 카드의 소개 글은 AI가 써요.</li>
+  </ul>
+  <h4>고른 뒤 고치기</h4>
+  <ul>
+    <li>장소를 누르고 <b>🔄 다른 곳으로 변경</b> → 같은 시간대 후보가 가까운 순으로(★·리뷰·이동시간·지도 링크) 나와요. 위 칩으로 식당↔카페처럼 <b>종류도 바꿀 수</b> 있어요.</li>
+    <li>마음에 드는 곳이 없으면 <b>🗑 제거</b>.</li>
+    <li><b>✍️ 추천 없이 직접 짤게요</b>를 고르면 추천을 안 써요. 시간표 빈 칸이나 <b>➕ 장소 넣기</b>로 날짜·시간·머무는 시간·<b>장소 종류</b>(식당·카페·명소·유적지·박물관·놀이·자연·쇼핑)를 고르면 근처 추천 장소가 나와요.</li>
+    <li>장소 사이에는 🚶/🚗 예상 이동시간이 표시돼요(직선거리로 어림한 값).</li>
+  </ul>
+
+  <h3>📒 실제 기록 — 다녀온 뒤</h3>
+  <ol class="steps">
+    <li>세부일정 위의 <b>🗓 계획 / 📒 실제 기록</b> 탭에서 <b>실제 기록</b>을 골라 <b>동선·사진으로 실제 기록 만들기</b>를 눌러요.</li>
+    <li><b>🏠 집 출발</b>과 <b>🏠 집 도착</b> 날짜·시각을 넣고, 누구 동선으로 할지 골라요.</li>
+    <li><b>🛰️ 동선·장소 기록 불러오기</b> → 하루씩 불러와 목록으로 보여 줘요:
+      <ul><li><b>머문 곳</b>: 같은 자리(약 120m 안)에 15분 넘게 있던 곳</li>
+      <li><b>이름</b>: 그 시간·장소에 사진을 올린 장소 기록이 있으면 그 이름과 사진, 없으면 근처 카카오 장소(점심·저녁 시간은 식당, 밤새 있던 곳은 숙소 🏨)</li>
+      <li><b>이동</b>: 🚶 걸어서 / 🚗 차로 / ✈️ 비행기로 + 거리</li>
+      <li><b>집</b>: 집 근처에 머문 시간은 🏠 집으로 표시돼요. 일정표에는 남고, 여행 지도의 동선에서는 빠져요.</li></ul></li>
+    <li>넣기 싫은 줄은 체크를 빼고 <b>📒 실제 기록으로 넣기</b>. 계획은 그대로 남아요.</li>
+  </ol>
+  <div class="tip"><b>이름이 틀렸으면</b> 그 기록을 눌러 <b>🔄 근처 장소로 이름 바꾸기</b> — 그 자리에서 가까운 순으로 장소가 나와요. 사진은 그대로 남아요. 동선이 쌓이려면 여행 중 휴대폰 <b>위치 기록</b>이 켜져 있어야 해요.</div>
+
+  <h3>여행 지도 (오른쪽 또는 아래)</h3>
+  <ul>
+    <li><b>국내(시·군·구) / 해외(나라)</b>를 골라요. 여행이 있는 곳을 색칠하고, 여러 번 간 곳은 더 진하게 칠해요(1번 → 5번 이상).</li>
+    <li><b>☑ 여행 동선 보기</b>: 각 여행의 장소를 선으로 이어 보여 줘요. 실제 기록이 있으면 실제로 다닌 곳만 이어요. 끄면 색칠만 보여요(이 선택은 기억돼요).</li>
+    <li>+/− 버튼이나 두 손가락으로 확대·축소해요.</li>
+  </ul>
+</section>
+
+<section class="ch" id="t-home" data-s>
+  <h2>🏠 길찾기 탭 — 집까지 얼마나 걸릴까</h2>
+  <p class="lead">퇴근길·외출 후 "지금 출발하면 집에 몇 시?"를 바로 보려고 만들었어요. 출발은 기본이 <b>지금 위치</b>, 도착은 기본이 <b>집</b>이에요.</p>
+  <ul>
+    <li><b>🚌 대중교통</b>: 버스·지하철 경로와 걸리는 시간·환승 <span class="tag t-key">ODsay</span></li>
+    <li><b>🚕 승용·택시</b>: 카카오모빌리티 3가지 경로(빠른 길·추천·무료도로)와 택시비 <span class="tag t-key">카카오</span></li>
+    <li><b>🚶 도보</b>: 걷는 길과 시간 <span class="tag t-key">TMAP</span></li>
+    <li>출발·도착은 이름·주소로 찾거나 지도를 길게 눌러 정해요. <b>⭐ 자주 가는 곳</b>에 저장해 두면 버튼 하나로 골라요(✏️로 이름·주소 고치기).</li>
+    <li>집 주소는 <b>🏠 집 → 주소 바꾸기</b>에서 한 번 넣어 두면 돼요. 집 위치는 여행 실제 기록의 🏠 표시에도 쓰여요.</li>
+  </ul>
+</section>
+
+<section class="ch" id="t-med" data-s>
+  <h2>🎫 의료비/쿠폰 탭 <span class="tag t-ad">가계부 권한</span></h2>
+  <p class="lead">지갑 속 <b>쿠폰·상품권</b>과 서랍 속 <b>병원 영수증</b>을 사진으로 정리해요. 쿠폰은 만료 전에 알려 주고, 병원비는 <b>회사 지원·실손보험(실비) 청구를 빠뜨리지 않게</b> 관리해요.</p>
+
+  <h3>쿠폰·상품권</h3>
+  <ol class="steps">
+    <li><b>+ 쿠폰</b> → 사진을 찍거나 고르면 제목·금액·만료일·쿠폰 번호(바코드)를 읽어 채워요. 여러 장을 한꺼번에 올려도 돼요.</li>
+    <li>목록은 <b>만료 가까운 순 / 금액순</b>으로 정렬돼요. 만료가 가까우면 색으로 표시되고, 카톡 알림을 켜 두면 만료 전에 알려 줘요 <span class="tag t-key">카카오</span>.</li>
+    <li>쓰면 <b>✓ 사용완료</b>. 다 안 쓰고 일부만 썼다면 <b>💳 일부 사용 기록</b>에 쓴 금액·날짜·사용처를 넣어요 → <b>남은 금액</b>이 크게 보이고 목록에도 "잔액 38,000원 / 50,000원"으로 나와요. 다 쓰면 알아서 사용완료로 옮겨져요.</li>
+  </ol>
+  <ul>
+    <li><b>같은 쿠폰을 또 올리면</b>: 번호·만료일이 같으면 건너뛰어요. 번호는 같은데 <b>만료일이 다르면 기한 연장</b>으로 보고 사진·만료일만 새것으로 바꿔요.</li>
+    <li>바코드 번호를 누르면 크게 보여 줘서 매장에서 바로 찍을 수 있어요.</li>
+  </ul>
+
+  <h3>병원비(의료비)</h3>
+  <ol class="steps">
+    <li><b>+ 새로운 의료비</b> → <b>📎 서류 사진</b>(진료비 영수증·세부내역서·약제비 영수증 등)을 찍어요. 여러 장 가능해요.</li>
+    <li>사진을 읽어 <b>🩺 진료 정보</b>(수진자, 진료일, 진료과목, 외래/입원, 병원, 사업자번호)와 <b>💳 금액</b>(급여 본인부담·공단부담·전액본인부담·비급여, 그중 CT·MRI·초음파·식대)을 채워요. 표 아래쪽 숫자가 한 줄 위로 밀려 찍힌 영수증도 맨 아래 '합계' 줄로 밀린 정도를 재서 맞춰요.</li>
+    <li><b>감면·할인 받은 금액</b>(영수증의 기타감액·감면액)이 있으면 채워지고, <b>실제 낸 돈 = 환자부담금 − 감면</b>이 따로 보여요.</li>
+    <li>영수증에 적힌 '환자부담 총액'과 다르면 아래에 알려 줘요(병원이 10원 아래를 잘라서 몇 원 차이 나는 건 괜찮아요).</li>
+    <li><b>🛡 실비 청구</b>: 보험사, 청구한 날, 받은 금액을 적어요. 받은 금액을 넣으면 '처리완료'로 바뀌어요.</li>
+  </ol>
+  <ul>
+    <li>사진을 지우면 그 사진에서 읽은 값이 빠지고 남은 사진으로 다시 채워요. 새 사진을 올리면 그 사진이 기준이 돼요.</li>
+    <li>같은 날·같은 금액·같은 병원 영수증을 또 올리면 <b>겹치는 의료비</b>로 알려 줘요.</li>
+    <li>잘못 읽으면 <b>🔍 읽은 글자 복사</b>로 보내 주세요(양식 추가에 써요).</li>
+    <li><b>📊 의료비 통계</b>: 월별·과목별·병원별·사람별·외래/입원 합계, 돌려받은 비율, 실제로 낸 돈.</li>
+    <li><b>📅 날짜 다시 맞추기</b>: 예전에 날짜를 잘못 읽은 건들을 사진에서 다시 읽어 고쳐요.</li>
+  </ul>
+  <h3>🏢 회사 청구 <span class="tag t-ss">삼성전자 전용</span></h3>
+  <p>삼성전자 의료비 지원 규정에 맞춰 '회사에 청구할 수 있는 금액'을 계산해요. ⚙에서 삼성전자 기능을 켠 경우에만 보여요.</p>
+  <ul>
+    <li><b>대상 금액</b> = 급여 본인부담금 + CT·MRI·초음파·식대 − 감면</li>
+    <li><b>본인(직원)</b>: 대상 금액 전부 / <b>가족</b>: 1건에 1만원을 넘는 부분만</li>
+    <li><b>받을 돈(세후)</b> = 지원 금액 − 소득세 6% (회사 지원금은 근로소득이라 세금을 떼고 들어와요)</li>
+    <li>청구한 날·받은 금액을 적으면 목록에 '청구필요 / 처리완료'로 표시돼요. 회사에 청구하지 않을 건은 <b>회사에 청구하지 않아요</b>를 체크해요.</li>    <li><b>입금된 날·받은 금액 한 번에</b>: 회사 지원금은 통장에 <b>'전자의료비'</b>로 들어와요. 회사 청구 칸의 <b>입금 내역에서 고르기</b>를 누르면, 청구한 날 무렵의 가계부 '전자의료비' 입금이 목록으로 나와요. 고르면 받은 금액과 입금된 날이 채워지고, 이미 다른 청구에 쓴 입금은 표시돼서 헷갈리지 않아요.</li>
+  </ul>
+</section>
+
+<section class="ch" id="t-scrap" data-s>
+  <h2>🔖 스크랩 탭 — 링크를 요약해서 모아 두기</h2>
+  <p class="lead">카톡으로 받은 맛집 영상, 육아 꿀팁 인스타 글, 나중에 볼 블로그… 링크만 쌓아 두면 다시 안 보게 돼요. 주소를 붙여넣으면 <b>내용을 읽어 짧게 요약</b>해서 제목·요약으로 찾을 수 있게 모아 둬요.</p>
+  <ul>
+    <li><b>+ 붙여넣기</b>: 유튜브·인스타그램·페이스북·블로그 주소를 붙여넣고 <b>저장하고 요약</b>.</li>
+    <li><b>💬 카톡에서</b>: 카톡 '대화 내보내기' 파일(.txt 또는 .zip)에서 주소만 골라 한꺼번에 넣어요(모두 체크/모두 빼기).</li>
+    <li>로그인해야 보이는 인스타 글처럼 내용을 못 읽으면 <b>📷 캡처로 채우기</b> — 게시물 화면을 캡처해서 올리면 글자를 읽어 요약해요.</li>
+    <li><b>✏️ 고치기 / ↻ 다시 요약 / 🗑</b>. 요약은 하루 한도 안에서 만들고, 넘으면 다음 날 <b>이어서 요약</b>해요.</li>
+  </ul>
+</section>
+
+<section class="ch" id="health" data-s>
+  <h2>❤️ 수면·걸음 기록 (헬스)</h2>
+  <p class="lead">달력 아래 <b>기록</b> 칸에 날마다 <b>수면시간</b>과 <b>걸음수</b>가 쌓여요. "요즘 피곤한 게 잠을 덜 자서인지"를 숫자로 보려고 넣었어요. 각자 자기 것만 봐요. <span class="tag t-apk">휴대폰 앱</span></p>
+  <h3>어떻게 들어오나요</h3>
+  <div class="flow"><span>⌚ 내 워치·밴드</span><i>→</i><span>그 회사 앱 (삼성헬스·가민 등)</span><i>→</i><span>📱 Health Connect (안드로이드 건강 자료 모음)</span><i>→</i><span>우리가족 기록장 앱</span><i>→</i><span>☁️ 우리 서버</span></div>
+  <p>앱이 휴대폰의 <b>Health Connect</b>에서 수면·걸음을 직접 읽어 와요(30분쯤마다, 앱을 열 때 바로). 다른 앱을 깔 필요 없어요. 켜는 법: 앱 ⚙ → <b>📱 휴대폰 앱 설정</b> → <b>❤️ 수면·걸음 가져오기</b> → Health Connect에서 '수면·걸음 읽기' 허용.</p>
+  <div class="why"><b>왜 Health Connect인가요?</b> 사람마다 쓰는 워치·밴드가 달라요. 회사마다 따로 연결하면 끝이 없어서, 안드로이드가 모든 건강 앱의 자료를 한곳에 모아 두는 Health Connect에서 한 번에 읽어요. 내 워치 앱이 Health Connect에 자료를 보내 주기만 하면 돼요.</div>
+
+  <h3>내 웨어러블별로 해 둘 것</h3>
+  <p>먼저 <b>내 워치·밴드 회사의 앱 → 설정</b>에서 Health Connect로 보내기를 켜야 해요. 메뉴 이름은 앱 버전마다 조금씩 달라요("Health Connect", "연결된 앱", "데이터 공유" 등).</p>
+  <table class="stack"><thead><tr><th>기기</th><th>쓰는 앱</th><th>해 둘 것</th><th>수면</th><th>걸음</th></tr></thead><tbody>
+    <tr><td>갤럭시 워치·갤럭시 핏</td><td>삼성헬스</td><td>삼성헬스 → 설정 → Health Connect → 수면·걸음 공유 켜기</td><td>✅</td><td>✅</td></tr>
+    <tr><td>픽셀 워치·Fitbit</td><td>Fitbit (Google Health)</td><td>앱 → 설정 → Health Connect 켜기</td><td>✅</td><td>✅</td></tr>
+    <tr><td>가민</td><td>Garmin Connect</td><td>앱을 최신으로 → 설정 → 연결된 앱 → Health Connect (가민은 보내기만 하고 받지는 않아요)</td><td>✅</td><td>✅</td></tr>
+    <tr><td>샤오미 (미밴드 등)</td><td>Mi Fitness</td><td>앱 → 설정 → Health Connect 켜기. 워치를 앱과 자주 동기화해야 늦지 않아요</td><td>✅</td><td>✅</td></tr>
+    <tr><td>오우라 링</td><td>Oura</td><td>앱 → 설정 → Health Connect 켜기</td><td>✅</td><td>✅</td></tr>
+    <tr><td>어메이즈핏 등</td><td>Zepp</td><td>앱 버전에 따라 Health Connect 메뉴가 있어요. 없으면 수면은 안 들어올 수 있어요</td><td>△</td><td>✅</td></tr>
+    <tr><td>화웨이</td><td>Huawei Health</td><td>Health Connect를 지원하지 않아요. 중계 앱(예: Health Sync, 유료)을 쓰면 넘길 수 있어요</td><td>△</td><td>△</td></tr>
+    <tr><td>워치 없음</td><td>휴대폰만</td><td>삼성 휴대폰은 삼성헬스, 다른 휴대폰은 Fitbit·Google 피트니스 앱이 걸음을 Health Connect에 넣어요</td><td>동선으로 어림</td><td>✅</td></tr>
+  </tbody></table>
+  <ul>
+    <li><b>수면</b>은 워치·밴드·링을 차고 잤을 때 들어와요. 아무것도 없으면 밤에 집에 오래 머문 시간(동선)으로 어림해요.</li>
+    <li><b>휴대폰과 워치가 둘 다 걸음을 넣으면</b> Health Connect가 겹치는 걸음을 빼고 합쳐 줘서 두 번 세지 않아요. 수면이 두 곳에서 오면 ⚙ → <b>❤️ 수면·걸음 가져오기 → 우선 기기</b>에서 하나를 골라요(기본: 가장 긴 수면 기록).</li>
+    <li>Health Connect는 안드로이드 14 이상에는 기본으로 들어 있고, 13 이하는 플레이 스토어에서 'Health Connect'를 받아요.</li>
+    <li>달력 칸 색: 잠은 <b>길수록 초록</b>. 날짜를 누르면 원자료(잠든·깬 시각, 걸음)를 볼 수 있어요.</li>
+    <li><b>📈 통계</b>: 수면시간·취침/기상 시각·걸음수의 흐름 차트와 "평일보다 주말에 1시간 더 자요" 같은 분석 문장.</li>
+    <li><b>📥 지난 기록</b>: 처음 켤 때 Health Connect에 남아 있는 지난 30일을 한 번에 가져와요. 그보다 오래된 건 삼성헬스 등에서 내보낸 파일로 넣을 수 있어요.</li>
+  </ul>
+</section>
+
+<section class="ch" id="samsung" data-s>
+  <h2>🏢 삼성전자 전용 기능 <span class="tag t-ss">삼성전자 전용</span></h2>
+  <p class="lead">아래 기능은 <b>삼성전자의 근무·급여·복리후생 규정</b>에 맞춰 계산해요. 다른 회사는 휴게시간·초과근무·급여 구조가 달라 숫자가 맞지 않아요. 그래서 기본으로 숨겨 두고, ⚙ 설정 → <b>삼성전자 기능 켜기</b>를 켠 사람에게만 보여요(사람마다 따로 켜요).</p>
+  <div class="warn"><b>꼭 읽어 주세요</b> 이 계산은 개인이 만든 참고용이에요. 회사 시스템(근태·급여)의 공식 숫자를 대신하지 않아요. 급여·근무 자료는 아주 민감한 개인정보라 본인만 볼 수 있고(관리자도 남의 것은 못 봐요), 서버 밖으로 보내지 않아요.</div>
+
+  <h3>켜면 생기는 것 — 한눈에</h3>
+  <table class="stack"><thead><tr><th>기능</th><th>어디에</th><th>하는 일</th></tr></thead><tbody>
+    <tr><td>근무시간 달력</td><td>달력 아래 기록 칸 오른쪽</td><td>날마다 출근·퇴근·근무시간, 초과·심야·특근을 자동 계산</td></tr>
+    <tr><td>자동 출퇴근</td><td>휴대폰 위치</td><td>회사 영역에 들어가고 나간 시각으로 출퇴근을 잡아요</td></tr>
+    <tr><td>볼륨키 출퇴근</td><td>휴대폰 앱</td><td>게이트에서 볼륨키를 두 번 누르면 그 시각으로 입·출문 기록 (회사 구역 안이면 바로)</td></tr>
+    <tr><td>근태</td><td>날짜 누르기</td><td>연차·반차 등 1~8시간, 제외시간, 시각 고치기, 여러 날 한꺼번에</td></tr>
+    <tr><td>출퇴근 시각 보정</td><td>근무 설정</td><td>위치 시각과 실제 게이트 시각의 차이를 평균 내서 자동으로 맞춤</td></tr>
+    <tr><td>근무 통계</td><td>📈 통계</td><td>월 평균 근무, 평일 누적 초과 흐름, 최근 12개월</td></tr>
+    <tr><td>💰 급여 명세서</td><td>근무 달력 위 버튼</td><td>월급여 명세서·연봉계약서·원천징수영수증으로 실지급액 계산</td></tr>
+    <tr><td>의료비 회사 청구</td><td>의료비/쿠폰 탭</td><td>회사 지원 대상 금액과 세후 받을 돈(<a href="#t-med">위 설명</a>)</td></tr>
+  </tbody></table>
+
+  <h3>근무시간은 이렇게 계산해요</h3>
+  <div class="two"><div>
+  <ul>
+    <li><b>체류</b> = 출근 ~ 퇴근. 여기서 <b>휴게시간</b>과 그날 넣은 <b>제외시간</b>을 빼면 <b>근무</b>예요.</li>
+    <li><b>휴게시간</b>(자동으로 뺌): 체류 4시간 29분까지 0분 · 4시간 30분~8시간 59분 30분 · 9시간부터 1시간.</li>
+    <li><b>평일</b>: 8시간 넘게 일한 부분 = <b>초과</b>(심야 포함), 밤 10시~아침 6시에 일한 시간 = <b>심야</b>.</li>
+    <li><b>주말·공휴일</b>: 일한 시간 전체 = <b>특근</b>, 그중 8시간 넘는 부분 = <b>추가특근</b>.</li>
+    <li><b>근태</b>: 8시간 = 하루 휴가(근무일수와 필수근무시간에서 빠짐), 8시간 미만 = 필수근무시간에서 그 시간만큼만 빠짐.</li>
+    <li>달력 머리의 숫자: 이번 달 필수근무시간 대비 지금까지, 평일 누적 초과, 남은 날 하루 평균 몇 시간 일하면 되는지.</li>
+  </ul>
+  </div>
+  <figure style="margin:0" aria-label="예시 화면: 근무 달력">
+    <div class="phone"><div class="scr" style="padding:8px">
+      <b style="font-size:13px">12월 근무 · 필수 160h 중 112h · 초과 9.5h</b>
+      <div class="cal" style="padding:6px 0 0">
+        <i>일</i><i>월</i><i>화</i><i>수</i><i>목</i><i>금</i><i>토</i>
+        <div class="su">7</div><div>8<br><b style="color:#1f7a63">8:40</b></div><div>9<br><b>9:55</b></div><div>10<br><b style="color:#b9412b">11:20</b></div><div>11<br>🌴 8h</div><div>12<br><b style="color:#1f7a63">8:05</b></div><div class="sa">13</div>
+        <div class="su">14</div><div>15<br><b>9:30</b><br><small>🔊</small></div><div>16<br><b>10:10</b><br><small>📍</small></div><div class="to">17</div><div>18</div><div>19</div><div class="sa">20</div>
+      </div>
+      <p style="margin:6px 2px 0;color:#666">🔊 볼륨키로 찍은 시각 · 📍 회사 영역 기준 · 🌴 근태</p>
+    </div></div>
+    <figcaption style="text-align:center;font-size:12.5px;color:var(--ink3);margin-top:8px">예시 화면 (가상의 근무 기록)</figcaption>
+  </figure></div>
+
+  <h3>출퇴근 시각은 어디서 오나요</h3>
+  <ol class="steps">
+    <li><b>회사 영역 그리기</b>: 근무 설정 → <b>근무지 영역</b> → <b>+ 근무지 그리기</b>로 지도 위에 회사 건물 테두리를 손가락으로 찍어요(여러 곳 가능). 이 안에 들어간 시각이 출근, 나간 시각이 퇴근이에요.</li>
+    <li><b>볼륨키 두 번</b>(있으면 이게 우선): 게이트를 지날 때 볼륨키(위·아래 상관없이)를 빠르게 두 번 누르면, 누른 때 앞뒤 15분 안의 내 위치가 <b>회사 영역 안</b>이면 <b>바로 입문·출문으로 기록</b>되고 "입문 08:42 기록했어요" 알림이 떠요(30분 안에 또 누르면 '이미 입문'). 위치가 회사 밖이거나 아직 안 올라왔으면 '후보'로만 저장했다가, 나중에 위치 기준 입·출 시각 30분 안쪽이면 반영해요. 집·차 안에서 소리 조절하려고 누른 건 자연히 빠져요.</li>
+    <li><b>출퇴근 버튼 위젯</b>: 화면이 꺼져 볼륨키가 안 될 때, 바탕화면의 1×1 버튼을 누르면 바로 기록돼요.</li>
+    <li><b>직접 고치기</b>: 날짜를 눌러 시각을 고치면 그게 최우선이에요. <b>자동값 되살리기</b>로 되돌릴 수 있어요.</li>
+  </ol>
+  <p>근무 기록에는 시각마다 출처가 표시돼요: 🔊 볼륨키 · 📍 회사 영역 · ✍️ 직접.</p>
+  <h4>출퇴근 시각 보정</h4>
+  <p>위치로 잡은 시각은 실제 게이트 시각보다 몇 분 늦거나 빨라요(건물 밖 주차장 등). 볼륨키나 직접 고친 날의 차이를 <b>최근 30일 평균</b>으로 계산해서, 위치만 있는 날을 그만큼 옮겨 줘요. 근무 설정 → <b>출퇴근 시각 보정</b>에서 자동/직접(0~60분)을 고르고, 지금 적용 중인 평균값을 볼 수 있어요.</p>
+
+  <h3>근태·여러 날 한꺼번에</h3>
+  <ul>
+    <li>날짜를 누르면 <b>근태</b>(1~8시간 + 내용: 연차·반차·병가 등), <b>제외시간</b>(그날 근무에서 더 뺄 시간, 예: 외출), <b>시각 고치기</b>를 할 수 있어요. 앞으로의 날에는 근태만 미리 넣을 수 있어요.</li>
+    <li><b>☑ 여러 날</b> → 날짜들을 누르거나 <b>↔ 사이 날짜 모두</b> → <b>🌴 근태 넣기</b> 또는 <b>🕘 출퇴근 시각</b>을 한 번에(주말·공휴일은 기본으로 빼요). 휴가 주간·교육 주간에 편해요.</li>
+    <li><b>📥 과거 근무시간 가져오기</b>: 회사 근태 시스템에서 받은 근무시간 엑셀을 넣으면 지난 기록을 채워요.</li>
+  </ul>
+
+  <h3>💰 급여 명세서</h3>
+  <p>근무 달력의 <b>💰 급여 명세서</b>에서 세 가지 서류를 관리해요. 서로 이어져 있어서 한 번 넣으면 다음 계산에 저절로 쓰여요.</p>
+  <table class="stack"><thead><tr><th>서류</th><th>넣는 것</th><th>계산해 주는 것</th></tr></thead><tbody>
+    <tr><td>① 월급여 명세서</td><td>매월 21일 지급분. 전월 근태(초과·심야·특근)가 반영돼요. 인센티브·연차보상 같은 별도 지급도 따로 넣어요.</td><td>급여 합계 · 세금 합계 · 공제 합계 · <b>실지급액</b></td></tr>
+    <tr><td>② 연봉계약서</td><td>계약 기간, 작년 연봉, Base-up(%), 성과인상률(%), 전환급 비율, 고정시간외 시간, 업무성과급</td><td>월급여 · 기준급 · 전환급 · 고정시간외 · <b>시급</b> (시급은 그 기간 초과근무 수당 계산에 쓰여요)</td></tr>
+    <tr><td>③ 원천징수영수증</td><td>귀속연도, 근무기간, 비과세소득, 그해 성과인센티브·기타소득</td><td>다음 해 국민연금·건강보험·개인연금 공제의 기준</td></tr>
+  </tbody></table>
+  <ul>
+    <li><b>⚙ 소득세 기준</b>: 공제대상 가족 수(본인·배우자 포함), 자녀 생년월, 원천징수 비율(80·100·120%)을 넣으면 간이세액표대로 소득세를 계산해요. 해마다 바뀌는 공제 요율은 연도별로 고칠 수 있어요.</li>
+    <li><b>📋 목록 붙여넣기</b>: 회사 급여 화면의 항목 목록을 복사해 붙여넣으면 칸을 채워요.</li>
+    <li><b>자동값 다시</b>: 직접 고친 칸을 자동 계산값으로 되돌려요.</li>
+  </ul>
+  <div class="why"><b>왜 만들었나요?</b> 초과근무가 많은 달에 "이번 달 월급이 얼마 들어올지", 연봉 인상 뒤 "시급이 얼마로 바뀌는지"를 미리 알기 위해서예요. 실제 명세서가 나오면 비교해서 틀린 곳을 찾는 데도 써요.</div>
+</section>
+
+<section class="ch" id="apk" data-s>
+  <h2>📱 휴대폰 앱(안드로이드)만 할 수 있는 것 <span class="tag t-apk">휴대폰 앱</span></h2>
+  <p class="lead">브라우저로도 대부분 되지만, 아래는 휴대폰 앱이 있어야 돼요. 앱 ⚙ 맨 아래 <b>📱 휴대폰 앱 설정</b>에서 켜고 꺼요.</p>
+  <table class="stack"><thead><tr><th>설정</th><th>켜면</th><th>알아 둘 것</th></tr></thead><tbody>
+    <tr><td>🔒 앱 잠금</td><td>앱을 열 때(잠깐 나갔다 와도) <b>패턴 / 숫자 4자리 / 지문</b>으로 잠가요. 없음도 고를 수 있어요.</td><td>지문은 휴대폰에 지문이 등록돼 있어야 해요. 잊어버리면 앱을 지웠다 다시 깔고 초대 QR로 들어오면 돼요(자료는 서버에 있어요).</td></tr>
+    <tr><td>📍 위치 기록</td><td>앱이 위치를 기록해 서버로 보내요(동선·자동 출퇴근·여행 실제 기록). 다른 위치 앱이 필요 없어요.</td><td>위치 권한 '항상 허용', 배터리 '제한 없음'이 필요해요. 배터리를 조금 더 써요(멈춰 있을 땐 덜 자주 기록해서 아껴요).</td></tr>
+    <tr><td>💬 카드 문자 받기</td><td>등록한 카드사·은행의 승인·입출금 문자만 골라 서버로 보내요 → 가계부 입력 창이 바로 떠요</td><td>'문자 받기·읽기' 허용이 필요해요. 다른 문자는 휴대폰 밖으로 안 나가요. 가계부 권한이 있는 사람만 켤 수 있어요.</td></tr>
+    <tr><td>❤️ 수면·걸음 가져오기</td><td>Health Connect에서 수면·걸음을 읽어 와요(<a href="#health">웨어러블별 설정</a>)</td><td>Health Connect에서 '수면·걸음 읽기' 허용. 수면이 두 기기에서 오면 우선 기기를 골라요.</td></tr>
+    <tr><td>🔊 볼륨키 두 번 → 출퇴근</td><td>볼륨키를 빠르게 두 번 누르면 출퇴근 기록(회사 구역 안이면 바로, 밖이면 후보) <span class="tag t-ss">삼성전자 전용</span></td><td>'접근성'에서 앱 서비스를 켜야 해요. 스위치가 회색이면: 앱 아이콘 길게 → 앱 정보 → ⋮ → <b>제한된 설정 허용</b>. 첫 누름은 평소처럼 소리가 바뀌고 두 번째만 막아요. 화면이 켜져 있을 때(잠금화면 포함) 동작해요.</td></tr>
+    <tr><td>🔤 글자 크기</td><td>앱 화면 글자를 키우거나 줄여요(100% = 크롬과 같은 크기)</td><td>휴대폰 글꼴 설정과 상관없이 맞춰요.</td></tr>
+    <tr><td>🔋 배터리</td><td>'제한 없음'으로 바꾸는 버튼</td><td>이걸 안 하면 위치 기록·백그라운드 업로드가 끊겨요.</td></tr>
+    <tr><td>🔔 일정 알림</td><td>일정 시간에 맞춰 휴대폰 알림. 휴대폰이 미리 받아 두어서 인터넷이 끊겨도 와요.</td><td>알림 허용 + 배터리 '제한 없음'이 필요해요.</td></tr>
+    <tr><td>🧩 위젯</td><td>바탕화면을 길게 → 위젯 → '우리가족 기록장'</td><td>일정 달력 · 근무 달력 · 헬스 달력(4×3) · 오늘 동선 지도(4×4) · 오늘 요약(2×2: 근무·걸음·수면·일정) · 출퇴근 버튼(1×1)</td></tr>
+  </tbody></table>
+  <h3>그 밖에 저절로 되는 것</h3>
+  <ul>
+    <li><b>여는 그림</b>: 앱을 열 때(또는 잠깐 나갔다 올 때) 가족사진을 한 장씩 <b>무작위</b>로 보여 줘요. 관리자가 ⚙ → 여는 그림에 여러 장 넣어 둬요.</li>
+    <li><b>창을 닫아도 계속</b>: 사진 여러 장 올리기, 서버 업데이트처럼 오래 걸리는 일은 알림줄에 진행 막대가 뜨고 앱을 닫아도 끝까지 해요.</li>
+    <li><b>카톡 링크 바로 열기</b>: 앱이 보낸 카톡 요약·알림의 링크를 누르면 로그인 화면 없이 앱의 그 화면이 바로 열려요.</li>
+    <li><b>오프라인 출퇴근</b>: 지하에서 인터넷이 안 될 때 누른 출퇴근은 휴대폰에 모아 뒀다가 연결되면 자동으로 보내요(최대 10번 재시도).</li>
+    <li><b>상태바 색</b>: 밝은 화면·어두운 화면에 맞춰 시간·배터리 글자색이 잘 보이게 바뀌어요.</li>
+  </ul>
+</section>
+
+<section class="ch" id="ios" data-s>
+  <h2>🍎 아이폰에서 쓰기 — 안드로이드와 무엇이 다른가요</h2>
+  <p class="lead"><b>서버·자료·화면은 같아요.</b> 아이폰 가족도 같은 달력·가계부·여행·의료비를 보고 고쳐요. 다만 이 앱의 휴대폰 앱(APK)은 안드로이드 전용이라, 아이폰은 <b>사파리로 화면을 열어</b> 쓰고, 휴대폰 기능 몇 가지는 아이폰 기본 기능이나 무료 앱으로 대신하거나 쓸 수 없어요.</p>
+  <div class="why"><b>왜 아이폰 앱은 없나요?</b> 아이폰 앱은 애플 앱스토어를 거쳐야만 깔 수 있고, 개발자 등록비(연 약 13만 원)와 심사가 필요해요. 가족마다 자기 서버를 쓰는 개인용 앱이라 우선 안드로이드 앱과 웹으로 시작했어요. 화면은 아이폰 사파리에서도 똑같이 돌아가요.</div>
+  <h3>아이폰에서 시작하기</h3>
+  <ol class="steps">
+    <li>관리자의 초대 QR을 <b>아이폰 기본 카메라</b>로 비추면 위에 링크가 떠요 → 눌러서 사파리로 열면 참여돼요.</li>
+    <li>사파리 아래 <b>공유 버튼(□↑) → 홈 화면에 추가</b>를 누르면 바탕화면에 앱처럼 아이콘이 생기고, 주소창 없이 꽉 찬 화면으로 열려요.</li>
+  </ol>
+  <h3>기능 비교</h3>
+  <table class="stack"><thead><tr><th>기능</th><th>안드로이드 앱</th><th>아이폰</th></tr></thead><tbody>
+    <tr><td>🔔 일정 알림</td><td>✅</td><td>✅ 홈 화면에 추가한 아이콘으로 열고 알림 허용 (iOS 16.4 이상)</td></tr>
+    <tr><td>📆 휴대폰 달력 연동</td><td>✅ 구글·삼성 캘린더</td><td>✅ 아이폰 캘린더 구독</td></tr>
+    <tr><td>달력·가계부·여행·의료비·쿠폰·스크랩·길찾기</td><td>✅</td><td>✅ 똑같아요</td></tr>
+    <tr><td>사진 올리기·영수증 읽기</td><td>✅ (창을 닫아도 계속)</td><td>✅ (올리는 동안 화면을 열어 두세요)</td></tr>
+    <tr><td>카톡 월간 요약·쿠폰 알림</td><td>✅</td><td>✅</td></tr>
+    <tr><td>📍 동선 기록</td><td>✅ 앱이 직접</td><td>△ 무료 앱 <b>OwnTracks</b>로 대신 (⚙ → 내 휴대폰 연결 → 아이폰 방법)</td></tr>
+    <tr><td>💬 카드 문자 → 가계부</td><td>✅ 앱이 직접</td><td>△ 아이폰 <b>단축어 → 자동화 → 메시지</b>로 대신. '메시지에 포함: 승인' 같은 조건으로 만들고 '즉시 실행'을 켜면 받은 문자를 우리 서버로 보내요. 단축어 파일은 ⚙ → 내 휴대폰 연결에서 받아요</td></tr>
+    <tr><td>❤️ 수면·걸음</td><td>✅ Health Connect</td><td>✕ 아이폰 '건강' 앱 자료는 앱스토어 앱만 읽을 수 있어서 지금은 안 돼요</td></tr>
+    <tr><td>🔒 앱 잠금</td><td>✅ 패턴·숫자·지문</td><td>✕ 대신 아이폰 자체 잠금(Face ID)과 '스크린 타임 → 앱 시간 제한'으로 사파리를 잠글 수 있어요</td></tr>
+    <tr><td>🧩 위젯</td><td>✅ 6종</td><td>✕</td></tr>
+    <tr><td>🔊 볼륨키 출퇴근 <span class="tag t-ss">삼성전자 전용</span></td><td>✅</td><td>✕ (동선 기준 자동 출퇴근은 OwnTracks로 돼요)</td></tr>
+    <tr><td>관리자 서버 만들기(자동 설치)</td><td>✅</td><td>✕ 관리자는 안드로이드 휴대폰이 필요해요</td></tr>
+  </tbody></table>
+  <div class="tip"><b>정리</b> 가족 중 <b>관리자 한 명만 안드로이드</b>면 나머지 가족은 아이폰이어도 같이 쓸 수 있어요. 아이폰 가족은 기록 보기·넣기는 똑같고, 위젯·잠금·수면·볼륨키만 없어요.</div>
+</section>
+
+<section class="ch" id="settings" data-s>
+  <h2>⚙ 설정 — 항목별로 무엇이 바뀌나요</h2>
+  <p class="lead">달력 오른쪽 위 ⚙. 보이는 항목은 권한에 따라 달라요. 바꾼 값은 서버에 저장돼 가족 모두에게 적용되는 것과, <b>이 휴대폰에만</b> 적용되는 것이 있어요(표의 '범위').</p>
+  <table class="stack"><thead><tr><th>항목</th><th>설정하면</th><th>범위</th></tr></thead><tbody>
+    <tr><td>화면 모드</td><td>휴대폰 설정 따라 / ☀️ 라이트 / 🌙 다크</td><td>이 휴대폰</td></tr>
+    <tr><td>내 휴대폰 연결</td><td>동선·수면·걸음·카드 문자가 마지막으로 들어온 시각, 아이폰용 연결 방법(<a href="#ios">아이폰</a>), <b>내 키</b>. 키를 새로 만들면 예전 키는 바로 막혀요(휴대폰을 잃어버렸을 때).</td><td>나</td></tr>
+    <tr><td>로그인한 계정</td><td>지금 누구로 들어와 있는지, 다른 기기(컴퓨터)에서 보기 QR, 로그아웃</td><td>나</td></tr>
+    <tr><td>삼성전자 기능 켜기</td><td>근무 달력·급여 명세서·의료비 회사 청구가 나타나요(<a href="#samsung">자세히</a>)</td><td>나</td></tr>
+    <tr><td>가족 구성원 <span class="tag t-ad">관리자</span></td><td>구성원 추가·고치기·지우기, 권한, 부관리자, 초대 QR, 기기 연결 끊기, 관리자 넘기기, <b>복구 코드 새로 만들기</b>(<a href="#family">자세히</a>)</td><td>가족</td></tr>
+    <tr><td>카드·계좌</td><td>카드·계좌 이름(신용카드 / 체크카드·계좌)과 <b>개인/회사</b> 구분. 문자·엑셀로 들어온 카드가 이 이름으로 표시돼요.</td><td>가족</td></tr>
+    <tr><td>카드사·은행 형식</td><td>쓰는 카드사·은행 추가·빼기, 샘플 다시 읽어 보기, 가르친 형식 보기·지우기(<a href="#setup">자세히</a>)</td><td>가족</td></tr>
+    <tr><td>카드 정산 기간</td><td>전월 ○일 ~ 이번 달 ○일. 달력 아래 '정산' 합계를 묶는 기간만 바뀌고, 기록은 그대로예요.</td><td>가족</td></tr>
+    <tr><td>차량</td><td>차 이름(여러 대). 차계부가 차별로 나뉘어요.</td><td>가족</td></tr>
+    <tr><td>공휴일 표시</td><td>공휴일·대체공휴일·음력 표시 켜기/끄기. 공휴일 자료는 해마다 자동으로 받아요.</td><td>가족</td></tr>
+    <tr><td>일정·기념일</td><td>D-DAY에 넣을 범위, 생일 자동 표시</td><td>가족</td></tr>
+    <tr><td>💬 카톡 월간 요약 <span class="tag t-key">카카오</span></td><td>카카오 로그인으로 연결하면 매달 1일 '나와의 채팅'으로 지난달 요약, 쿠폰 만료 전 알림을 보내요. 받을 것(가계부·근무·헬스·쿠폰)을 고를 수 있어요.</td><td>나</td></tr>
+    <tr><td>선택 기능 <span class="tag t-ad">관리자</span></td><td>🏫 키즈노트 · 📆 휴대폰 달력 연동 · 💰 가계부 예산 켜기/끄기. 끄면 화면에서 숨고 자료는 남아요.</td><td>가족</td></tr>
+    <tr><td>탭 보이기·숨기기</td><td>관리자: 가족 기본 탭 / 각자: <b>내 탭</b>에서 내 화면만 더 줄이기. 일정/가계부 탭은 항상 보여요.</td><td>가족 / 나</td></tr>
+    <tr><td>🔔 일정 알림</td><td>새 일정의 기본 알림 시간, 가족 일정 알림도 받을지, 조용한 시간(예: 밤 11시~아침 7시엔 소리 없이)</td><td>나</td></tr>
+    <tr><td>🏫 키즈노트 연결</td><td>(선택 기능을 켰을 때) 키즈노트 아이디·비밀번호 → 알림장·앨범·공지를 가져와요</td><td>가족</td></tr>
+    <tr><td>💾 전체 내려받기 <span class="tag t-opt">선택</span></td><td>원할 때만 눌러서 모든 기록을 파일 하나(zip, 비밀번호 걸림)로 받아요. <b>기록만</b>(기본, 수 MB) 또는 <b>사진까지</b>, 저장 위치는 휴대폰이나 구글 드라이브 중에서 골라요(<a href="#privacy">자세히</a>)</td><td>가족</td></tr>
+    <tr><td>구글 시트 저장 <span class="tag t-opt">선택</span></td><td>매일 새벽 4시에 모든 기록(가계부·장소·일정·스케쥴·차계부·의료비·쿠폰·여행·출퇴근·사진 목록·키즈노트·건강·문자)을 내 구글 시트에 탭별로 저장해요. <b>지금 구글 시트에 저장</b>으로 바로 할 수도 있어요.</td><td>가족</td></tr>
+    <tr><td>여는 그림 <span class="tag t-ad">관리자</span></td><td>앱을 열 때 보일 사진 여러 장(무작위로 한 장씩)</td><td>가족</td></tr>
+    <tr><td>서버 업데이트 <span class="tag t-ad">관리자</span></td><td>새 버전이 있으면 버튼 하나로 서버를 업데이트해요(<a href="#update">자세히</a>)</td><td>가족</td></tr>
+    <tr><td>앱 버전</td><td>화면·서버·위치 수신·휴대폰 앱 각각의 버전과 <b>[최신 설치]</b> 버튼</td><td>—</td></tr>
+    <tr><td>📊 무료 사용량 <span class="tag t-ad">관리자</span></td><td>오늘(오전 9시 기준)·이번 달 사용량과 앱이 스스로 멈추는 한도, 최근 7일 DB 읽기, 바깥 서비스별 사용량</td><td>—</td></tr>
+    <tr><td>⚠️ 문제 알림 <span class="tag t-ad">관리자</span></td><td>최근 60일 오류 목록(새로 생긴 건 숫자로). <b>모두 확인했어요</b>로 지워요. 문제를 물어볼 때 이 화면을 캡처해 보내면 빨라요.</td><td>—</td></tr>
+    <tr><td>바깥 서비스 키 <span class="tag t-ad">관리자</span></td><td>카카오·구글 등 키를 넣으면 해당 기능이 켜져요(<a href="#keys">아래 표</a>)</td><td>가족</td></tr>
+    <tr><td>📊 익명 사용 통계</td><td>동의하면 하루 한 번 이름 없는 숫자(버전·구성원 수 등)를 앱 개발자에게 보내요. 보낼 내용 보기, 끄기(<a href="#privacy">자세히</a>)</td><td>가족</td></tr>
+    <tr><td>📖 사용 설명서</td><td>이 설명서를 앱 안에서 열어요(인터넷 없이도)</td><td>—</td></tr>
+  </tbody></table>
+</section>
+
+<section class="ch" id="keys" data-s>
+  <h2>🔑 바깥 서비스 키 — 넣으면 켜지는 기능 <span class="tag t-key">바깥 서비스</span></h2>
+  <p class="lead">장소 검색·사진 글자 읽기·길찾기 같은 기능은 바깥 회사의 무료 서비스를 빌려 써요. 각 회사에서 <b>열쇠(키)</b>를 받아 넣으면 켜져요. 꼭 필요한 구글·카카오 키는 <a href="#setup">처음 설정 마법사</a>에서 받고, 나머지는 필요할 때 ⚙ → <b>바깥 서비스 키</b>에 붙여넣어요.</p>
+  <table class="stack"><thead><tr><th>서비스</th><th>켜지는 기능</th><th>받는 곳</th><th>추천</th></tr></thead><tbody>
+    <tr><td>구글 Cloud Vision</td><td>사진 글자 읽기: 영수증·쿠폰·의료비 서류·붙여넣기 사진·주유 영수증·스크랩 캡처</td><td><a href="#setup">처음 설정 마법사 ①</a></td><td><b>필수</b> (월 1,000장 무료)</td></tr>
+    <tr><td>카카오 REST 키</td><td>장소 검색, 여행 추천, 회식 장소·픽업·주차 후기, 승용·택시 길찾기, 여행 실제 기록 장소 이름</td><td><a href="#setup">처음 설정 마법사 ②</a></td><td><b>강력 추천</b></td></tr>
+    <tr><td>카카오 로그인(같은 앱)</td><td>카톡 월간 요약·쿠폰 알림 보내기</td><td>같은 앱의 '카카오 로그인' 켜기 + Client Secret</td><td>있으면 좋음</td></tr>
+    <tr><td>ODsay</td><td>대중교통 길찾기</td><td>lab.odsay.com</td><td>선택</td></tr>
+    <tr><td>TMAP</td><td>도보 길찾기</td><td>openapi.sk.com</td><td>선택</td></tr>
+    <tr><td>오피넷</td><td>값싼 주유소 (하루 300번)</td><td>opinet.co.kr → 무료 API</td><td>선택</td></tr>
+    <tr><td>공공데이터 공휴일</td><td>새로 정해진 임시·대체공휴일 반영 (기본 공휴일은 키 없이도 나와요)</td><td>data.go.kr → 특일 정보</td><td>선택</td></tr>
+    <tr><td>VWorld / MapTiler</td><td>지도 바탕 그림(국내 상세 지도 / 해외 지도)</td><td>vworld.kr / maptiler.com</td><td>선택</td></tr>
+  </tbody></table>
+  <p>AI 요약(스크랩 요약, 여행 계획 소개)은 Cloudflare 안의 무료 AI를 써서 키가 필요 없어요. 하루 150번 안에서만 써요.</p>
+  <h3>구글 키가 없거나 한도를 넘으면 — 휴대폰 글자 읽기</h3>
+  <p>사진 올리는 방법은 똑같아요. 구글 키가 없거나 그 달 1,000장을 다 쓰면, 휴대폰 안의 글자 읽기(인터넷 없이 무료)로 대신 읽고 결과 위에 <b>"휴대폰으로 읽어서 정확도가 낮을 수 있어요"</b>를 띄워요. 쿠폰·문자 캡처는 거의 같지만, 병원 영수증 같은 표는 숫자가 틀릴 수 있으니 꼭 확인해 주세요.</p>
+  <div class="tip"><b>키는 어디에 저장되나요?</b> 우리 서버의 비밀 칸(Cloudflare Secret)에 들어가고, 화면이나 휴대폰에는 다시 보이지 않아요. 바꾸려면 새 키를 넣으면 덮어써요.</div>
+</section>
+
+<section class="ch" id="privacy" data-s>
+  <h2>🔐 개인정보·보안·백업</h2>
+  <p class="lead">이 앱에는 가계부·병원비·위치·급여처럼 아주 민감한 자료가 쌓여요. 그래서 '어디에 저장되고, 누가 볼 수 있고, 잃어버리면 어떻게 되는지'를 분명히 해 두었어요.</p>
+  <h3>자료는 어디에 있나요</h3>
+  <ul>
+    <li><b>모든 기록은 우리 가족 Cloudflare 계정 안</b>(자료 DB + 사진 저장소)에만 있어요. 앱을 만든 사람도, 다른 가족도 들어올 수 없어요.</li>
+    <li>사진 저장소는 <b>비공개</b>예요. 사진 주소를 알아도 로그인한 우리 가족이 아니면 열리지 않아요.</li>
+    <li>휴대폰에는 화면을 빨리 보여 주기 위한 임시 자료와 로그인 정보만 있어요. 휴대폰을 바꿔도 기록은 그대로예요.</li>
+    <li>바깥 서비스(카카오 장소 검색, 구글 글자 읽기 등)에는 그 기능에 필요한 것만 보내요: 장소 검색어, 글자를 읽을 사진 한 장. 가계부 목록이나 급여 자료는 밖으로 보내지 않아요.</li>
+    <li>문자는 휴대폰 안에서 먼저 골라 <b>등록한 카드사·은행 문자만</b> 우리 서버로 보내요. 수면·걸음은 내가 허용한 종류만 읽어요.</li>
+    <li>날씨는 공개 날씨 서비스에서 휴대폰이 직접 받고, 내 위치는 서버에 저장하지 않아요.</li>
+  </ul>
+  <h3>📊 익명 사용 통계 (동의한 가족만)</h3>
+  <p>앱을 만든 사람은 다른 가족의 서버 안을 볼 수 없어요. 대신 앱을 더 낫게 만들기 위해, <b>동의한 가족의 서버만</b> 하루 한 번 이름 없는 숫자를 보내요. 설치 마법사에서 묻고, ⚙ → <b>익명 사용 통계</b>에서 언제든 끌 수 있어요(끄면 바로 멈춰요).</p>
+  <table class="stack"><thead><tr><th>보내는 것</th><th>보내지 않는 것</th></tr></thead><tbody>
+    <tr><td>무작위 설치 번호(누구인지 알 수 없는 숫자), 앱·서버 버전, 구성원 수, 켠 탭·선택 기능 종류, 그날 썼는지 여부, 안드로이드 버전</td><td>이름·이메일·전화번호, 일정·가계부·의료비 등 기록 내용, 위치, 금액, 사진, 카드사·은행 이름</td></tr>
+  </tbody></table>
+  <p>보내기 전 실제 내용을 ⚙ → 익명 사용 통계 → <b>보낼 내용 보기</b>에서 글자 그대로 확인할 수 있어요.</p>
+  <h3>누가 무엇을 볼 수 있나요</h3>
+  <table class="stack"><thead><tr><th>자료</th><th>볼 수 있는 사람</th></tr></thead><tbody>
+    <tr><td>일정·장소·사진·스케쥴·여행·스크랩</td><td>가족 모두 (고치기는 '기록하기' 권한)</td></tr>
+    <tr><td>가계부·카드·의료비·쿠폰·차계부</td><td>'가계부' 권한이 있는 사람</td></tr>
+    <tr><td>내 동선·수면·걸음</td><td>나만 (아이 것은 '부모' 권한이 있는 사람도)</td></tr>
+    <tr><td>근무·급여 <span class="tag t-ss">삼성전자 전용</span></td><td>나만 (관리자도 못 봐요)</td></tr>
+    <tr><td>바깥 서비스 키·서버 설정</td><td>관리자만, 그것도 다시 보이지 않게 저장</td></tr>
+  </tbody></table>
+  <h3>안전하게 쓰는 습관</h3>
+  <ol class="steps">
+    <li><b>앱 잠금</b>을 켜 두세요(패턴·숫자·지문). 휴대폰을 빌려줘도 앱은 열리지 않아요.</li>
+    <li>휴대폰을 잃어버리면 관리자가 바로 <b>기기 연결 끊기</b>, 나는 ⚙ → 내 휴대폰 연결 → <b>키 새로 만들기</b>.</li>
+    <li>Cloudflare 계정에는 <b>2단계 인증</b>을 켜 두세요(My Profile → Authentication). 서버 전체의 열쇠예요.</li>
+    <li><b>관리자 복구 코드</b>는 종이·비밀 앨범에 보관하고, 부관리자를 한 명 정해 두세요(<a href="#family">가족 초대</a>).</li>
+    <li>API 토큰·키·초대 QR을 단체방에 올리지 마세요. 초대 QR은 한 번 쓰면 끝나고 24시간 뒤 사라져요.</li>
+  </ol>
+  <h3>백업과 내보내기</h3>
+  <ul>
+    <li><b>자동 백업(추천)</b>: ⚙ → <b>구글 시트 저장</b>을 켜면 매일 새벽 4시에 모든 기록이 내 구글 시트에 탭별로 복사돼요. 서버에 문제가 생겨도 표로 남아요.</li>
+    <li><b>💾 전체 내려받기(원할 때만)</b>: ⚙ → 전체 내려받기. 매일 하는 구글 시트 백업은 그대로 두고, 필요할 때 따로 받는 옵션이에요.
+      <ul><li><b>기록만</b>(기본): 일정·가계부·의료비·근무·여행·설정·가르친 카드 형식까지. 몇 년 치도 수 MB라 휴대폰 용량 걱정이 없어요.</li>
+      <li><b>사진까지</b>: 사진·영상 원본도 담아요. 수 GB가 될 수 있으니 저장 위치를 <b>구글 드라이브</b>로 고르면 휴대폰에는 남지 않아요(구글 계정 기본 15GB 무료).</li>
+      <li>파일에는 내가 정한 <b>비밀번호</b>가 걸려요. 가계부·의료비·급여가 들어 있어서예요. 비밀번호를 잊으면 파일을 열 수 없으니 따로 적어 두세요.</li>
+      <li>이 파일을 새 서버의 ⚙ → 전체 내려받기 → <b>파일에서 되살리기</b>로 올리면 그대로 옮겨져요(관리자가 바뀌거나 계정을 옮길 때).</li></ul></li>
+    <li><b>엑셀로 받기</b>: 가계부 분석·카드 내역·통장 거래내역 화면에서 기간을 골라 엑셀로 받을 수 있어요.</li>
+    <li><b>사진 원본</b>은 사진 저장소에 그대로 있고, 장소 기록에서 하나씩 내려받을 수 있어요.</li>
+    <li>Cloudflare의 자료 DB는 Cloudflare가 최근 7일(무료 요금제) 동안 시점별로 보관해서, 큰 실수를 했을 때 되돌릴 수 있어요(Time Travel). 필요하면 관리자가 대시보드 → D1 → 우리 DB → Time Travel에서 해요.</li>
+  </ul>
+  <div class="why"><b>왜 구글 시트인가요?</b> 엑셀처럼 누구나 열 수 있고, 휴대폰에서도 보이고, 서버와 다른 회사에 있어서 '한곳이 사라져도 남는' 진짜 백업이 되기 때문이에요.</div>
+</section>
+
+<section class="ch" id="free" data-s>
+  <h2>💸 무료 한도와 비용</h2>
+  <p class="lead">한 가족이 쓰면 <b>0원</b>이 목표예요. 아래는 Cloudflare 무료 요금제의 한도와, 앱이 그 한도를 넘지 않으려고 하는 일이에요.</p>
+  <table class="stack"><thead><tr><th>항목</th><th>무료 한도</th><th>한 가족 사용 예</th></tr></thead><tbody>
+    <tr><td>서버 접속 (Workers)</td><td>하루 10만 번</td><td>보통 하루 수천 번</td></tr>
+    <tr><td>자료 읽기 (D1)</td><td>하루 500만 줄 · 쓰기 하루 10만 줄 · 저장 5GB</td><td>보통 하루 수만~수십만 줄</td></tr>
+    <tr><td>사진 저장 (R2)</td><td>10GB · 저장/읽기 요청 월 100만/1,000만 번</td><td>사진 1장 약 2~4MB → 3,000장 안팎</td></tr>
+    <tr><td>AI 요약 (Workers AI)</td><td>하루 1만 단위</td><td>앱이 하루 150번으로 제한</td></tr>
+    <tr><td>사진 글자 읽기 (구글 Vision)</td><td>월 1,000장</td><td>앱이 월 한도를 세서 넘기 전에 멈춤</td></tr>
+  </tbody></table>
+  <ul>
+    <li>앱은 바깥 서비스마다 <b>스스로 멈추는 한도</b>를 두고 있어요. ⚙ → <b>📊 무료 사용량</b>에서 오늘(한국 오전 9시에 0으로 돌아가요)과 이번 달 사용량을 볼 수 있어요.</li>
+    <li>한도에 닿으면 그 기능만 "오늘 한도를 다 썼어요"라고 쉬고, 다음 날 저절로 다시 돼요. 돈이 나가지 않아요.</li>
+    <li>사진이 10GB에 가까워지면 ⚙에 알림이 떠요. 오래된 영상부터 정리하거나, 원하면 Cloudflare에서 유료(10GB 넘는 만큼만, 1GB에 월 약 20원 안팎)로 늘릴 수 있어요.</li>
+  </ul>
+  <div class="warn"><b>한도를 넘게 만드는 행동</b> 여러 날짜의 동선을 빠르게 왔다 갔다 하며 보기, 사진 수백 장을 한꺼번에 다시 읽히기. 앱이 막아 주긴 하지만 '자료 읽기 한도 초과' 메시지가 보이면 다음 날 오전 9시까지 쉬어 주세요.</div>
+</section>
+
+<section class="ch" id="update" data-s>
+  <h2>🔄 업데이트는 어떻게 받나요</h2>
+  <p class="lead">업데이트는 두 가지예요. <b>휴대폰 앱(APK)</b>은 각자 휴대폰에서, <b>서버</b>는 관리자가 한 번만 하면 가족 모두에게 적용돼요.</p>
+  <table class="stack"><thead><tr><th>무엇</th><th>언제 알려 주나요</th><th>어떻게 하나요</th><th>누가</th></tr></thead><tbody>
+    <tr><td>휴대폰 앱</td><td>휴대폰 앱이 실제로 바뀌었을 때만 앱 아래쪽에 초록 <b>📱 새 앱</b> 띠가 떠요</td><td>띠의 <b>업데이트</b> 또는 ⚙ → 앱 버전 옆 <b>[최신 설치]</b> → 진행 막대 → 설치. 문자판은 문자판으로 받아요.</td><td>각자</td></tr>
+    <tr><td>서버 (화면·기능·계산)</td><td>새 서버가 나오고 <b>사흘 동안 문제없으면</b> 관리자 화면 아래에 파란 <b>🆕 새 서버</b> 띠가 떠요</td><td>띠의 <b>바뀐 점·업데이트</b> → 버전별로 무엇이 바뀌었는지 보고 <b>업데이트</b> 한 번 → 알림줄에서 진행 → 1분 안에 가족 모두의 화면이 저절로 새로고침돼요</td><td>관리자</td></tr>
+  </tbody></table>
+  <ul>
+    <li><b>기본은 관리자가 눌러야 바뀌어요.</b> 우리 가족 서버라서 다른 가족의 설정이나 자료가 업데이트 때문에 갑자기 달라지지 않아요.</li>
+    <li><b>🕒 사흘 지켜보기</b>: 새 버전은 나온 뒤 사흘 동안 더 새로운 수정이 없을 때만 권해요. 바로 고친 버그가 우리 집까지 오지 않게 하려는 거예요. 급하면 ⚙ → 서버 업데이트 → <b>⬆️ 최신 버전 확인·업데이트</b> → <b>기다리지 않고 지금 올리기</b>.</li>
+    <li><b>⚙ 자동 업데이트(선택)</b>: ⚙ → 서버 업데이트의 <b>자동 업데이트</b>를 켜면, 사흘 동안 문제없던 새 버전을 관리자가 앱을 열 때 저절로 올려요. 기본은 꺼져 있어요.</li>
+    <li><b>🛟 자동 되돌리기</b>: 업데이트 직전에 지금 화면 파일을 한 벌 보관해 둬요. 업데이트 뒤 3시간 안에 화면이 25초 넘게 안 뜨면(흰 화면 등) 화면과 따로 도는 감시 장치가 <b>보관한 파일과 서버를 바로 전 버전으로</b> 돌려놓아요. 가족 누구 휴대폰에서든 돼요. 되돌린 버전은 다시 권하지 않아요.</li>
+    <li>직접 되돌리려면 ⚙ → 서버 업데이트 → <b>바로 전 버전으로 되돌리기</b>. 그때 바뀐 화면 파일과 서버를 함께 돌려놓아요. 기록(자료)은 그대로예요.</li>
+    <li>대부분의 새 기능·고침은 <b>서버 업데이트만으로</b> 와요(앱을 다시 깔 필요 없음). 위젯·잠금·볼륨키처럼 휴대폰 기능이 바뀔 때만 앱 업데이트가 떠요.</li>
+    <li>설치 도중 '출처를 알 수 없는 앱 허용' 화면으로 나갔다 오면 띠가 사라질 수 있어요. 그땐 ⚙ → 앱 버전의 <b>[최신 설치]</b>를 누르면 이어서 돼요. 처음 설치 때 <a href="#prep">준비 점검</a>을 다 했다면 이 일은 생기지 않아요.</li>
+    <li><b>삼성 '보안 위험 자동 차단'을 다시 켜 두었다면</b> 앱 업데이트가 막혀요. 업데이트할 때만 잠깐 끄고, 끝나면 다시 켜세요.</li>
+  </ul>
+</section>
+
+<section class="ch" id="faq" data-s>
+  <h2>🙋 자주 묻는 질문 · 문제 해결</h2>
+  <p class="lead">실제로 설치하고 쓰면서 겪은 일들을 모았어요. 해결이 안 되면 ⚙ → <b>⚠️ 문제 알림</b> 화면을 캡처해서 관리자에게 보내 주세요.</p>
+  <h3>설치</h3>
+  <details><summary>"보안 위험 자동 차단으로 설치가 차단되었습니다"가 떠요 (삼성)</summary><div><p>설정 → 보안 및 개인정보 보호 → <b>보안 위험 자동 차단</b>을 끄고 다시 설치하세요(<a href="#prep">설치 전 준비 A</a>). 이 기능이 켜져 있으면 '무시하고 설치' 버튼도 나오지 않아요.</p></div></details>
+  <details><summary>문자·접근성 허용 스위치가 회색이라 못 켜요</summary><div><p>스토어 밖 앱이라 안드로이드가 막아 둔 '제한된 설정'이에요. 앱 정보(앱 아이콘 길게 → ⓘ) → 오른쪽 위 <b>⋮ → 제한된 설정 허용</b>을 누른 뒤 다시 켜세요. ⋮에 그 메뉴가 없으면, 먼저 스위치를 한 번 눌러 "제한된 설정" 안내를 띄운 다음에 보여요.</p></div></details>
+  <details><summary>"Play 프로텍트에 의해 차단됨"이 떠요</summary><div><p><b>세부정보 더보기 → 무시하고 설치</b>를 누르세요. 스토어 밖에서 받은 앱이면 늘 나오는 경고예요. '앱 검사' 창이 뜨면 '검사 없이 설치'.</p></div></details>
+  <details><summary>설치 중에 설정 화면으로 갔다 오니 처음부터 다시 해야 해요</summary><div><p>처음 한 번만 그래요. '이 출처 허용'을 켜고 뒤로 오면, 받은 파일을 다시 누르거나 앱의 <b>[최신 설치]</b>를 누르면 이어서 설치돼요.</p></div></details>
+  <details><summary>"악성 앱으로 의심되어 설치를 차단했어요"가 떠요 (삼성)</summary><div><p>문자판(문자 권한이 있는 앱)을 크롬·카톡에서 받아 깔면 삼성이 막아요. <b>기본판</b>을 먼저 깔고, 앱의 <b>✅ 준비 점검 → 📩 문자 받기 켜기</b>로 바꾸면 막히지 않아요(<a href="#prep">설치 전 준비 B</a>).</p></div></details>
+  <details><summary>앱 업데이트가 "INSTALL_FAILED … inconsistent with …"로 실패해요</summary><div><p>다른 앱(이름이 같은 개인용 앱 등)의 설치 파일을 받았을 때 나와요. 띠의 ✕로 닫고 서버를 최신으로 업데이트하면, 서버가 앱 종류를 구분해서 맞는 파일만 권해요.</p></div></details>
+  <details><summary>구글 Vision 키가 "연결 안 됨"이라고 나와요</summary><div><ol><li>Cloud Vision API를 <b>사용(Enable)</b>했는지(같은 프로젝트에서) 확인하세요.</li><li>결제 계정이 프로젝트에 연결돼 있어야 해요. 왼쪽 메뉴 <b>결제</b>에서 확인해요.</li><li>키 제한을 걸었다면 'Cloud Vision API'가 골라져 있는지 확인하세요.</li><li>키를 새로 만든 직후엔 1~2분 뒤에 다시 시도하세요.</li></ol></div></details>
+  <details><summary>카카오 장소 검색이 안 돼요 ("권한 없음", 401·403)</summary><div><p>REST API 키를 넣었는지(JavaScript 키·네이티브 앱 키가 아님), 앱 설정의 <b>카카오맵 사용 설정</b>이 ON인지 확인하세요.</p></div></details>
+  <details><summary>자동 설치가 "권한이 없어요"에서 멈춰요</summary><div><p>API 토큰의 권한 4줄(<a href="#install">설치 2단계</a>)이 모두 <b>Account</b>로, <b>Edit</b>(마지막만 Read)으로 되어 있는지, R2를 한 번 켜 두었는지 확인하세요. 토큰을 새로 만들어 다시 붙여넣으면 이어서 진행돼요(이미 만든 건 다시 만들지 않아요).</p></div></details>
+  <h3>위치·헬스·문자</h3>
+  <details><summary>동선이 안 쌓여요 / 중간중간 끊겨요</summary><div><ol><li>앱 위치 권한을 <b>항상 허용</b>으로 (설정 → 애플리케이션 → 우리가족 기록장 → 권한 → 위치).</li><li>배터리를 <b>제한 없음</b>으로 (앱 ⚙ → 휴대폰 앱 설정 → 배터리).</li><li>휴대폰 '절전 모드'·'사용하지 않는 앱 잠자기'에서 앱을 빼요.</li><li>앱 ⚙ → 위치 기록이 켜져 있는지, 마지막 보낸 시각이 최근인지 봐요.</li></ol></div></details>
+  <details><summary>볼륨키를 눌러도 기록이 안 돼요</summary><div><ul><li>접근성 → 설치된 앱 → '기록장 출퇴근' 이 켜져 있어야 해요. 스위치가 회색이면 앱 정보 → ⋮ → <b>제한된 설정 허용</b> 후 다시.</li><li>화면이 완전히 꺼져 있으면 안 돼요(안드로이드 규칙). 화면을 켜고(잠금화면 상태여도 됨) 누르거나, 바탕화면 <b>출퇴근 버튼 위젯</b>을 쓰세요.</li><li>회사 영역 밖에서 누른 건 일부러 무시해요(소리 조절과 구분).</li><li>앱 ⚙ → 휴대폰 앱 설정 → '마지막 기록 결과'에서 무슨 일이 있었는지 볼 수 있어요.</li></ul></div></details>
+  <details><summary>수면·걸음이 안 들어와요</summary><div><ol><li><b>워치 회사 앱 → Health Connect 보내기</b>가 켜져 있는지 확인하세요(<a href="#health">웨어러블별 표</a>).</li><li>휴대폰 설정 → <b>Health Connect → 앱 권한 → 우리가족 기록장</b>에서 수면·걸음 읽기가 허용돼 있는지 확인하세요.</li><li>Health Connect 앱을 열어 '데이터 및 액세스'에 그날 수면·걸음이 보이는지 봐요. 거기 없으면 워치 앱 쪽 문제예요(워치 앱을 열어 동기화).</li><li>수면은 워치를 차고 자야 들어와요. 화웨이는 Health Connect를 지원하지 않아요.</li></ol></div></details>
+  <details><summary>카드 문자가 가계부에 안 떠요</summary><div><ol><li>앱 ⚙ → 휴대폰 앱 설정 → <b>💬 카드 문자 받기</b>가 켜져 있고, '마지막으로 보낸 문자' 시각이 최근인지 봐요.</li><li>문자 허용을 껐다면 다시 켜요(설정 → 애플리케이션 → 우리가족 기록장 → 권한 → SMS).</li><li>'모르는 형식'으로 와 있으면 눌러서 금액·가게를 한 번 가르쳐 주세요.</li><li>새로 만든 카드면 ⚙ → <b>카드사·은행 형식</b>에 그 카드사를 추가해요.</li></ol></div></details>
+  <h3>사진·글자 읽기</h3>
+  <details><summary>사진을 여러 장 올리는데 3번째부터 실패해요</summary><div><p>인터넷이 느릴 때 생길 수 있어요. 앱(휴대폰)에서는 알림줄 진행 막대가 끝날 때까지 기다리면 되고, 실패한 장만 다시 올리면 돼요. 브라우저보다 휴대폰 앱이 큰 사진에 더 안정적이에요.</p></div></details>
+  <details><summary>영수증 숫자를 잘못 읽어요 / 일부 칸이 비어요</summary><div><p>밝은 곳에서 영수증을 평평하게, 화면에 꽉 차게 찍으세요. 그래도 틀리면 <b>🔍 읽은 글자 복사</b>를 눌러 보내 주세요. 사진 속 글자가 어떻게 읽혔는지 보면 그 양식을 추가할 수 있어요. 손으로 고친 칸은 다시 읽어도 덮어쓰지 않아요(새 사진을 올리면 새 사진이 기준).</p></div></details>
+  <details><summary>사진을 누르면 너무 크게 뜨고 안 닫혀요</summary><div><p>최신 버전에서는 앱 안 보기 화면으로 열려 두 손가락으로 줄이고, ✕나 뒤로가기로 사진만 닫혀요. 서버 업데이트를 해 주세요.</p></div></details>
+  <h3>그 밖에</h3>
+  <details><summary>업데이트한 뒤 화면이 하얗게 나와요</summary><div><p>25초쯤 기다려 보세요. 업데이트 직후 3시간 안이면 앱이 스스로 바로 전 버전으로 되돌리고 "되돌렸어요" 안내 뒤 다시 열려요(<a href="#update">자동 되돌리기</a>). 기록은 그대로예요. 그래도 하얗다면 관리자가 Cloudflare → <b>R2 → 사진 저장소 버킷</b>에 정상 <code>index.html</code>을 올리면 바로 돌아와요.</p></div></details>
+  <details><summary>앱 화면이 업데이트 뒤에도 예전 그대로예요</summary><div><p>열려 있던 화면은 1분 안에 저절로 새로고침돼서 첫 화면으로 가요(글을 쓰는 중이면 끝날 때까지 기다려요). 바로 보고 싶으면 앱을 완전히 닫았다가 다시 여세요.</p></div></details>
+  <details><summary>"오늘 무료 한도를 넘었어요(D1)" 같은 오류가 떠요</summary><div><p>자료 읽기 한도(하루 500만 줄)에 닿은 거예요. 한국 시간 <b>오전 9시</b>에 0으로 돌아가요. 그때까지는 기다려 주세요. 자주 그러면 ⚙ → 무료 사용량 화면을 관리자에게 보내 주세요.</p></div></details>
+  <details><summary>카톡에서 링크를 누르면 로그인 화면이 떠요</summary><div><p>휴대폰 앱이 깔려 있으면 앱으로 바로 열려요. 브라우저가 열리면 '앱으로 열기'를 고르거나, 휴대폰 설정 → 애플리케이션 → 기본 앱 → 링크 열기에서 앱을 허용하세요.</p></div></details>
+  <details><summary>위젯 숫자가 옛날 거예요</summary><div><p>위젯은 앱을 열 때와 15분쯤마다 새로 고쳐져요. 휴대폰이 배터리 절약으로 막으면 늦어지니, 배터리를 '제한 없음'으로 해 주세요.</p></div></details>
+  <details><summary>아이폰도 되나요?</summary><div><p>네, 사파리로 같은 화면을 써요. 동선은 OwnTracks, 카드 문자는 단축어 자동화로 대신하고, 수면·위젯·앱 잠금·볼륨키는 안 돼요. 관리자(서버 만들기)는 안드로이드가 필요해요. 자세한 표는 <a href="#ios">아이폰에서 쓰기</a>.</p></div></details>
+  <details><summary>다른 회사에 다니는데 근무시간 계산을 쓸 수 있나요?</summary><div><p>지금 계산 규칙은 삼성전자 기준이라 그대로 쓰면 숫자가 맞지 않아요. 휴게시간·초과 기준이 같다면 참고는 할 수 있지만, 급여 명세서는 회사마다 구조가 달라 맞지 않아요.</p></div></details>
+</section>
+
+<section class="ch" id="firstday" data-s>
+  <h2>✅ 첫날 해 볼 것 — 10분 체크리스트</h2>
+  <p class="lead">설치가 끝났다면 아래를 한 번씩 해 보세요. 각 기능이 제대로 연결됐는지 확인되고, 손에 익어요.</p>
+  <ol class="steps">
+    <li>달력에서 내일을 눌러 <b>일정 하나</b> 넣기 → 가족 휴대폰에도 보이는지 확인.</li>
+    <li><b>＋ 가계부</b>로 오늘 쓴 돈 하나 넣기 → 달력에 금액이 뜨는지 확인.</li>
+    <li>카드로 작은 결제를 하고 <b>문자가 자동으로 뜨는지</b> 확인(연결했다면).</li>
+    <li>지갑 속 쿠폰 하나를 <b>사진으로 올려</b> 금액·만료일이 채워지는지 확인 → 구글 키 연결 확인.</li>
+    <li>⚙ → <b>📱 휴대폰 앱 설정</b>에서 앱 잠금 켜기, 위치 기록·배터리 '제한 없음'.</li>
+    <li>바탕화면에 <b>위젯</b> 하나 놓아 보기.</li>
+    <li>다음 날 달력 아래 지도에 <b>어제 동선</b>이 그려졌는지 확인.</li>
+  </ol>
+</section>
+
+<section class="ch" id="help" data-s>
+  <h2>🧑‍🔧 도움 받기</h2>
+  <ul>
+    <li><b>가족</b>: 막히면 먼저 관리자에게 물어보세요. 관리자는 ⚙ → <b>⚠️ 문제 알림</b>에서 무슨 오류가 났는지 볼 수 있어요.</li>
+    <li><b>관리자</b>: 이 설명서의 찾기 칸에 증상을 적어 보세요(예: "토큰", "위치", "404"). 해결이 안 되면 ⚠️ 문제 알림 화면과 ⚙ → 앱 버전 화면을 캡처해 두면 원인을 찾기 쉬워요.</li>
+    <li><b>영수증·문자를 못 읽을 때</b>: 그 화면의 <b>🔍 읽은 글자 복사</b>로 실제 읽힌 글자를 보내 주면 형식을 추가할 수 있어요.</li>
+    <li><b>그만 쓰고 싶을 때</b>: 먼저 💾 전체 내려받기로 자료를 받아 두고, Cloudflare 대시보드에서 <a href="#install">설치</a> 표의 4개를 지우면 서버와 모든 자료가 사라져요. 앱은 휴대폰에서 지우면 돼요.</li>
+  </ul>
+</section>
+
+<section class="ch" id="words" data-s>
+  <h2>📚 용어 풀이</h2>
+  <table class="stack"><thead><tr><th>말</th><th>뜻</th></tr></thead><tbody>
+    <tr><td>APK</td><td>안드로이드 앱 설치 파일. 스토어 대신 직접 받아서 깔아요.</td></tr>
+    <tr><td>처음 설정 마법사</td><td>서버를 만든 직후 꼭 필요한 설정(구글·카카오 키, 카드사·은행, 가족)을 차례로 묻는 화면.</td></tr>
+    <tr><td>형식 가르치기</td><td>처음 보는 카드·은행 문자에서 금액·가게 부분을 손가락으로 알려 주면 앱이 그 모양을 기억하는 것.</td></tr>
+    <tr><td>구글 Vision</td><td>구글의 사진 글자 읽기 서비스. 영수증 표도 칸 위치까지 정확히 읽어요.</td></tr>
+    <tr><td>Cloudflare</td><td>우리 가족 서버를 무료로 빌려주는 인터넷 회사.</td></tr>
+    <tr><td>Worker(서버)</td><td>Cloudflare 위에서 돌아가는 우리 앱의 서버 프로그램. 2개(api·track)를 써요.</td></tr>
+    <tr><td>D1</td><td>Cloudflare의 자료 창고(데이터베이스). 글자로 된 모든 기록이 여기 있어요.</td></tr>
+    <tr><td>R2</td><td>Cloudflare의 파일 창고. 사진·영상 원본이 여기 있어요.</td></tr>
+    <tr><td>API 토큰 / 키</td><td>프로그램끼리 쓰는 열쇠. 토큰은 Cloudflare용, 키는 카카오·구글 같은 바깥 서비스용.</td></tr>
+    <tr><td>관리자</td><td>서버를 만든 사람. 가족 초대·권한·서버 업데이트를 해요.</td></tr>
+    <tr><td>구성원 / 권한</td><td>앱 안의 가족 한 명 / 그 사람이 볼 수 있고 할 수 있는 것.</td></tr>
+    <tr><td>초대 QR</td><td>가족 한 명을 이 서버에 들이는 일회용 열쇠 그림.</td></tr>
+    <tr><td>동선 · 머문 곳</td><td>휴대폰 위치로 그린 움직인 길 · 한 자리에 오래 있던 곳.</td></tr>
+    <tr><td>Health Connect</td><td>안드로이드의 건강 자료 모음. 여러 워치·건강 앱의 수면·걸음이 여기 모이고, 우리 앱이 여기서 읽어요.</td></tr>
+    <tr><td>OwnTracks · 단축어</td><td>아이폰에서 동선을 보내는 무료 앱 · 아이폰 기본 자동화 앱(문자 받으면 서버로 보내기에 써요).</td></tr>
+    <tr><td>정산 기간</td><td>카드사가 한 번에 청구하는 사용 기간(예: 전월 14일~이번 달 13일).</td></tr>
+    <tr><td>급여·비급여</td><td>건강보험이 일부 내 주는 진료 / 내 돈으로 다 내는 진료.</td></tr>
+    <tr><td>감면</td><td>병원이 깎아 준 금액(영수증의 '기타감액' 등).</td></tr>
+  </tbody></table>
+</section>
+
+<footer style="padding:30px 0 10px;color:var(--ink3);font-size:14px">
+  <p>우리가족 기록장 · 범용판 사용 설명서. 화면 그림은 모두 가상의 예시 자료예요. 앱이 업데이트되면 이 설명서도 함께 고쳐져요.</p>
+</footer>
+</main>
+
+<script>
+{
+  const q = document.getElementById('q');
+  const secs = [...document.querySelectorAll('[data-s]')];
+  const nohit = document.getElementById('nohit');
+  const dets = [...document.querySelectorAll('details')];
+  const opened = new Set(dets.filter((d) => d.open));
+  let t = null;
+  const run = () => {
+    const v = q.value.trim().toLowerCase();
+    let hits = 0;
+    for (const s of secs) {
+      const ok = !v || s.textContent.toLowerCase().includes(v);
+      s.classList.toggle('hide', !ok);
+      if (ok) hits++;
+    }
+    for (const d of dets) d.open = v ? d.textContent.toLowerCase().includes(v) : opened.has(d);
+    nohit.style.display = hits ? 'none' : 'block';
+    if (v && hits) {
+      const first = secs.find((s) => !s.classList.contains('hide'));
+      if (first && window.scrollY < 200) first.scrollIntoView({ block: 'start' });
+    }
+  };
+  q.addEventListener('input', () => {
+    clearTimeout(t);
+    t = setTimeout(run, 200);
+  });
+  // 장 바로가기를 누르면 찾기를 비워서 그 장이 보이게
+  document.querySelectorAll('.chips a').forEach((a) => a.addEventListener('click', () => { if (q.value) { q.value = ''; run(); } }));
+}
+</script>
+</body>
+</html>

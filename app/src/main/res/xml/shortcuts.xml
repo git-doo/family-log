@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="settings"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/settings_title"
+        android:shortcutLongLabel="@string/settings_title">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.familylog.app"
+            android:targetClass="com.familylog.app.SettingsActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="punch"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/punch_now"
+        android:shortcutLongLabel="@string/punch_now">
+        <intent
+            android:action="com.familylog.app.PUNCH"
+            android:targetPackage="com.familylog.app"
+            android:targetClass="com.familylog.app.PunchActivity" />
+    </shortcut>
+</shortcuts>
