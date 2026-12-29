@@ -431,6 +431,11 @@ window.__booted = true;
 import('./mine.js')
   .then(async (m) => {
     window.__mine = m;
+    // 카톡 '새 버그 신고' 알림의 '앱에서 보기'로 들어오면 신고 목록을 바로 열어요
+    if (/[?&]bugs=1/.test(location.search) && store.me && store.me.admin) {
+      history.replaceState(history.state, '', location.pathname);
+      setTimeout(() => m.openBugs(), 800);
+    }
     await m.loadCustom();
     const cur = document.querySelector('.tab-panel:not([hidden])');
     if (cur) m.emitTab(cur.dataset.tab, cur);

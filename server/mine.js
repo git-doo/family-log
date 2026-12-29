@@ -131,6 +131,110 @@ const CLAUDE_HELP = (report) => `'우리가족 기록장' 앱에서 문제가 �
 
 ${report}`;
 
+// ── 🐞 개발자에게 바로 보내기 ──
+// 앱 개발자의 내려받기 서버로 바로 보내요. 보내는 내용은 화면에 보이는 글 그대로(이름·기록 없음) + 서버 주소.
+const DEV_REPORT = 'https://family-log-dl.sw84-doo.workers.dev/report';
+function sendToDev(fullText, txt, withInfo) {
+  const appVer = window.LifeLogApp && window.LifeLogApp.version ? (() => { try { return window.LifeLogApp.version(); } catch { return ''; } })() : '';
+  const s = openSheet({
+    title: '🐞 개발자에게 보내기',
+    body: `<p class="hint">아래 내용이 그대로 개발자에게 가요. 우리 집 서버 주소(${esc(location.host)})도 함께 가요. 이름·가계부·위치 같은 기록은 가지 않아요.</p>
+      <pre style="white-space:pre-wrap;font-size:12px;background:var(--rule);padding:8px;border-radius:8px;max-height:34vh;overflow:auto">${esc(fullText)}</pre>
+      <label class="field"><span>답장 받을 연락처 (선택)</span><input type="text" data-d="contact" maxlength="80" placeholder="예) 카톡 아이디 또는 이메일 — 비워도 돼요"></label>
+      <p class="hint">캡처가 필요하면 개발자가 연락처로 부탁드릴 수 있어요. 비밀번호·토큰·복구 코드는 적지 마세요.</p>
+      <div class="btn-row"><button type="button" class="btn" data-d="no">취소</button><button type="button" class="btn primary" data-d="go">보내기</button></div>`,
+  });
+  s.body.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-d]');
+    if (!b || b.dataset.d === 'contact') return;
+    if (b.dataset.d === 'no') return closeSheet(s);
+    b.disabled = true;
+    b.textContent = '보내는 중…';
+    try {
+      const r = await fetch(DEV_REPORT, {
+        method: 'POST',
+        headers: { 'content-type': 'text/plain' },
+        body: JSON.stringify({ server: location.host, ver: APP_VERSION, app: appVer, role: store.me && store.me.admin ? 'admin' : 'member', text: txt, info: withInfo ? fullText : '', contact: $('[data-d="contact"]', s.body).value.trim() }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || `보내지 못했어요 (HTTP ${r.status})`);
+      closeSheet(s);
+      toast(`보냈어요 (#${j.id}). 고쳐지면 업데이트로 받아요. 고마워요!`, { ms: 6000 });
+    } catch (err) {
+      b.disabled = false;
+      b.textContent = '보내기';
+      toast(`${err.message} — '글 복사하기'로 카톡에 보내도 돼요.`, { sticky: true });
+    }
+  });
+}
+
+// ── 📮 받은 버그 신고 (개발자 서버의 관리자만 — 다른 서버는 이 칸이 안 보여요) ──
+export async function mountBugsSec(sec) {
+  try {
+    const r = await api('/bugs');
+    if (!r.enabled) return sec.remove();
+    sec.hidden = false;
+    const c = r.counts || {};
+    $('.bug-box', sec).innerHTML = `<p class="hint">다른 집 앱에서 '🐞 개발자에게 바로 보내기'로 온 신고예요. 새 신고 <b>${c.new || 0}</b> · 처리 중 ${c.open || 0} · 모두 ${c.total || 0}</p><button type="button" class="btn wide" data-act="bugs-open">📮 신고 보기</button>`;
+    $('[data-act="bugs-open"]', sec).addEventListener('click', () => openBugs());
+  } catch {
+    sec.remove();
+  }
+}
+const BUG_ST = { new: '🆕 새 신고', seen: '👀 확인함', fixed: '✅ 고침', closed: '닫음' };
+export async function openBugs() {
+  let all = false;
+  const s = openSheet({ title: '📮 받은 버그 신고', body: '<p class="hint">불러오는 중…</p>' });
+  const draw = async () => {
+    let r;
+    try {
+      r = await api(`/bugs?status=${all ? 'all' : 'open'}`);
+    } catch (e) {
+      s.body.innerHTML = `<p class="hint">${esc(e.message)}</p>`;
+      return;
+    }
+    if (!r.enabled) {
+      s.body.innerHTML = '<p class="hint">이 서버는 버그 신고를 받는 서버가 아니에요.</p>';
+      return;
+    }
+    const items = r.items || [];
+    s.body.innerHTML = `<label class="check"><input type="checkbox" data-b="all" ${all ? 'checked' : ''}> 고친 것·닫은 것도 보기</label>
+      ${items.length ? items.map((x) => `<div class="bug-it" data-id="${x.id}" style="border:1px solid var(--rule);border-radius:12px;padding:10px;margin:8px 0">
+        <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap"><b>#${x.id} ${esc(BUG_ST[x.status] || x.status)}</b><small>${esc(new Date(x.at).toLocaleString('ko-KR'))}</small></div>
+        <div class="hint">${esc(x.server || '?')} · 서버 ${esc(x.ver || '?')}${x.app ? ` · 앱 ${esc(x.app)}` : ''} · ${x.role === 'admin' ? '관리자' : '가족'}${x.contact ? ` · 연락처 ${esc(x.contact)}` : ''}</div>
+        <p style="white-space:pre-wrap;margin:6px 0">${esc(x.text)}</p>
+        ${x.info ? `<details><summary>자세한 정보</summary><pre style="white-space:pre-wrap;font-size:12px">${esc(x.info)}</pre></details>` : ''}
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${['seen', 'fixed', 'closed'].map((k) => `<button type="button" class="btn small" style="flex:0 0 auto;width:auto" data-b="st" data-v="${k}" ${x.status === k ? 'disabled' : ''}>${BUG_ST[k]}</button>`).join('')}<button type="button" class="btn small" style="flex:0 0 auto;width:auto" data-b="copy">📋 Claude용 복사</button></div>
+      </div>`).join('') : '<p class="hint">처리할 신고가 없어요. 🎉</p>'}`;
+    s.body._items = items;
+  };
+  s.body.addEventListener('change', (e) => {
+    if (e.target.dataset.b === 'all') {
+      all = e.target.checked;
+      draw();
+    }
+  });
+  s.body.addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-b]');
+    const it = e.target.closest('.bug-it');
+    if (!b || !it) return;
+    const id = Number(it.dataset.id);
+    try {
+      if (b.dataset.b === 'st') {
+        await api(`/bugs/${id}`, send('PUT', { status: b.dataset.v }));
+        draw();
+      } else if (b.dataset.b === 'copy') {
+        const x = (s.body._items || []).find((y) => y.id === id) || {};
+        await copyText(`[우리가족 기록장 버그 신고 #${id}]\n서버 ${x.server} · ${x.ver} · ${x.role}\n${x.text}\n\n${x.info || ''}\n\n위 신고를 보고 원인을 찾아 본선에서 고쳐 줘.`);
+        toast('복사했어요. Claude에게 붙여넣어 고쳐 달라고 하세요.');
+      }
+    } catch (err) {
+      toast(err.message, { sticky: true });
+    }
+  });
+  draw();
+}
+
 export async function mountCustomBox(box) {
   const draw = async () => {
     let s;
@@ -242,6 +346,8 @@ export function openReport() {
       <pre class="rep-prev" style="white-space:pre-wrap;font-size:12px;background:var(--rule);padding:8px;border-radius:8px;max-height:30vh;overflow:auto"></pre>
       <div class="btn-row"><button type="button" class="btn primary wide" data-r="copy">📋 글 복사하기</button></div>
       <p class="hint">복사한 뒤 카톡 등에 붙여넣어 보내 주세요. 화면 캡처도 같이 보내면 더 빨리 고칠 수 있어요.</p>
+      <div class="btn-row"><button type="button" class="btn wide" data-r="dev">🐞 개발자에게 바로 보내기</button></div>
+      <p class="hint">진짜 버그·오류일 때 눌러요. 위 글이 앱 개발자에게 바로 가요(카톡 없이). 하루 5건까지예요.</p>
       <div class="btn-row"><button type="button" class="btn wide" data-r="claude">🤖 내 Claude에게 물어볼 말 복사</button></div>
       <p class="hint">내 Claude(claude.ai)와 먼저 원인을 찾아보고 싶을 때예요. 붙여넣고 화면 캡처를 같이 주세요. 토큰·복구 코드·초대 QR은 주지 마세요.</p>`,
   });
@@ -261,6 +367,12 @@ export function openReport() {
   s.body.addEventListener('change', prev);
   prev();
   s.body.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-r="dev"]')) {
+      const txt = $('[data-r="txt"]', s.body).value.trim();
+      if (txt.length < 5) return toast('무엇이 문제인지 먼저 적어 주세요. (어느 탭, 무엇을 눌렀을 때, 어떻게 됐는지)', { ms: 4000 });
+      sendToDev(build(), txt, $('[data-r="err"]', s.body).checked);
+      return;
+    }
     if (e.target.closest('[data-r="claude"]')) {
       const ok = await copyText(CLAUDE_HELP(build()));
       toast(ok ? '복사했어요. 내 Claude 대화창에 붙여넣고 화면 캡처를 같이 주세요.' : '복사하지 못했어요.', { ms: 5000 });

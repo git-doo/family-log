@@ -1666,6 +1666,7 @@ async function openSettings() {
         </div>
         <p class="hint ver-note">${store.version && store.version !== APP_VERSION ? '⚠️ 화면과 서버 버전이 달라요. R2에 올린 뒤 배포를 눌렀는지, 앱을 새로고침했는지 확인해 주세요.' : '화면과 서버가 같으면 잘 올라간 거예요. 수신 Worker는 바뀐 때만 배포해서 날짜가 더 예전일 수 있어요.'}</p>
       </section>
+      ${admin ? '<section class="set-sec bug-sec" hidden><h3>📮 받은 버그 신고</h3><div class="bug-box"></div></section>' : ''}
       ${admin ? '<section class="set-sec cu-sec"><h3>🎨 내 맞춤</h3><div class="cu-box"><p class="hint">확인 중…</p></div></section>' : ''}
       <section class="set-sec rep-sec"><button type="button" class="btn wide" data-act="report">💬 문제·제안 보내기</button></section>`;
     foldSettings(sheet.body);
@@ -1673,6 +1674,8 @@ async function openSettings() {
       .then((m) => {
         const cb = $('.cu-box', sheet.body);
         if (cb) m.mountCustomBox(cb);
+        const bs = $('.bug-sec', sheet.body);
+        if (bs) m.mountBugsSec(bs);
         const more = $('.set-more-body', sheet.body) || sheet.body;
         m.renderCustomSettings(more);
       })

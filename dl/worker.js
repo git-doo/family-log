@@ -41,6 +41,9 @@ export default {
     const url = new URL(req.url);
     const name = url.pathname.replace(/^\/+/, "");
     if (req.method === "POST" && name === "stats/ingest") return ingest(req, env);
+    // 🐞 개발자에게 바로 보내기: 각 집 앱이 보낸 버그 신고를 개발자 서버 DB(bug_reports)에 쌓아요
+    if (name === "report" && req.method === "OPTIONS") return new Response(null, { headers: { "access-control-allow-origin": "*", "access-control-allow-methods": "POST", "access-control-allow-headers": "content-type" } });
+    if (name === "report" && req.method === "POST") return bugReport(req, env);
     // 버전별 서버 보관본: /srv/2026.12.28-d.zip (사흘 지켜본 버전으로 올릴 때 써요)
     if (req.method === "GET" && /^srv\/20\d\d\.\d\d\.\d\d-[a-z]+\.zip$/.test(name)) {
       const o = await env.MEDIA.get("pub/" + name);
@@ -71,3 +74,28 @@ export default {
     return new Response("Not found", { status: 404 });
   },
 };
+
+// ───────── 버그 신고 받기 ─────────
+// 내용은 사용자가 화면에서 보고 보낸 글(버전·기종·최근 오류 포함, 이름·기록 없음). 스팸 막기: IP당 하루 5건, 서버당 하루 10건, 전체 하루 300건, 8KB까지.
+async function bugReport(req, env) {
+  const cors = { "access-control-allow-origin": "*", "content-type": "application/json; charset=utf-8" };
+  const out = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: cors });
+  if (!env.DB) return out({ error: "받을 곳이 준비되지 않았어요." }, 503);
+  const raw = await req.text();
+  if (raw.length > 8192) return out({ error: "글이 너무 길어요(8KB까지)." }, 413);
+  let b;
+  try { b = JSON.parse(raw); } catch { return out({ error: "형식이 올바르지 않아요." }, 400); }
+  const s = (v, n) => String(v == null ? "" : v).slice(0, n);
+  const text = s(b.text, 2000).trim();
+  if (text.length < 5) return out({ error: "무엇이 문제인지 조금 더 적어 주세요." }, 400);
+  const server = s(b.server, 120).toLowerCase().replace(/[^a-z0-9.\-:]/g, "");
+  const day = kstDay();
+  const ipRaw = req.headers.get("cf-connecting-ip") || "";
+  const ip = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(day + ipRaw)))).slice(0, 8).map((x) => x.toString(16).padStart(2, "0")).join("");
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS bug_reports (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, day TEXT NOT NULL, server TEXT NOT NULL DEFAULT '', ver TEXT NOT NULL DEFAULT '', app TEXT NOT NULL DEFAULT '', role TEXT NOT NULL DEFAULT '', text TEXT NOT NULL, info TEXT NOT NULL DEFAULT '', contact TEXT NOT NULL DEFAULT '', ip TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'new', note TEXT NOT NULL DEFAULT '', notified INTEGER NOT NULL DEFAULT 0)").run();
+  const c = await env.DB.prepare("SELECT SUM(CASE WHEN ip = ? THEN 1 ELSE 0 END) AS byip, SUM(CASE WHEN server = ? THEN 1 ELSE 0 END) AS bysv, COUNT(*) AS n FROM bug_reports WHERE day = ?").bind(ip, server, day).first();
+  if ((c && c.byip) >= 5 || (c && c.bysv) >= 10 || (c && c.n) >= 300) return out({ error: "오늘은 더 보낼 수 없어요. 내일 다시 보내거나 카톡으로 알려 주세요." }, 429);
+  const r = await env.DB.prepare("INSERT INTO bug_reports (at, day, server, ver, app, role, text, info, contact, ip) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(Date.now(), day, server, s(b.ver, 40), s(b.app, 40), s(b.role, 20), text, s(b.info, 4000), s(b.contact, 80), ip).run();
+  return out({ ok: true, id: r.meta && r.meta.last_row_id });
+}
