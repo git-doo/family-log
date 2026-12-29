@@ -2,6 +2,8 @@
 
 이 문서는 **각 집의 Claude**가 읽고 따르는 규칙이에요. 사용자가 "우리 집 앱을 이렇게 바꿔 줘"라고 하면 이 규칙 안에서만 바꿔 주세요.
 
+> 본선 코드를 참고해야 하면 코드 지도부터: https://raw.githubusercontent.com/git-doo/family-log/main/CODEMAP.md (원본 `server/`는 크고 뭉쳐 있어 `code/` 조각을 읽어요)
+
 ## 한 줄 요약
 - 본선(이 저장소의 `server/` 파일들)은 **절대 고치지 않아요.** 모든 집이 같은 본선을 쓰고, 업데이트로 함께 고쳐져요.
 - 우리 집만의 변경은 **`custom.js`와 `custom.css` 두 파일**로만 만들어요.

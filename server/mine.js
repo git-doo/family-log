@@ -114,7 +114,8 @@ window.addEventListener('error', (e) => {
 
 // ── ⚙ 내 맞춤 칸 (관리자) ──
 const CLAUDE_PROMPT = (origin) => `우리 집 '우리가족 기록장' 앱을 조금 바꾸고 싶어요.
-GitHub 공개 저장소 git-doo/family-log 의 CUSTOMIZE.md(맞춤 안내서)를 먼저 읽고, 그 규칙대로만 해 주세요.
+맞춤 안내서를 먼저 가져와 읽고, 그 규칙대로만 해 주세요: https://raw.githubusercontent.com/git-doo/family-log/main/CUSTOMIZE.md
+(본선 코드를 참고해야 하면 코드 지도: https://raw.githubusercontent.com/git-doo/family-log/main/CODEMAP.md · 주소를 열 수 없으면 저에게 'Claude 설정에서 웹 검색을 켜 달라'고 말해 주세요.)
 - 본선 파일은 고치지 말고 custom.js / custom.css 두 파일만 만들어 주세요.
 - 다 되면 두 파일을 저에게 파일로 보내 주세요. 제가 앱의 ⚙ → 🛠 더 보기 → 🎨 내 맞춤 → 📤 파일 올리기로 올릴게요.
 - 지금 쓰는 맞춤이 있으면 아래에 붙여 둘게요. 그걸 바탕으로 고쳐 주세요.
@@ -122,9 +123,14 @@ GitHub 공개 저장소 git-doo/family-log 의 CUSTOMIZE.md(맞춤 안내서)를
 지금 앱 버전: ${APP_VERSION}
 바꾸고 싶은 것: (여기에 적어 주세요)`;
 
+const RAW = 'https://raw.githubusercontent.com/git-doo/family-log/main/';
 const CLAUDE_HELP = (report) => `'우리가족 기록장' 앱에서 문제가 있어요. 원인을 같이 찾아 주세요.
-먼저 GitHub 공개 저장소 git-doo/family-log 의 HELP.md(문제 해결 안내서)를 읽고 그 순서대로 봐 주세요.
+이 앱은 공개 코드예요. 아래 주소를 직접 가져와 읽고 그 순서대로 봐 주세요.
+1) 문제 해결 안내서: ${RAW}HELP.md
+2) 코드 지도(어느 파일·함수인지, 읽기용 조각 주소): ${RAW}CODEMAP.md
+3) 버전별 고친 내용: ${RAW}changes.json
 쓰는 법 설명서: https://family-log-dl.sw84-doo.workers.dev/
+(주소를 열 수 없다고 나오면 저에게 'Claude 설정에서 웹 검색을 켜 달라'고 말해 주세요.)
 - 제가 할 수 있는 해결책(설정·권한·업데이트·되돌리기 등)을 쉬운 말로 단계별로 알려 주세요.
 - 앱 본선 코드를 고쳐서 제 서버에 올리게 하지는 말아 주세요. 진짜 버그 같으면 관리자에게 보낼 글을 HELP.md 양식으로 써 주세요.
 - 필요하면 화면 캡처나 ⚙ → 🛠 더 보기 → ⚠️ 문제 알림 내용을 달라고 해 주세요.

@@ -1,0 +1,109 @@
+            "position:fixed;left:8px;right:8px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:9000;background:#1f5f4a;color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:14px";
+          bar.innerHTML =
+            `<div style="display:flex;gap:8px;align-items:center"><span style="flex:1">📱 새 앱 <b>${esc(v.version)}</b>이 있어요${v.notes ? `<br><small style="opacity:.85">${esc(String(v.notes).split("\n")[0].slice(0, 80))}</small>` : ""}</span>` +
+            (canInstall
+              ? '<button type="button" data-u="go" style="border:0;border-radius:10px;background:#fff;color:#1f5f4a;font-weight:800;padding:8px 12px;white-space:nowrap">업데이트</button>'
+              : '<a href="/api/app/apk' +
+                (fam ? "?app=family" : "") +
+                '" style="color:#fff;font-weight:800">받기</a>') +
+            '<button type="button" data-u="later" aria-label="나중에" style="border:0;background:none;color:#fff;font-size:18px;padding:4px 6px">✕</button></div>' +
+            '<div data-u="prog" hidden style="margin-top:8px"><div style="height:8px;border-radius:6px;background:rgba(255,255,255,.25);overflow:hidden"><i data-u="fill" style="display:block;height:100%;width:0;background:#fff;border-radius:6px;transition:width .3s"></i></div><small data-u="msg" style="display:block;margin-top:5px;opacity:.95"></small></div>';
+          const prog = bar.querySelector('[data-u="prog"]');
+          const fill = bar.querySelector('[data-u="fill"]');
+          const msg = bar.querySelector('[data-u="msg"]');
+          const go = bar.querySelector('[data-u="go"]');
+          let heard = false;
+          // 휴대폰 앱이 알려 주는 진행 상황: 받는 중 n% → 설치 준비 → 설치 확인 창
+          window.__apkProgress = (p) => {
+            heard = true;
+            prog.hidden = false;
+            const pct = Math.max(0, Math.min(100, Number(p.pct) || 0));
+            fill.style.width = `${p.stage === "error" || p.stage === "cancel" || p.stage === "perm" ? 0 : pct}%`;
+            fill.style.background = p.stage === "error" ? "#ffb4a8" : "#fff";
+            msg.textContent = `${p.stage === "download" ? `${pct}% · ` : ""}${p.text || ""}`;
+            if (go) {
+              const again = p.stage === "error" || p.stage === "cancel" || p.stage === "perm";
+              go.disabled = !again;
+              go.textContent = again
+                ? "다시 시도"
+                : p.stage === "download"
+                  ? `${pct}%`
+                  : p.stage === "confirm"
+                    ? "확인 창"
+                    : "설치 중…";
+            }
+          };
+          bar.addEventListener("click", (e) => {
+            const b = e.target.closest('[data-u="go"],[data-u="later"]');
+            if (!b) return;
+            if (b.dataset.u === "go") {
+              heard = false;
+              b.textContent = "시작…";
+              b.disabled = true;
+              prog.hidden = false;
+              fill.style.width = "0";
+              msg.textContent = "새 앱 파일을 받기 시작해요…";
+              window.LifeLogApp.installUpdate(`${location.origin}/api/app/apk${fam ? "?app=family" : ""}`);
+              // 옛 버전 앱은 진행 상황을 못 알려 줘요
+              setTimeout(() => {
+                if (!heard)
+                  msg.textContent =
+                    "받는 중이에요. 지금 앱은 진행률을 알려 주지 못하는 버전이라, 잠시 뒤 설치 창이 뜰 때까지 기다려 주세요 (보통 10~30초)";
+              }, 4000);
+              return;
+            }
+            sessionStorage.setItem("apkLater", "1");
+            bar.remove();
+          });
+          document.body.appendChild(bar);
+          if (autostart) go?.click();
+        } catch {}
+      }
+      window.__checkAppUpdate = checkAppUpdate;
+
+      // 안드로이드 앱(APK) 안에서 열렸으면: 기기 정보와 위젯 자료를 앱으로 보내요
+      if (window.LifeLogApp) {
+        document.documentElement.classList.add("in-app");
+        import("./widgetfeed.js")
+          .then((m) => {
+            m.sendDevice();
+            m.feedSoon();
+            setTimeout(checkAppUpdate, 3000);
+            // 권한 설정 등으로 나갔다 오면 띠가 사라질 수 있어서, 돌아올 때 다시 확인해요
+            let lastApkCheck = Date.now();
+            document.addEventListener("visibilitychange", () => {
+              if (document.visibilityState !== "visible" || Date.now() - lastApkCheck < 60000) return;
+              lastApkCheck = Date.now();
+              checkAppUpdate();
+            });
+            document.addEventListener("visibilitychange", () => {
+              if (document.visibilityState === "hidden") m.feed();
+            });
+          })
+          .catch(() => {});
+      }
+
+      // 카톡 알림의 '앱에서 보기'(?tab=med)로 들어오면 그 탭부터
+      {
+        const qt = new URLSearchParams(location.search).get("tab");
+        if (qt)
+          history.replaceState(
+            history.state,
+            "",
+            location.pathname + location.search.replace(/[?&]tab=[^&]*/, "").replace(/^&/, "?"),
+          );
+        await show(qt && TABS[qt] ? qt : storageGet("tab", "schedule"));
+        // 잠깐 다른 앱에 갔다 와서 새로 불렸으면 보던 위치로 스크롤
+        const sc = takeResumed("scroll");
+        if (sc && !qt)
+          requestAnimationFrame(() => {
+            if (sc.win) window.scrollTo(0, sc.win);
+            const p = document.querySelector(".tab-panel:not([hidden])");
+            if (p && sc.panel) p.scrollTop = sc.panel;
+          });
+      }
+      // 자동 팝업: 새 문자 → 가계부 입력 창, 새 달 → 지난달 요약
+      import("./popups.js").then((m) => m.startPopups()).catch(() => {});
+    </script>
+  </body>
+</html>

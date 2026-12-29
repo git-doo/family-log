@@ -76,7 +76,7 @@ html{scroll-padding-top:76px;scroll-behavior:smooth}
     <div>
       <h1>우리 가족의 하루를<br>한곳에, 우리 서버에</h1>
       <p>일정·가계부·여행·의료비·쿠폰·스크랩, 그리고 원하면 출퇴근과 수면까지. 이 설명서는 앱의 모든 탭과 버튼이 <b>무엇을 하는지, 왜 있는지, 무엇을 설정하면 어떻게 되는지</b>를 처음 쓰는 분도 따라 할 수 있게 하나씩 적었어요.</p>
-      <div class="meta"><span>안드로이드 앱 + 웹</span><span>Cloudflare 무료 서버</span><span>가족은 QR로 참여</span><span>서버 2026.12.29-d 기준</span></div>
+      <div class="meta"><span>안드로이드 앱 + 웹</span><span>Cloudflare 무료 서버</span><span>가족은 QR로 참여</span><span>서버 2026.12.29-e 기준</span></div>
       <div class="dl"><a class="dlb" href="https://family-log-dl.sw84-doo.workers.dev/FamilyLog.apk">📥 안드로이드 앱 받기 (기본판)</a><a href="#prep">받기 전에 꼭 읽기 (2분)</a></div>
     </div>
     <figure style="margin:0" aria-label="예시 화면: 일정/가계부 탭">
@@ -1152,6 +1152,13 @@ mark{background:var(--goldbg);color:inherit;border-radius:3px}
     <tr><td>서버 자료를 읽어 우리 집만의 요약 보기</td><td>휴대폰 앱(위치·위젯·문자) 동작 바꾸기, 오류 고치기</td></tr>
   </tbody></table>
 
+  <div class="why" style="margin:16px 0"><b>내 Claude가 이 앱 코드를 어떻게 아나요?</b> 처음엔 몰라요. 그래서 앱이 복사해 주는 글에 <b>공개 저장소의 안내서 주소</b>가 들어 있어요. Claude가 그 주소를 직접 열어 읽어요.
+    <ul style="margin:6px 0 0">
+      <li><b>HELP.md</b>(문제 해결 순서) · <b>CUSTOMIZE.md</b>(맞춤 규칙) · <b>CODEMAP.md</b>(코드 지도: 어느 파일·함수가 무슨 일을 하는지)</li>
+      <li>앱 코드는 크기가 커서, 저장소에 <b>읽기 좋게 나눈 조각(code/ 폴더)</b>을 함께 올려 둬요. Claude는 코드 지도에서 필요한 조각만 찾아 읽어요.</li>
+      <li>그러려면 Claude 앱에서 <b>웹 검색이 켜져 있어야</b> 해요(대화창의 도구 메뉴). Claude가 "주소를 열 수 없어요"라고 하면 웹 검색을 켜고 다시 보내요.</li>
+      <li>새 대화마다 Claude는 처음부터 시작해요. 그래서 매번 앱의 <b>복사 버튼</b>으로 글을 가져다 붙이는 게 가장 확실해요.</li>
+    </ul></div>
   <h3>④ 오류·문제를 내 Claude와 함께 해결하기 (누구나)</h3>
   <p>관리자에게 보내기 전에, 내 Claude와 먼저 원인을 찾아볼 수 있어요. 앱 코드는 공개 저장소에 있어서 Claude가 직접 읽고 판단해요. Claude는 <b>문제 해결 안내서(<a href="https://github.com/git-doo/family-log/blob/main/HELP.md">HELP.md</a>)</b> 순서대로 봐요.</p>
   <div class="flow"><span>⚙ → 💬 문제·제안 보내기</span><i>→</i><span>🤖 내 Claude에게 물어볼 말 복사</span><i>→</i><span>Claude 대화창에 붙여넣기 + 캡처</span><i>→</i><span>해결책 따라 하기 / 버그면 보낼 글 받기</span></div>
