@@ -116,7 +116,8 @@ window.addEventListener('error', (e) => {
 const CLAUDE_PROMPT = (origin) => `우리 집 '우리가족 기록장' 앱을 조금 바꾸고 싶어요.
 GitHub 공개 저장소 git-doo/family-log 의 CUSTOMIZE.md(맞춤 안내서)를 먼저 읽고, 그 규칙대로만 해 주세요.
 - 본선 파일은 고치지 말고 custom.js / custom.css 두 파일만 만들어 주세요.
-- 다 되면 두 파일을 저에게 보내 주세요. 제가 앱의 ⚙ → 내 맞춤 → 파일 올리기로 올릴게요.
+- 다 되면 두 파일을 저에게 파일로 보내 주세요. 제가 앱의 ⚙ → 🛠 더 보기 → 🎨 내 맞춤 → 📤 파일 올리기로 올릴게요.
+- 지금 쓰는 맞춤이 있으면 아래에 붙여 둘게요. 그걸 바탕으로 고쳐 주세요.
 - 오류(버그)처럼 보이는 건 고치지 말고, 앱의 '문제·제안 보내기'로 보낼 글을 써 주세요.
 지금 앱 버전: ${APP_VERSION}
 바꾸고 싶은 것: (여기에 적어 주세요)`;
@@ -136,7 +137,7 @@ export async function mountCustomBox(box) {
       <p class="hint">우리 집만의 화면 바꾸기예요. 내 Claude에게 부탁해서 받은 <b>custom.js · custom.css</b>를 올리면 돼요. 서버 업데이트를 해도 지워지지 않아요.</p>
       ${s.autoOff ? `<p class="hint" style="color:var(--warn,#c2410c)">⚠️ ${esc(new Date(s.autoOff.at).toLocaleString('ko-KR'))}에 맞춤 코드 오류로 저절로 꺼졌어요. ${esc(s.autoOff.why || '')}</p>` : ''}
       <label class="check"><input type="checkbox" data-c="on" ${s.on ? 'checked' : ''}> 내 맞춤 켜기</label>
-      <ul class="cu-files">${files.length ? files.map((f) => `<li><b>${esc(f.name)}</b> <small>${kb(f.size)} · ${esc(new Date(f.at).toLocaleDateString('ko-KR'))}</small> <button type="button" class="btn small" data-c="del" data-n="${esc(f.name)}">빼기</button></li>`).join('') : '<li class="hint">아직 올린 맞춤 파일이 없어요.</li>'}</ul>
+      <ul class="cu-files">${files.length ? files.map((f) => `<li><b>${esc(f.name)}</b> <small>${kb(f.size)} · ${esc(new Date(f.at).toLocaleDateString('ko-KR'))}</small> <button type="button" class="btn small" data-c="copy" data-n="${esc(f.name)}">복사</button> <button type="button" class="btn small" data-c="del" data-n="${esc(f.name)}">빼기</button></li>`).join('') : '<li class="hint">아직 올린 맞춤 파일이 없어요.</li>'}</ul>
       <div class="btn-row" style="flex-wrap:wrap">
         <button type="button" class="btn" data-c="up">📤 파일 올리기</button>
         <button type="button" class="btn" data-c="prompt">🤖 Claude에게 부탁할 말 복사</button>
@@ -154,6 +155,12 @@ export async function mountCustomBox(box) {
       else if (c === 'prompt') {
         await copyText(CLAUDE_PROMPT(location.origin));
         toast('복사했어요. 내 Claude 대화창에 붙여넣고 바꾸고 싶은 걸 적어 주세요.', { ms: 5000 });
+      } else if (c === 'copy') {
+        // 지금 맞춤을 고쳐 달라고 할 때: 이 내용을 Claude에게 같이 붙여 주세요
+        const r = await fetch(`/custom/${encodeURIComponent(b.dataset.n)}`, { credentials: 'same-origin', cache: 'no-store' });
+        if (!r.ok) throw new Error('파일을 읽지 못했어요.');
+        await copyText(`--- 지금 우리 집 ${b.dataset.n} ---\n${await r.text()}`);
+        toast(`${b.dataset.n} 내용을 복사했어요. Claude 대화창에 같이 붙여넣어 주세요.`, { ms: 5000 });
       } else if (c === 'del') {
         await api(`/custom/file?name=${encodeURIComponent(b.dataset.n)}`, { method: 'DELETE' });
         toast('뺐어요. 새로고침하면 적용돼요.');

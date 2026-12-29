@@ -37,7 +37,7 @@ html{scroll-padding-top:76px;scroll-behavior:smooth}
 <header class="top">
   <div class="wrap"><b>📒 사용 설명서</b><input id="q" type="search" placeholder="찾을 말 (예: 볼륨키, 쿠폰, 초대)" aria-label="설명서에서 찾기"></div>
   <nav class="chips" aria-label="장 바로가기">
-    <a href="#start">처음</a><a href="#quick">빠른 길</a><a href="#prep">설치 전 준비</a><a href="#install">설치</a><a href="#family">가족 초대</a><a href="#tour">화면 둘러보기</a><a href="#t-cal">일정/가계부</a><a href="#t-week">스케쥴</a><a href="#t-trip">여행</a><a href="#t-home">길찾기</a><a href="#t-med">의료비/쿠폰</a><a href="#t-scrap">스크랩</a><a href="#samsung">삼성전자 전용</a><a href="#apk">휴대폰 앱</a><a href="#ios">아이폰</a><a href="#settings">설정 ⚙</a><a href="#keys">바깥 서비스</a><a href="#privacy">보안·백업</a><a href="#free">무료 한도</a><a href="#update">업데이트</a><a href="#custom">문제·제안·맞춤</a><a href="#faq">문제 해결</a><a href="#help">도움 받기</a><a href="#words">용어</a>
+    <a href="#start">처음</a><a href="#quick">빠른 길</a><a href="#prep">설치 전 준비</a><a href="#install">설치</a><a href="#family">가족 초대</a><a href="#tour">화면 둘러보기</a><a href="#t-cal">일정/가계부</a><a href="#t-week">스케쥴</a><a href="#t-trip">여행</a><a href="#t-home">길찾기</a><a href="#t-med">의료비/쿠폰</a><a href="#t-scrap">스크랩</a><a href="#samsung">삼성전자 전용</a><a href="#apk">휴대폰 앱</a><a href="#ios">아이폰</a><a href="#settings">설정 ⚙</a><a href="#keys">바깥 서비스</a><a href="#privacy">보안·백업</a><a href="#free">무료 한도</a><a href="#update">업데이트</a><a href="#custom">업데이트·피드백·Claude</a><a href="#faq">문제 해결</a><a href="#help">도움 받기</a><a href="#words">용어</a>
   </nav>
 </header>
 
@@ -76,7 +76,7 @@ html{scroll-padding-top:76px;scroll-behavior:smooth}
     <div>
       <h1>우리 가족의 하루를<br>한곳에, 우리 서버에</h1>
       <p>일정·가계부·여행·의료비·쿠폰·스크랩, 그리고 원하면 출퇴근과 수면까지. 이 설명서는 앱의 모든 탭과 버튼이 <b>무엇을 하는지, 왜 있는지, 무엇을 설정하면 어떻게 되는지</b>를 처음 쓰는 분도 따라 할 수 있게 하나씩 적었어요.</p>
-      <div class="meta"><span>안드로이드 앱 + 웹</span><span>Cloudflare 무료 서버</span><span>가족은 QR로 참여</span><span>서버 2026.12.29-a 기준</span></div>
+      <div class="meta"><span>안드로이드 앱 + 웹</span><span>Cloudflare 무료 서버</span><span>가족은 QR로 참여</span><span>서버 2026.12.29-b 기준</span></div>
       <div class="dl"><a class="dlb" href="https://family-log-dl.sw84-doo.workers.dev/FamilyLog.apk">📥 안드로이드 앱 받기 (기본판)</a><a href="#prep">받기 전에 꼭 읽기 (2분)</a></div>
     </div>
     <figure style="margin:0" aria-label="예시 화면: 일정/가계부 탭">
@@ -1056,24 +1056,97 @@ mark{background:var(--goldbg);color:inherit;border-radius:3px}
 </section>
 
 <section class="ch" id="custom" data-s>
-  <h2>💬 문제·제안 보내기 · 🎨 내 맞춤</h2>
-  <p>설정(⚙)은 자주 쓰는 칸만 위에 있고, 나머지는 맨 아래 <b>🛠 더 보기</b> 안에 모여 있어요. 앱 안에서는 맨 위에 <b>✅ 준비 점검</b>과 <b>📱 휴대폰 앱 설정</b> 버튼이 바로 보여요.</p>
-  <h3>💬 문제·제안 보내기 (누구나)</h3>
+  <h2>🧭 업데이트 · 피드백 · Claude에게 부탁하기</h2>
+  <p>이 앱은 <b>모든 집이 같은 앱(본선)</b>을 쓰고, 고친 것은 업데이트로 함께 받아요. 우리 집만 바꾸고 싶은 건 본선을 건드리지 않고 <b>'내 맞춤'</b>으로 덧붙여요. 그래서 앱이 집마다 갈라지지 않아요.</p>
+  <div class="flow"><span>불편함·오류 발견</span><i>→</i><span>💬 문제·제안 보내기</span><i>→</i><span>본선에서 고침</span><i>→</i><span>업데이트로 모든 집이 받음</span></div>
+  <div class="flow"><span>우리 집만 바꾸고 싶음</span><i>→</i><span>내 Claude에게 부탁</span><i>→</i><span>custom.js · custom.css</span><i>→</i><span>🎨 내 맞춤에 올리기</span></div>
+
+  <h3>한눈에 보기 · 누가 무엇을 하나요</h3>
+  <table class="stack"><thead><tr><th>나는</th><th>업데이트</th><th>불편·오류가 있으면</th><th>우리 집만 바꾸려면</th></tr></thead><tbody>
+    <tr><td><b>관리자</b> (서버를 만든 사람)</td><td>서버 업데이트(띠·⚙) + 내 휴대폰 앱 업데이트</td><td>💬 문제·제안 보내기 → 앱을 알려 준 분에게</td><td>🎨 내 맞춤 (관리자만)</td></tr>
+    <tr><td><b>가족</b> (초대 QR로 들어온 사람)</td><td>내 휴대폰 앱 업데이트만 (서버는 관리자가)</td><td>💬 문제·제안 보내기 → 우리 집 관리자에게</td><td>관리자에게 부탁</td></tr>
+  </tbody></table>
+
+  <h3>① 업데이트하는 방법</h3>
+  <p><b>휴대폰 앱</b>과 <b>서버</b>는 따로 업데이트해요. 대부분의 새 기능·고침은 서버 업데이트만으로 와요.</p>
+  <h4>휴대폰 앱 (가족 모두, 각자)</h4>
   <ol class="steps">
-    <li>⚙ 맨 아래 <b>💬 문제·제안 보내기</b>를 눌러요.</li>
-    <li>불편한 점이나 바라는 것을 적어요. <b>최근 오류 기록과 휴대폰 정보</b>(기종·화면 크기·글자 크기·버전)가 자동으로 붙어요. 이름·가계부 같은 기록은 들어가지 않아요.</li>
-    <li><b>📋 글 복사하기</b> → 카톡에 붙여넣어 앱을 알려 준 분에게 보내요. 화면 캡처도 같이 보내면 더 빨리 고쳐요.</li>
+    <li>휴대폰 앱이 실제로 바뀌었을 때만 화면 아래에 초록 <b>📱 새 앱 1.0.○○이 있어요</b> 띠가 떠요.</li>
+    <li><b>업데이트</b> → 진행 막대 → 설치 화면에서 <b>업데이트</b>(또는 설치). 문자판을 쓰면 문자판으로 받아요.</li>
+    <li>띠를 닫았다면: ⚙ → 🛠 더 보기 → <b>앱 버전</b> 옆 <b>[최신 설치]</b>.</li>
   </ol>
-  <p>오류(버그)는 이렇게 보내 주시면 <b>본선에서 한 번 고쳐서 모든 집이 다음 업데이트로 함께</b> 받아요.</p>
-  <h3>🎨 내 맞춤 (관리자 · 선택)</h3>
-  <p>우리 집만의 작은 화면 바꾸기예요(색·글자 크기·버튼 숨기기·메모 칸 등). 모든 집이 같은 앱(본선)을 쓰고, 맞춤은 그 위에 <b>덧붙이는 파일 두 개</b>(custom.js · custom.css)라서 <b>서버 업데이트를 해도 지워지지 않아요.</b></p>
+  <h4>서버 (관리자만)</h4>
   <ol class="steps">
-    <li>⚙ → 🛠 더 보기 → <b>🎨 내 맞춤</b> → <b>🤖 Claude에게 부탁할 말 복사</b>.</li>
-    <li>내 Claude 대화창에 붙여넣고 바꾸고 싶은 걸 적어요. Claude가 공개 저장소의 <b>맞춤 안내서(CUSTOMIZE.md)</b> 규칙대로 두 파일을 만들어 줘요.</li>
-    <li>받은 파일을 <b>📤 파일 올리기</b>로 올리면 잠시 뒤 새로고침되며 바로 적용돼요.</li>
+    <li>새 서버가 나오고 <b>사흘 동안 문제가 없으면</b> 관리자 화면 아래에 파란 <b>🆕 새 서버 ○○이 있어요</b> 띠가 떠요. 급한 오류 고침은 사흘 기다리지 않고 바로 떠요.</li>
+    <li><b>바뀐 점·업데이트</b> → 버전별로 무엇이 바뀌는지 읽고 → <b>업데이트</b>.</li>
+    <li>휴대폰 위쪽 알림줄에 진행이 나오고 "서버 업데이트 완료"가 뜨면 끝. <b>1분 안에 가족 모두의 화면이 저절로 새로고침</b>되며 첫 화면으로 가요(글을 쓰는 중이면 끝날 때까지 기다려요).</li>
+    <li>확인: ⚙ → 🛠 더 보기 → 앱 버전에서 서버 버전이 바뀌었는지 봐요.</li>
   </ol>
-  <div class="why"><b>안전장치</b> — 맞춤은 본선 화면이 다 뜬 <b>다음에</b> 불러서, 맞춤이 잘못돼도 앱은 떠요. 맞춤 코드가 오류를 내면 건너뛰고, <b>세 번 연달아 오류면 저절로 꺼요.</b> 맞춤 CSS가 아래 탭 줄을 가리면 바로 빼요. 직접 끄려면 '내 맞춤 켜기'를 끄거나 <b>바로 전 맞춤으로</b>를 눌러요.</div>
-  <p>맞춤으로는 <b>화면 쪽</b>만 바꿔요. 서버 계산·새 표·휴대폰 앱 동작이나 다른 집도 원할 만한 기능은 💬 문제·제안 보내기로 알려 주세요.</p>
+  <table class="stack"><thead><tr><th>이럴 때</th><th>이렇게 해요</th></tr></thead><tbody>
+    <tr><td>띠를 기다리지 않고 바로 받고 싶어요</td><td>⚙ → 🛠 더 보기 → 서버 업데이트 → <b>⬆️ 최신 버전 확인·업데이트</b> → '지켜보는 중'이면 <b>기다리지 않고 지금 올리기</b></td></tr>
+    <tr><td>알아서 받게 하고 싶어요</td><td>같은 칸의 <b>자동 업데이트</b> 켜기 → 사흘 동안 문제없던 새 버전을 관리자가 앱을 열 때 저절로 올려요</td></tr>
+    <tr><td>버튼이 설명과 달라요 (오래된 서버)</td><td>크롬에서 <a href="https://family-log-dl.sw84-doo.workers.dev/server.zip">server.zip 받기</a> → ⚙ → 서버 업데이트 → <b>📦 업데이트 zip 직접 올리기</b> → 받은 server.zip 고르기. 이 파일은 공개 범용판이라 개인 정보가 없어요.</td></tr>
+    <tr><td>업데이트 뒤 화면이 하얘요</td><td>25초 기다리면 앱이 스스로 바로 전 버전으로 되돌려요(🛟 자동 되돌리기). 직접 하려면 ⚙ → 서버 업데이트 → <b>바로 전 버전으로 되돌리기</b>. 기록은 그대로예요.</td></tr>
+    <tr><td>가족 화면이 예전 그대로예요</td><td>1분 기다리거나 앱을 완전히 닫았다 다시 열기</td></tr>
+  </tbody></table>
+  <div class="warn"><b>남의 zip은 올리지 마세요</b> 다른 집 관리자가 받은 <code>update-날짜.zip</code> 같은 파일은 그 집 전용(가족 이름 등 개인 정보 포함)일 수 있어요. 서버 업데이트는 띠·⚙ 버튼이나 위의 공개 server.zip으로만 해요.</div>
+
+  <h3>② 피드백 주는 방법 · 💬 문제·제안 보내기</h3>
+  <ol class="steps">
+    <li>⚙ 맨 아래 <b>💬 문제·제안 보내기</b>를 눌러요(가족 누구나).</li>
+    <li>적고 → <b>📋 글 복사하기</b> → 카톡에 붙여넣어 보내요. 가족은 우리 집 관리자에게, 관리자는 앱을 알려 준 분에게 보내요.</li>
+    <li>'최근 오류 기록과 휴대폰 정보'가 켜져 있으면 <b>버전·기종·화면 크기·글자 크기·최근 오류</b>가 저절로 붙어요. 이름·가계부·위치 같은 기록은 들어가지 않아요.</li>
+  </ol>
+  <h4>빨리 고쳐지는 글 쓰는 법</h4>
+  <table class="stack"><thead><tr><th>적을 것</th><th>예</th></tr></thead><tbody>
+    <tr><td>어느 탭·화면에서</td><td>여행일정 탭 / ⚙ → 카드·은행 문자</td></tr>
+    <tr><td>무엇을 눌렀을 때</td><td>'+ 새 여행'을 누르고 저장했더니</td></tr>
+    <tr><td>어떻게 됐는지 (실제)</td><td>"no such column: kind" 오류가 떴어요 / 화면이 하얘졌어요</td></tr>
+    <tr><td>원래 바란 것 (기대)</td><td>여행이 목록에 생기길 바랐어요</td></tr>
+    <tr><td>얼마나 자주</td><td>매번 / 가끔 / 오늘 처음</td></tr>
+    <tr><td>화면 캡처</td><td>오류가 보이는 화면을 같이 보내기 (토큰·복구 코드·초대 QR이 보이면 가리기)</td></tr>
+  </tbody></table>
+  <p><b>제안</b>도 환영이에요. "가계부 메모 칸이 더 컸으면", "출퇴근 알림을 끌 수 있으면"처럼 <b>왜 필요한지</b> 한 줄 붙여 주세요. 여러 집이 원하는 건 본선에 넣어 모두가 받고, 우리 집만의 취향은 <b>내 맞춤</b>으로 하는 게 좋아요.</p>
+  <p>내 맞춤을 쓰는 집은, 오류가 나면 먼저 <b>⚙ → 🛠 더 보기 → 🎨 내 맞춤 → '내 맞춤 켜기' 끄기</b>로 끄고 같은 오류가 나는지 봐 주세요. 꺼도 나면 본선 문제, 꺼서 사라지면 맞춤 문제예요.</p>
+
+  <h3>③ 내 Claude에게 부탁하기 (우리 집만 바꾸기 · 관리자)</h3>
+  <p>내 Claude(claude.ai 대화창)에게 부탁하면 <b>custom.js · custom.css</b> 두 파일을 만들어 줘요. Claude는 공개 저장소의 <b>맞춤 안내서(<a href="https://github.com/git-doo/family-log/blob/main/CUSTOMIZE.md">CUSTOMIZE.md</a>)</b> 규칙을 따라요. 본선은 건드리지 않아서 업데이트해도 지워지지 않아요.</p>
+  <h4>Claude에게 줄 것</h4>
+  <table class="stack"><thead><tr><th>무엇을</th><th>어디서</th><th>왜</th></tr></thead><tbody>
+    <tr><td><b>① 부탁할 말</b> (필수)</td><td>⚙ → 🛠 더 보기 → 🎨 내 맞춤 → <b>🤖 Claude에게 부탁할 말 복사</b></td><td>규칙(본선 고치지 않기·두 파일만), 안내서 위치, 지금 앱 버전이 들어 있어요</td></tr>
+    <tr><td><b>② 바꾸고 싶은 것</b> (필수)</td><td>①의 맨 아래 '바꾸고 싶은 것:' 뒤에 직접 적기</td><td>구체적일수록 좋아요: 어느 탭, 무엇을, 어떻게</td></tr>
+    <tr><td>③ 화면 캡처</td><td>바꾸고 싶은 화면을 캡처해 대화창에 첨부</td><td>"이 카드", "이 버튼"을 정확히 알아봐요</td></tr>
+    <tr><td>④ 지금 맞춤 파일</td><td>🎨 내 맞춤 → 파일 옆 <b>복사</b> → 대화창에 붙여넣기</td><td>이미 맞춤이 있을 때. 없으면 Claude가 새로 만들어 덮어써요</td></tr>
+  </tbody></table>
+  <div class="warn"><b>Claude에게 주면 안 되는 것</b> Cloudflare 토큰, 관리자 복구 코드, 초대 QR·링크, 비밀번호, 가계부·급여·위치 기록 내용. 맞춤 만들기에 필요 없어요. 캡처에 보이면 가리고 보내요.</div>
+  <h4>이렇게 부탁해요 (예)</h4>
+  <ul>
+    <li>"일정 탭 맨 위에 '이번 주 가족 메모'를 한 줄 보여 주고, ⚙에서 메모를 고칠 수 있게 해 줘."</li>
+    <li>"우리 집은 스크랩 탭을 안 써. 아래 탭에서 숨겨 줘." → 이런 건 맞춤 없이 <b>⚙ → 🧩 기능·탭 보이기</b>로 돼요. Claude가 먼저 설정으로 되는지 알려 줘요.</li>
+    <li>"가계부 금액 글씨를 더 크게, 지출은 진한 빨강으로 해 줘." (첨부: 가계부 화면 캡처)</li>
+    <li>"지난번 맞춤에서 메모 글씨만 키워 줘." (붙여넣기: 지금 custom.js · custom.css 복사한 것)</li>
+  </ul>
+  <h4>받은 파일 올리기</h4>
+  <ol class="steps">
+    <li>Claude 대화창에서 custom.js · custom.css 파일을 눌러 <b>다운로드</b>해요(휴대폰 '다운로드' 폴더).</li>
+    <li>앱 ⚙ → 🛠 더 보기 → 🎨 내 맞춤 → <b>📤 파일 올리기</b> → 두 파일을 같이(또는 하나씩) 골라요.</li>
+    <li>잠시 뒤 저절로 새로고침되며 적용돼요. 가족 화면도 다음에 열 때 바뀌어요.</li>
+  </ol>
+  <h4>이상해지면</h4>
+  <ul>
+    <li><b>'내 맞춤 켜기' 끄기</b> → 바로 본선 화면으로 돌아와요. 또는 <b>바로 전 맞춤으로</b>(마지막으로 올리기 전 상태).</li>
+    <li>맞춤 코드가 오류를 내면 앱이 건너뛰고, <b>세 번 연달아 오류면 저절로 꺼요.</b> 아래 탭 줄을 가리는 맞춤 CSS는 바로 빼요.</li>
+    <li>오류 문구를 Claude에게 그대로 보여 주며 "이렇게 나와, 고쳐 줘"라고 하면 돼요.</li>
+  </ul>
+  <h4>맞춤으로 되는 것 / 안 되는 것</h4>
+  <table class="stack"><thead><tr><th>맞춤으로 돼요 (화면)</th><th>맞춤으로 어려워요 → 💬 문제·제안 보내기</th></tr></thead><tbody>
+    <tr><td>색·글자 크기·간격, 버튼·카드 숨기기</td><td>서버 계산(급여·세금·통계) 바꾸기</td></tr>
+    <tr><td>⚙에 우리 집 전용 칸, 탭 위 안내 문구·버튼</td><td>새 표·칸(데이터베이스) 만들기</td></tr>
+    <tr><td>서버 자료를 읽어 우리 집만의 요약 보기</td><td>휴대폰 앱(위치·위젯·문자) 동작 바꾸기, 오류 고치기</td></tr>
+  </tbody></table>
+
+  <h3>④ 사용법이 궁금할 때 Claude에게 묻기</h3>
+  <p>맞춤이 아니라 <b>쓰는 법</b>이 궁금하면 이 설명서 주소를 Claude에게 주고 물어보세요: "<code>https://family-log-dl.sw84-doo.workers.dev/</code> 이 설명서를 보고, 우리가족 기록장에서 가족을 초대하는 방법을 알려 줘." 화면 캡처를 같이 주면 "지금 이 화면에서 어디를 누르면 돼?"처럼 물어도 돼요.</p>
 </section>
 <section class="ch" id="faq" data-s>
   <h2>🙋 자주 묻는 질문 · 문제 해결</h2>
