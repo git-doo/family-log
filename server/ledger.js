@@ -1129,7 +1129,7 @@ export function renderAccountsSection(container, onChange) {
 
 /* ================= 기간별 내역 목록 ================= */
 // kind: 'expense' | 'income' | 'all',  cardOnly: 신용카드 결제만,  pick: 더 거를 조건(함수), note: 기간 옆 설명
-export function openLedgerList({ title, from, to, kind = 'all', cardOnly = false, pick = null, note = '', inLabel = '수입', outSplit = null }) {
+export function openLedgerList({ title, from, to, kind = 'all', cardOnly = false, pick = null, note = '', inLabel = '수입', outSplit = null, period = '' }) {
   injectStyle('ledger-css', CSS);
   const st = { kind, rows: [], loaded: false, error: '' };
   const sheet = openSheet({ title, className: 'ledger-sheet', onClose: () => off() });
@@ -1167,7 +1167,7 @@ export function openLedgerList({ title, from, to, kind = 'all', cardOnly = false
       outSub = [...by.entries()].map(([k, v]) => `${k} ${won(v)}`).join(' · ');
     }
     sheet.body.innerHTML = `
-      <p class="ll-period">${fmtMDW(from)} ~ ${fmtMDW(to)}${note ? ` · ${esc(note)}` : cardOnly ? ' · 신용카드 결제만' : ''}</p>
+      <p class="ll-period">${period ? esc(period) : `${fmtMDW(from)} ~ ${fmtMDW(to)}`}${note ? ` · ${esc(note)}` : cardOnly ? ' · 신용카드 결제만' : ''}</p>
       <div class="ll-sum" role="group" aria-label="보기 고르기">
         <button type="button" data-kind="expense" aria-pressed="${st.kind === 'expense'}"><span>지출</span><b class="num amt-out">${won(sum.out)}</b>${outSub ? `<small class="ll-sub">${esc(outSub)}</small>` : ''}</button>
         <button type="button" data-kind="income" aria-pressed="${st.kind === 'income'}"><span>${esc(inLabel)}</span><b class="num amt-in">${won(sum.inc)}</b></button>

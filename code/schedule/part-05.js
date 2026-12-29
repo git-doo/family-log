@@ -1,7 +1,14 @@
 // schedule.js — 조각 5 (읽기용으로 편 사본. 원본: server/schedule.js)
-// 이 조각의 이름들: loadAlerts, updDay, changesHtml, runServerUpdate, serverUpdateBanner
+// 이 조각의 이름들: agoText, loadAlerts, updDay, changesHtml, runServerUpdate, serverUpdateBanner
 
 
+
+// ---------- 관리자: 문제 알림 (가족 휴대폰 자료 끊김, 화면·서버 오류) ----------
+const agoText = (t, now) => {
+  if (!t) return "받은 적 없음";
+  const m = Math.round((now - t) / 60);
+  return m < 60 ? `${m}분 전` : m < 48 * 60 ? `${Math.round(m / 60)}시간 전` : `${Math.round(m / 1440)}일 전`;
+};
 async function loadAlerts(box) {
   if (!box) return;
   let a;

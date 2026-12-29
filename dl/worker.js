@@ -93,9 +93,10 @@ async function bugReport(req, env) {
   const ipRaw = req.headers.get("cf-connecting-ip") || "";
   const ip = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(day + ipRaw)))).slice(0, 8).map((x) => x.toString(16).padStart(2, "0")).join("");
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS bug_reports (id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, day TEXT NOT NULL, server TEXT NOT NULL DEFAULT '', ver TEXT NOT NULL DEFAULT '', app TEXT NOT NULL DEFAULT '', role TEXT NOT NULL DEFAULT '', text TEXT NOT NULL, info TEXT NOT NULL DEFAULT '', contact TEXT NOT NULL DEFAULT '', ip TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'new', note TEXT NOT NULL DEFAULT '', notified INTEGER NOT NULL DEFAULT 0)").run();
+  for (const col of ["kind TEXT NOT NULL DEFAULT 'bug'", "who TEXT NOT NULL DEFAULT ''"]) await env.DB.prepare("ALTER TABLE bug_reports ADD COLUMN " + col).run().catch(() => {});
   const c = await env.DB.prepare("SELECT SUM(CASE WHEN ip = ? THEN 1 ELSE 0 END) AS byip, SUM(CASE WHEN server = ? THEN 1 ELSE 0 END) AS bysv, COUNT(*) AS n FROM bug_reports WHERE day = ?").bind(ip, server, day).first();
   if ((c && c.byip) >= 5 || (c && c.bysv) >= 10 || (c && c.n) >= 300) return out({ error: "오늘은 더 보낼 수 없어요. 내일 다시 보내거나 카톡으로 알려 주세요." }, 429);
-  const r = await env.DB.prepare("INSERT INTO bug_reports (at, day, server, ver, app, role, text, info, contact, ip) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-    .bind(Date.now(), day, server, s(b.ver, 40), s(b.app, 40), s(b.role, 20), text, s(b.info, 4000), s(b.contact, 80), ip).run();
+  const r = await env.DB.prepare("INSERT INTO bug_reports (at, day, server, ver, app, role, text, info, contact, ip, kind, who) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    .bind(Date.now(), day, server, s(b.ver, 40), s(b.app, 40), s(b.role, 20), text, s(b.info, 4000), s(b.contact, 80), ip, b.kind === "request" ? "request" : "bug", s(b.who, 40)).run();
   return out({ ok: true, id: r.meta && r.meta.last_row_id });
 }

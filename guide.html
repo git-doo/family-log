@@ -20,6 +20,23 @@ html{scroll-padding-top:76px;scroll-behavior:smooth}
 .wrap{max-width:1040px;margin:0 auto;padding:0 18px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
+<style>
+.tasks{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+.task{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;border:1.5px solid var(--rule,#ddd);border-radius:16px;padding:14px;background:var(--card,#fff);color:inherit;font:inherit;cursor:pointer;min-height:96px}
+.task .ti{font-size:26px;line-height:1}
+.task b{font-size:16px;margin-top:6px}
+.task small{color:var(--ink-3,#777);font-size:13px}
+.task[aria-selected=true]{border-color:var(--jade,#1f7a63);background:color-mix(in srgb,var(--jade,#1f7a63) 9%,transparent)}
+.task-box{border:1.5px solid var(--jade,#1f7a63);border-radius:16px;padding:6px 16px 10px;margin:6px 0 14px}
+.task-box h3{margin:10px 0 4px}
+.ch.closed>*:not(h2):not(.lead):not(.ch-open){display:none!important}
+.ch.closed>.lead{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--ink-3,#777)}
+.ch>h2{cursor:pointer}
+.ch.foldable>h2::after{content:' ▴';font-size:.6em;color:var(--ink-3,#999)}
+.ch.foldable.closed>h2::after{content:' ▾'}
+.ch-open{display:inline-block;margin:6px 0 4px;border:1px solid var(--rule,#ddd);border-radius:999px;padding:6px 14px;background:none;color:var(--jade,#1f7a63);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.ch:not(.closed)>.ch-open{display:none}
+</style>
 </head>
 <body>
 
@@ -37,7 +54,7 @@ html{scroll-padding-top:76px;scroll-behavior:smooth}
 <header class="top">
   <div class="wrap"><b>📒 사용 설명서</b><input id="q" type="search" placeholder="찾을 말 (예: 볼륨키, 쿠폰, 초대)" aria-label="설명서에서 찾기"></div>
   <nav class="chips" aria-label="장 바로가기">
-    <a href="#start">처음</a><a href="#quick">빠른 길</a><a href="#prep">설치 전 준비</a><a href="#install">설치</a><a href="#family">가족 초대</a><a href="#tour">화면 둘러보기</a><a href="#t-cal">일정/가계부</a><a href="#t-week">스케쥴</a><a href="#t-trip">여행</a><a href="#t-home">길찾기</a><a href="#t-med">의료비/쿠폰</a><a href="#t-scrap">스크랩</a><a href="#samsung">삼성전자 전용</a><a href="#apk">휴대폰 앱</a><a href="#ios">아이폰</a><a href="#settings">설정 ⚙</a><a href="#keys">바깥 서비스</a><a href="#privacy">보안·백업</a><a href="#free">무료 한도</a><a href="#update">업데이트</a><a href="#custom">업데이트·피드백·Claude</a><a href="#faq">문제 해결</a><a href="#help">도움 받기</a><a href="#words">용어</a>
+    <a href="#start">처음</a><a href="#quick">할 일 고르기</a><a href="#prep">설치 전 준비</a><a href="#install">설치</a><a href="#family">가족 초대</a><a href="#tour">화면 둘러보기</a><a href="#t-cal">일정/가계부</a><a href="#t-week">스케쥴</a><a href="#t-trip">여행</a><a href="#t-home">길찾기</a><a href="#t-med">의료비/쿠폰</a><a href="#t-scrap">스크랩</a><a href="#samsung">삼성전자 전용</a><a href="#apk">휴대폰 앱</a><a href="#ios">아이폰</a><a href="#settings">설정 ⚙</a><a href="#keys">바깥 서비스</a><a href="#privacy">보안·백업</a><a href="#free">무료 한도</a><a href="#update">업데이트</a><a href="#custom">업데이트·피드백·Claude</a><a href="#faq">문제 해결</a><a href="#help">도움 받기</a><a href="#words">용어</a>
   </nav>
 </header>
 
@@ -76,7 +93,7 @@ html{scroll-padding-top:76px;scroll-behavior:smooth}
     <div>
       <h1>우리 가족의 하루를<br>한곳에, 우리 서버에</h1>
       <p>일정·가계부·여행·의료비·쿠폰·스크랩, 그리고 원하면 출퇴근과 수면까지. 이 설명서는 앱의 모든 탭과 버튼이 <b>무엇을 하는지, 왜 있는지, 무엇을 설정하면 어떻게 되는지</b>를 처음 쓰는 분도 따라 할 수 있게 하나씩 적었어요.</p>
-      <div class="meta"><span>안드로이드 앱 + 웹</span><span>Cloudflare 무료 서버</span><span>가족은 QR로 참여</span><span>서버 2026.12.29-e 기준</span></div>
+      <div class="meta"><span>안드로이드 앱 + 웹</span><span>Cloudflare 무료 서버</span><span>가족은 QR로 참여</span><span>서버 2026.12.29-f 기준</span></div>
       <div class="dl"><a class="dlb" href="https://family-log-dl.sw84-doo.workers.dev/FamilyLog.apk">📥 안드로이드 앱 받기 (기본판)</a><a href="#prep">받기 전에 꼭 읽기 (2분)</a></div>
     </div>
     <figure style="margin:0" aria-label="예시 화면: 일정/가계부 탭">
@@ -162,15 +179,56 @@ mark{background:var(--goldbg);color:inherit;border-radius:3px}
 </section>
 
 <section class="ch" id="quick" data-s>
-  <h2>빠른 길 — 나는 누구인가요?</h2>
-  <p class="lead">설명서가 길어요. 다 읽을 필요 없어요. <b>내 역할</b>에 맞는 순서만 따라 하고, 나머지는 필요할 때 위의 찾기 칸에서 찾아 보세요.</p>
-  <table class="stack"><thead><tr><th>나는</th><th>할 일 (순서대로)</th><th>걸리는 시간</th></tr></thead><tbody>
-    <tr><td><b>관리자</b><br><small>서버를 만들 사람 1명</small></td><td>⓪ <a href="#prep">설치 전 준비</a> ① <a href="#install">설치</a>(Cloudflare 가입 → 토큰 → 앱 설치 → 자동 설치) ② <a href="#setup">처음 설정 마법사</a>(구글 키 · 카카오 키 · 카드사·은행) ③ <a href="#family">가족 초대</a> ④ <a href="#firstday">첫날 해 볼 것</a></td><td>40분~1시간<br><small>(한 번만)</small></td></tr>
-    <tr><td><b>어른 가족</b></td><td>① <a href="#prep">설치 전 준비</a> 후 앱 설치 ② <b>초대 QR로 참여</b> ③ 원하면 위치·헬스·카드 문자 연결(<a href="#apk">휴대폰 앱</a>) ④ 앱 잠금 켜기</td><td>5~15분</td></tr>
-    <tr><td><b>아이</b></td><td>앱 설치 → 초대 QR로 참여. 관리자가 '기록하기·가계부'를 꺼 두면 달력·스케쥴·여행만 보여요.</td><td>5분</td></tr>
-    <tr><td><b>컴퓨터·아이폰</b>으로 보기</td><td>안드로이드 앱 ⚙ → 🛠 더 보기 → 로그인한 계정 → <b>다른 기기에서 보기</b> QR</td><td>1분</td></tr>
-  </tbody></table>
-  <div class="tip"><b>어려우면 순서만 지키세요</b> 관리자의 설치가 끝나야 가족이 참여할 수 있어요. 설치 중 막히면 그 단계 이름으로 <a href="#faq">문제 해결</a>을 찾아 보세요. Cloudflare·구글·카카오 화면은 영어가 섞여 있어요. 크롬 오른쪽 위 ⋮ → <b>번역</b>을 켜고 따라 해도 돼요(버튼 이름은 이 설명서에 영어 그대로 적어 두었어요).</div>
+  <h2>무엇을 하고 싶나요?</h2>
+  <p class="lead">다 읽을 필요 없어요. <b>하고 싶은 일</b>을 누르면 그 순서만 보여 드려요. 아래 장들은 접혀 있고, 필요할 때 제목을 눌러 펼쳐요.</p>
+  <div class="tasks" role="tablist">
+    <button type="button" class="task" data-t="new"><span class="ti">🆕</span><b>처음 설치</b><small>서버를 만드는 관리자</small></button>
+    <button type="button" class="task" data-t="join"><span class="ti">👪</span><b>초대받아 시작</b><small>가족·지인</small></button>
+    <button type="button" class="task" data-t="upd"><span class="ti">⬆️</span><b>업데이트</b><small>앱·서버 새 버전</small></button>
+    <button type="button" class="task" data-t="help"><span class="ti">🆘</span><b>문제가 생겼어요</b><small>오류·안 됨</small></button>
+    <button type="button" class="task" data-t="mine"><span class="ti">🎨</span><b>우리 집만 바꾸기</b><small>내 Claude와 맞춤</small></button>
+    <button type="button" class="task" data-t="tour"><span class="ti">📖</span><b>무엇을 할 수 있나요</b><small>탭별 기능</small></button>
+  </div>
+  <div class="task-box" data-for="new" hidden><h3>🆕 처음 설치 (관리자 한 명, 30분)</h3><ol class="steps">
+    <li>휴대폰 설정에서 <b>보안 위험 자동 차단 끄기 · Play 프로텍트 잠시 끄기 · 크롬 설치 허용</b> <a href="#prep">자세히</a></li>
+    <li><a href="https://family-log-dl.sw84-doo.workers.dev/FamilyLog.apk"><b>📥 기본판 앱 받기</b></a> → 설치</li>
+    <li>앱 첫 화면 <b>🆕 우리 집 서버를 처음 만들어요 → 서버 만들기 시작</b>: Cloudflare 가입 → R2 켜기 → API 토큰 만들기 <a href="#install">자세히</a></li>
+    <li>⚠️ 토큰은 <b>한 번만</b> 보여요. 캡처하지 말고 복사해서 바로 앱에 붙여넣어요.</li>
+    <li>만들기가 끝나면 <b>관리자 복구 코드를 종이에 적고</b> → 처음 설정 도우미 6단계 → 가족 초대 QR 만들기 <a href="#family">자세히</a></li>
+  </ol></div>
+  <div class="task-box" data-for="join" hidden><h3>👪 초대받아 시작 (5분)</h3><ol class="steps">
+    <li>휴대폰 설정에서 <b>보안 위험 자동 차단 끄기 · 크롬 설치 허용</b> <a href="#prep">자세히</a></li>
+    <li><a href="https://family-log-dl.sw84-doo.workers.dev/FamilyLog.apk"><b>📥 기본판 앱 받기</b></a> → 설치</li>
+    <li>앱 첫 화면 <b>👪 가족에게 초대받았어요 → QR 찍기</b> → 관리자가 보여 준 초대 QR을 찍어요 (24시간 안)</li>
+    <li>⚙ 맨 위 <b>✅ 준비 점검</b>에서 위치·알림·배터리를 켜요(동선·출퇴근을 쓸 때) <a href="#apk">자세히</a></li>
+  </ol></div>
+  <div class="task-box" data-for="upd" hidden><h3>⬆️ 업데이트</h3><ol class="steps">
+    <li><b>휴대폰 앱 (각자)</b>: 화면 아래 초록 <b>📱 새 앱</b> 띠 → 업데이트</li>
+    <li><b>서버 (관리자)</b>: 화면 아래 파란 <b>🆕 새 서버</b> 띠 → 바뀐 점·업데이트 → 1분 안에 가족 화면도 저절로 새로고침</li>
+    <li>띠가 안 뜨면: ⚙ → 🛠 더 보기 → <b>서버 업데이트 → ⬆️ 최신 버전 확인</b> ('지켜보는 중'이면 기다리지 않고 지금 올리기)</li>
+    <li>업데이트 뒤 화면이 하얘도 25초 기다리면 저절로 되돌아가요 <a href="#custom">자세히</a></li>
+  </ol></div>
+  <div class="task-box" data-for="help" hidden><h3>🆘 문제가 생겼어요</h3><ol class="steps">
+    <li>앱을 <b>완전히 닫았다가</b> 다시 열어요</li>
+    <li>서버가 최신인지: ⚙ → 🛠 더 보기 → 앱 버전 (아니면 업데이트)</li>
+    <li>내 맞춤을 쓰면 ⚙ → 🛠 더 보기 → 🎨 내 맞춤 → <b>끄고</b> 다시 해 보기</li>
+    <li>⚙ 맨 아래 <b>💬 문제·제안 보내기</b>에 적고 → <b>🤖 내 Claude에게 물어볼 말 복사</b>(원인 같이 찾기) 또는 <b>📮 개발자에게 바로 보내기</b>(버그·수정 요청)</li>
+    <li>자주 있는 문제와 해결: <a href="#faq">자주 묻는 질문</a></li>
+  </ol></div>
+  <div class="task-box" data-for="mine" hidden><h3>🎨 우리 집만 바꾸기 (관리자)</h3><ol class="steps">
+    <li>먼저 설정으로 되는지: 탭 숨기기는 ⚙ → 🧩 기능·탭 보이기, 다크 모드는 ⚙ → 화면 모드</li>
+    <li>⚙ → 🛠 더 보기 → 🎨 내 맞춤 → <b>🤖 Claude에게 부탁할 말 복사</b></li>
+    <li>claude.ai 새 대화에 붙여넣고 바꾸고 싶은 것을 적고, 화면 캡처를 첨부해요(웹 검색 켜기)</li>
+    <li>받은 <b>custom.js · custom.css</b>를 <b>📤 파일 올리기</b>로 올려요. 이상하면 '내 맞춤 켜기' 끄기 <a href="#custom">자세히</a></li>
+  </ol></div>
+  <div class="task-box" data-for="tour" hidden><h3>📖 무엇을 할 수 있나요</h3><ul>
+    <li><a href="#t-cal">📅 일정/가계부</a> — 가족 달력, 가계부(카드 문자 자동), 장소·사진 기록</li>
+    <li><a href="#t-week">🗓 스케쥴</a> — 매주 반복 시간표 · <a href="#t-trip">🧳 여행일정</a> — 계획과 실제 동선</li>
+    <li><a href="#t-home">🏠 길찾기</a> — 집까지 차·대중교통·걷기 · <a href="#t-med">🎫 의료비/쿠폰</a> — 영수증 정리·청구</li>
+    <li><a href="#t-scrap">🔖 스크랩</a> — 링크 요약 모음 · <a href="#health">❤️ 수면·걸음</a> — 삼성 헬스·워치</li>
+    <li><a href="#apk">📱 휴대폰 앱</a> — 동선·출퇴근(볼륨키)·위젯·문자 받기</li>
+  </ul></div>
+  <div class="tip"><b>찾기</b> 위 찾기 칸에 단어(예: 초대, 볼륨키, 쿠폰)를 넣으면 그 내용이 든 장만 펼쳐져요.</div>
 </section>
 
 <section class="ch" id="prep" data-s>
@@ -1295,6 +1353,37 @@ mark{background:var(--goldbg);color:inherit;border-radius:3px}
   });
   // 장 바로가기를 누르면 찾기를 비워서 그 장이 보이게
   document.querySelectorAll('.chips a').forEach((a) => a.addEventListener('click', () => { if (q.value) { q.value = ''; run(); } }));
+}
+</script>
+<script>
+{
+  // 할 일 고르기
+  const tasks = [...document.querySelectorAll('.task')], boxes = [...document.querySelectorAll('.task-box')];
+  tasks.forEach((b) => b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-selected') !== 'true';
+    tasks.forEach((x) => x.setAttribute('aria-selected', 'false'));
+    boxes.forEach((x) => (x.hidden = true));
+    if (on) { b.setAttribute('aria-selected', 'true'); const bx = document.querySelector(`.task-box[data-for="${b.dataset.t}"]`); bx.hidden = false; bx.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  }));
+  // 장 접기: 맨 위 두 장(소개·무엇을 하고 싶나요) 말고는 제목과 한 줄만
+  const chs = [...document.querySelectorAll('section.ch')].filter((c) => c.id !== 'quick');
+  const openCh = (c) => c && c.classList.remove('closed');
+  for (const c of chs) {
+    c.classList.add('foldable', 'closed');
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'ch-open'; btn.textContent = '펼쳐 읽기 ▾';
+    const h = c.querySelector('h2'); const lead = c.querySelector(':scope > .lead');
+    (lead || h).after(btn);
+    btn.addEventListener('click', () => openCh(c));
+    h.addEventListener('click', () => c.classList.toggle('closed'));
+  }
+  // 주소의 #장 이름·장 안 링크를 누르면 그 장을 펼쳐요
+  const go = () => { const id = decodeURIComponent(location.hash.slice(1)); if (!id) return; const el = document.getElementById(id); const c = el && el.closest('section.ch'); if (c) { openCh(c); setTimeout(() => el.scrollIntoView({ block: 'start' }), 30); } };
+  addEventListener('hashchange', go); go();
+  document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const el = document.getElementById(a.getAttribute('href').slice(1)); const c = el && el.closest('section.ch'); if (c) openCh(c); });
+  // 찾기: 찾은 장은 펼치고, 찾기를 비우면 다시 접어요
+  const q = document.getElementById('q');
+  if (q) q.addEventListener('input', () => setTimeout(() => { const v = q.value.trim(); for (const c of chs) c.classList.toggle('closed', !v || c.classList.contains('hide')); }, 260));
 }
 </script>
 </body>

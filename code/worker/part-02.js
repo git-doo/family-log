@@ -362,7 +362,7 @@ function positionOf(resp, nowSec2 = Math.floor(Date.now() / 1e3)) {
 }
 var YQT_CERT = PERSONAL.yqtCert || "",
   YQT_KEY = PERSONAL.yqtKey || "";
-var VERSION = "2026.12.29-e",
+var VERSION = "2026.12.29-f",
   SCHEMA_VERSION = 44,
   MAX_SINGLE = 90 * 1024 * 1024,
   PAYMENT_METHODS = ["카드", "현금"],

@@ -1,7 +1,91 @@
 // schedule.js — 조각 2 (읽기용으로 편 사본. 원본: server/schedule.js)
-// 이 조각의 이름들: openDay, renderDay, onDayClick, deleteEvent, openEventView, mediaUrl, evPhotos, photoStrip, pickImages, uploadEventPhoto, REMIND_OPTS, openEventForm, showFormError
+// 이 조각의 이름들: renderDday, rangeText, openDay, renderDay, onDayClick, deleteEvent, openEventView, mediaUrl, evPhotos, photoStrip, pickImages, uploadEventPhoto, REMIND_OPTS, openEventForm, showFormError
 
 
+
+/* ================= D-DAY ================= */
+async function renderDday() {
+  const ul = $(".dd-list", S.panel);
+  const from = todayStr();
+  const to = addDays(from, DDAY_DAYS);
+  const years = [...new Set([from, to].map((d) => Number(d.slice(0, 4))))];
+  const hols = await Promise.all(years.map(holidaysForYear));
+
+  // 연휴(설날 연휴·설날·설날 연휴)는 한 줄로 묶습니다.
+  const holDays = [];
+  for (const h of hols) h.map.forEach((names, d) => d >= from && d <= to && holDays.push({ date: d, names }));
+  holDays.sort((a, b) => a.date.localeCompare(b.date));
+  const items = [];
+  for (const h of holDays) {
+    const base = h.names.map((n) => n.replace(" 연휴", ""));
+    const prev = items[items.length - 1];
+    if (
+      prev &&
+      prev.hol &&
+      addDays(prev.end, 1) === h.date &&
+      base.some((b) => prev.base.includes(b) || b === "대체공휴일")
+    ) {
+      prev.end = h.date;
+      continue;
+    }
+    items.push({ date: h.date, end: h.date, hol: true, base, title: [...new Set(base)].join(", ") });
+  }
+  // 반복 일정은 가장 가까운 한 번만 보여 줍니다.
+  for (const ev of S.events || []) {
+    const occ = expandEvent(ev, from, to);
+    if (!occ.length) continue;
+    const o = occ[0];
+    const end = o.multi ? occ[occ.length - 1].date : o.date;
+    items.push({ date: o.date, end, ev, nth: o.nth });
+  }
+  items.sort(
+    (a, b) => a.date.localeCompare(b.date) || (a.hol ? -1 : 1) || (a.ev.time || "").localeCompare(b.ev.time || ""),
+  );
+
+  const rows = items.map((it) => {
+    const when = rangeText(it.date, it.end);
+    const dd = ddayText(it.date, from);
+    if (it.hol) {
+      return `<li class="dd-row hol"><button type="button" class="dd-open" data-date="${it.date}">
+        <span class="dd-emoji" aria-hidden="true">🎌</span>
+        <span class="dd-main"><b>${esc(it.title)}</b><small>${esc(when)}</small></span>
+        <span class="dd-d num${dd === "D-DAY" ? " now" : ""}">${dd}</span></button>${can("edit") ? '<span class="dd-btns ph" aria-hidden="true"></span>' : ""}</li>`;
+    }
+    const extra = [nthLabel(it.ev, it.nth), it.ev.time ? it.ev.time : ""].filter(Boolean).join(" · ");
+    return `<li class="dd-row"><button type="button" class="dd-open" data-date="${it.date}">
+      <span class="dd-emoji" aria-hidden="true">${esc(it.ev.emoji)}</span>
+      <span class="dd-main"><b>${esc(it.ev.title)}</b><small>${esc(when)}${extra ? ` · ${esc(extra)}` : ""}</small></span>
+      <span class="dd-d num${dd === "D-DAY" ? " now" : ""}">${dd}</span></button>
+      ${can("edit") ? `<span class="dd-btns"><button type="button" class="btn sm" data-ev-edit="${esc(it.ev.id)}" data-date="${it.date}">수정</button><button type="button" class="btn sm danger" data-ev-del="${esc(it.ev.id)}">삭제</button></span>` : ""}</li>`;
+  });
+  // 처음 5개만 보이고, 나머지는 펼쳐서 봐요
+  const SHOW = 5;
+  const more = rows.length - SHOW;
+  ul.innerHTML =
+    rows.slice(0, SHOW).join("") ||
+    `<li class="empty">앞으로 ${DDAY_DAYS}일 동안 공휴일이나 등록된 일정이 없어요.</li>`;
+  let wrap = $(".dd-more", S.panel);
+  if (!wrap) {
+    wrap = document.createElement("details");
+    wrap.className = "dd-more";
+    ul.after(wrap);
+    wrap.addEventListener("toggle", () => {
+      S.ddOpen = wrap.open;
+      $("summary", wrap).textContent = wrap.open ? "접기" : `${wrap.dataset.n}개 더 보기`;
+    });
+  }
+  wrap.hidden = more <= 0;
+  wrap.dataset.n = String(Math.max(0, more));
+  wrap.open = !!S.ddOpen && more > 0;
+  wrap.innerHTML = `<summary>${wrap.open ? "접기" : `${more}개 더 보기`}</summary><ul class="list dd-list-more">${rows.slice(SHOW).join("")}</ul>`;
+}
+
+// 10월 3일 (토) / 10월 3일 (토) ~ 5일 (월) / 9월 30일 (수) ~ 10월 2일 (금)
+function rangeText(a, b) {
+  if (!b || b === a) return fmtMDW(a);
+  const end = a.slice(0, 7) === b.slice(0, 7) ? fmtMDW(b).replace(/^\d+월 /, "") : fmtMDW(b);
+  return `${fmtMDW(a)} ~ ${end}`;
+}
 
 /* ================= 날짜를 눌렀을 때 ================= */
 function openDay(date) {

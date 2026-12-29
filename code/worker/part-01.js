@@ -1,7 +1,7 @@
 // worker.js — 조각 1 (읽기용으로 편 사본. 원본: server/worker.js)
 // 이 조각의 이름들: PERSONAL, PUBLIC_CFG, breakMin, pad, kstSec, workDay, roundUp1, ceil10, monthCalc, monthLimits, pad2, DAY, monthDates, workSummary, pad22, ymAdd, dim, monthEnd, weekdayOf, hm, won, cardPeriodOf, creditOf, ledgerRange, ledgerMonth, workMonth, healthMonth, pctTxt, fit, kakaoTexts, KN, UA, json, fail, now, kstDate, KN_SQL, knSchema, getSetting, putSetting, loadState, saveState, knConfigured, client, login, getJson, nextUrl, children, lists, toItem, saveItems, readPage, pullImages, kidsnoteSync, knCounts, kidsnoteRoute, PLURAL, cmOf, readComments, postComment …
 
-// 우리가족 기록장 (나의 기록장) — worker.js (2026.12.29-e, 한 줄 배포용)
+// 우리가족 기록장 (나의 기록장) — worker.js (2026.12.29-f, 한 줄 배포용)
 var PERSONAL = {};
 var PUBLIC_CFG = {
   statsUrl: "https://family-log-dl.sw84-doo.workers.dev/stats/ingest",

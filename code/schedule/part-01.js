@@ -1,5 +1,5 @@
 // schedule.js — 조각 1 (읽기용으로 편 사본. 원본: server/schedule.js)
-// 이 조각의 이름들: isBankRow, bankKind, EMOJIS, emojiRecHtml, loginLabel, MEMBER_EMOJIS, MEMBER_COLORS, REPEAT_LABEL, DDAY_DAYS, CAL_ICON, S, loginSpan, mount, onPanelClick, moveMonth, gotoDate, refresh, normalizeEvent, indexData, expandEvent, openMonthEvents, buildOcc, nthLabel, eventColor, renderHead, cellWon, renderGrid, CELL_NAMES, cellHoliday, markSel, rangeStart, rangeBar, fmtMD, rangeLo, rangeHi, rangeDays, rangePick, rangeEnd, rangeMenu, rangeDelete, renderStrip, FOLD, MORE, simplifySettings, foldSettings, renderSums, renderDday, rangeText
+// 이 조각의 이름들: isBankRow, bankKind, EMOJIS, emojiRecHtml, loginLabel, MEMBER_EMOJIS, MEMBER_COLORS, REPEAT_LABEL, DDAY_DAYS, CAL_ICON, S, loginSpan, mount, onPanelClick, moveMonth, gotoDate, refresh, normalizeEvent, indexData, expandEvent, openMonthEvents, buildOcc, nthLabel, eventColor, renderHead, cellWon, renderGrid, CELL_NAMES, cellHoliday, markSel, rangeStart, rangeBar, fmtMD, rangeLo, rangeHi, rangeDays, rangePick, rangeEnd, rangeMenu, rangeDelete, renderStrip, FOLD, MORE, simplifySettings, foldSettings, settleWindow, isSettleRow, renderSums
 
 // 나의 기록장 — 탭1 일정/가계부 (schedule.js)
 // 달력(공휴일·음력·일정·사진·지출/수입) · 요약 3칸 · D-DAY · 날짜를 누르면 장소/가계부 기록 · 설정
@@ -367,33 +367,33 @@ async function onPanelClick(e) {
         inLabel: "입금",
         outSplit: bankKind,
       });
-    if (sum.dataset.sum === "samsung" && kind === "settle") {
-      return openLedgerList({
-        title: `${S.m}월 정산`,
-        from: monthFrom,
-        to: monthTo,
-        kind: "income",
-        note: "분류가 '정산'인 수입(회사 카드비 정산 등)",
-        pick: (x) => x.category === "정산",
-      });
-    }
     if (sum.dataset.sum === "samsung") {
+      // 지출: 카드 주기(예 11/13~12/12) · 정산: 그 주기가 끝난 다음날~한 달(예 12/13~1/12, 보통 25일 입금) + 이 카드 취소·환불(주기 안)
       const split = new Set(store.accounts.filter((a) => a.split).map((a) => a.name));
-      const name = { company: "회사 지출", personal: "개인 지출", all: "지출 (개인·회사)", net: "회사 지출" }[kind];
+      const name = {
+        company: "회사 지출",
+        personal: "개인 지출",
+        all: "지출 (개인·회사)",
+        net: "회사 지출",
+        settle: "회사 지출",
+      }[kind];
+      const inCycle = (x) => x.date >= S.card.from && x.date <= S.card.to;
+      const md2 = (s) => `${Number(s.slice(5, 7))}/${Number(s.slice(8))}`;
       return openLedgerList({
         title: `${S.m}월 정산 삼성카드 ${name}`,
         from: S.card.from,
-        to: S.card.to,
-        kind: "expense",
+        to: [S.card.to, S.settleWin.to].sort().pop(),
+        period: `지출 ${md2(S.card.from)}~${md2(S.card.to)} · 정산 ${md2(S.settleWin.from)}~${md2(S.settleWin.to)} 입금`,
+        kind: kind === "settle" ? "income" : kind === "net" ? "all" : "expense",
         outSplit: (x) => (x.scope === "company" ? "회사" : "개인"),
-        note: `삼성카드(${[...split].join("·") || "개인/회사 나누는 카드 없음"}) ${name}`,
-        // 카드에는 수입이 없어요: 가운데 칸은 '정산' = 같은 기간에 들어온 정산(분류 '정산', 회사 카드비 등) + 이 카드의 취소·환불
+        note: `이번 카드 주기에 쓴 돈과, 그걸 갚아 준 돈(보통 25일)을 비교해요`,
         inLabel: "정산",
         pick: (x) =>
           x.type === "income"
-            ? x.category === "정산" || split.has(x.account)
-            : split.has(x.account) &&
-              (kind === "company" || kind === "net"
+            ? isSettleRow(x, split)
+            : inCycle(x) &&
+              split.has(x.account) &&
+              (kind === "company" || kind === "net" || kind === "settle"
                 ? x.scope === "company"
                 : kind === "personal"
                   ? x.scope !== "company"
@@ -452,6 +452,7 @@ async function refresh({ events = false } = {}) {
   S.from = from;
   S.to = to;
   S.card = cardPeriod(S.y, S.m);
+  S.settleWin = settleWindow(S.card);
   const token = ++S.token;
   renderHead();
 
@@ -473,7 +474,8 @@ async function refresh({ events = false } = {}) {
 
   // 가계부는 카드 정산 기간(전월 14일~)까지 한 번에 받습니다.
   const ledgerFrom = S.card.from < from ? S.card.from : from;
-  const ledgerTo = S.card.to > to ? S.card.to : to;
+  // 정산(회사가 갚아 준 돈)은 카드 주기가 끝난 다음 한 달(보통 25일 입금)까지 받아야 해요
+  const ledgerTo = [S.card.to, to, S.settleWin.to].sort().pop();
   const status = $(".cal-status", S.panel);
   try {
     const [evs, visits, ledger] = await Promise.all([
@@ -938,8 +940,7 @@ function simplifySettings(root) {
     open = JSON.parse(storageGet("setOpen", "{}")) || {};
   } catch {}
   d.open = !!open["더 보기"];
-  d.innerHTML =
-    '<summary><h3>🛠 더 보기 <small class="fold-note">관리·고급 설정</small></h3></summary><div class="set-more-body"></div>';
+  d.innerHTML = `<summary><h3>🛠 더 보기 <small class="fold-note" style="font-weight:500;color:var(--ink-3)">관리·고급 ${secs.length}개</small></h3></summary><div class="set-more-body"></div>`;
   d.addEventListener("toggle", () => {
     open["더 보기"] = d.open;
     storageSet("setOpen", JSON.stringify(open));
@@ -982,7 +983,20 @@ function foldSettings(root) {
         `<small class="fold-note${key === "문제 알림" ? " warn" : ""}">${esc(String(note))}</small>`,
       );
     d.appendChild(sum);
-    while (sec.firstChild) d.appendChild(sec.firstChild);
+    // 펼친 내용은 한 덩어리(왼쪽 선)로, 끝에 '▲ 접기' — 어디까지가 이 칸인지 보이게
+    const body = document.createElement("div");
+    body.className = "fold-body";
+    while (sec.firstChild) body.appendChild(sec.firstChild);
+    d.appendChild(body);
+    const close = document.createElement("button");
+    close.type = "button";
+    close.className = "fold-close";
+    close.textContent = `▲ ${key} 접기`;
+    close.addEventListener("click", () => {
+      d.open = false;
+      sum.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    });
+    d.appendChild(close);
     d.open = open[key] != null ? !!open[key] : key === "문제 알림" && !!store.alerts;
     d.addEventListener("toggle", () => {
       open[key] = d.open;
@@ -992,6 +1006,24 @@ function foldSettings(root) {
   }
 }
 
+// 카드 주기가 끝난 다음날 ~ 한 달 뒤 같은 날: 그 주기 카드값을 회사가 갚아 주는 때(보통 25일)
+function settleWindow(card) {
+  const d = new Date(card.to + "T00:00:00");
+  const from = new Date(d.getTime() + 86400000);
+  const to = new Date(
+    d.getFullYear(),
+    d.getMonth() + 1,
+    Math.min(d.getDate(), new Date(d.getFullYear(), d.getMonth() + 2, 0).getDate()),
+  );
+  const f = (x) => `${x.getFullYear()}-${pad2(x.getMonth() + 1)}-${pad2(x.getDate())}`;
+  return { from: f(from), to: f(to) };
+}
+// 정산으로 치는 입금: 분류 '정산'이고 정산 기간 안 + 나누는 카드의 취소·환불(카드 주기 안)
+function isSettleRow(x, split) {
+  if (x.type !== "income") return false;
+  if (x.category === "정산") return x.date >= S.settleWin.from && x.date <= S.settleWin.to;
+  return split.has(x.account) && x.date >= S.card.from && x.date <= S.card.to;
+}
 /* ================= 요약 3칸 ================= */
 function renderSums() {
   const ym = `${S.y}-${pad2(S.m)}`;
@@ -1008,9 +1040,11 @@ function renderSums() {
   const sumAmt = (rows) => rows.reduce((n, x) => n + x.amount, 0);
   const company = sumAmt(samsungRows.filter((x) => x.scope === "company"));
   const personal = sumAmt(samsungRows.filter((x) => x.scope !== "company"));
-  // 지출 = 삼성카드 회사 사용분, 입금 = 이번 달에 들어온 '정산' 수입(회사 카드비 정산), 합계 = 입금 − 지출
-  const settleRows = S.ledger.filter((x) => x.type === "income" && x.category === "정산" && x.date.startsWith(ym));
+  // 지출 = 이번 카드 주기의 회사 사용분, 정산 = 그 주기를 갚아 준 돈(주기 끝 다음날~한 달, 보통 25일 입금) + 이 카드 취소·환불
+  // 합계 = 정산 − 회사 지출 → +면 받은 돈이 더 많음(덜 씀), −면 더 씀
+  const settleRows = S.ledger.filter((x) => isSettleRow(x, splitAccts));
   const settle = sumAmt(settleRows);
+  const settlePending = !settleRows.some((x) => x.category === "정산") && todayStr() <= S.settleWin.to;
   const visits = S.visits.filter((v) => v.dt.startsWith(ym));
   const photos = visits.reduce((n, v) => n + v.media.filter((m) => m.kind === "image").length, 0);
   const videos = visits.reduce((n, v) => n + v.media.filter((m) => m.kind === "video").length, 0);
@@ -1074,7 +1108,7 @@ function renderSums() {
           ? `<article class="sum-card samsung">
       <header><span class="sum-tag">정산</span><h3>${splitTitle} <button type="button" class="sum-x" data-act="card-export" title="엑셀로 내보내기">📤 내보내기</button></h3><p class="sum-period num">${md(S.card.from)}~${md(S.card.to)}</p></header>
       <button type="button" class="sum-row" data-sum="samsung" data-kind="all"><span>지출</span><b class="num amt-out">${won(company + personal)}</b><span class="sum-subs num"><span>개인 ${won(personal)}</span><span>회사 ${won(company)}</span></span></button>
-      <button type="button" class="sum-row" data-sum="samsung" data-kind="settle"><span>정산</span><b class="num amt-in">${won(settle)}</b></button>
+      <button type="button" class="sum-row" data-sum="samsung" data-kind="settle"><span>정산 <small style="font-weight:400;color:var(--ink-3)">${md(S.settleWin.from)}~${md(S.settleWin.to)} 입금</small></span><b class="num amt-in">${settlePending ? '<small style="font-weight:500;color:var(--ink-3)">아직 안 들어옴</small>' : won(settle)}</b></button>
       <button type="button" class="sum-row total" data-sum="samsung" data-kind="net"><span>합계 <small style="font-weight:400;color:var(--ink-3)">정산−회사</small></span><b class="num ${settle - company < 0 ? "amt-out" : settle - company > 0 ? "amt-in" : ""}">${signedWon(settle - company)}</b></button>
     </article>`
           : "")
@@ -1086,88 +1120,4 @@ function renderSums() {
       <button type="button" class="sum-row" data-sum="place" data-kind="photos"><span>사진·영상</span><b class="num">${photos}<small>장</small>${videos ? ` <span class="pv">· ${videos}<small>개</small></span>` : ""}</b></button>
       ${store.features && store.features.kidsnote && feat("kidsnote") ? `<button type="button" class="sum-row kn-row" data-act="kidsnote"><span>🏫 키즈노트${S.kn && S.kn.isNew ? ' <i class="kn-new" aria-label="새 글">N</i>' : ""}<small class="kn-last">${S.kn && S.kn.last_date ? `마지막 글 ${Number(S.kn.last_date.slice(5, 7))}/${Number(S.kn.last_date.slice(8, 10))}` : "&nbsp;"}</small></span><b class="num" style="font-size:15px">보기<small>›</small></b></button>` : ""}
     </article>`;
-}
-
-/* ================= D-DAY ================= */
-async function renderDday() {
-  const ul = $(".dd-list", S.panel);
-  const from = todayStr();
-  const to = addDays(from, DDAY_DAYS);
-  const years = [...new Set([from, to].map((d) => Number(d.slice(0, 4))))];
-  const hols = await Promise.all(years.map(holidaysForYear));
-
-  // 연휴(설날 연휴·설날·설날 연휴)는 한 줄로 묶습니다.
-  const holDays = [];
-  for (const h of hols) h.map.forEach((names, d) => d >= from && d <= to && holDays.push({ date: d, names }));
-  holDays.sort((a, b) => a.date.localeCompare(b.date));
-  const items = [];
-  for (const h of holDays) {
-    const base = h.names.map((n) => n.replace(" 연휴", ""));
-    const prev = items[items.length - 1];
-    if (
-      prev &&
-      prev.hol &&
-      addDays(prev.end, 1) === h.date &&
-      base.some((b) => prev.base.includes(b) || b === "대체공휴일")
-    ) {
-      prev.end = h.date;
-      continue;
-    }
-    items.push({ date: h.date, end: h.date, hol: true, base, title: [...new Set(base)].join(", ") });
-  }
-  // 반복 일정은 가장 가까운 한 번만 보여 줍니다.
-  for (const ev of S.events || []) {
-    const occ = expandEvent(ev, from, to);
-    if (!occ.length) continue;
-    const o = occ[0];
-    const end = o.multi ? occ[occ.length - 1].date : o.date;
-    items.push({ date: o.date, end, ev, nth: o.nth });
-  }
-  items.sort(
-    (a, b) => a.date.localeCompare(b.date) || (a.hol ? -1 : 1) || (a.ev.time || "").localeCompare(b.ev.time || ""),
-  );
-
-  const rows = items.map((it) => {
-    const when = rangeText(it.date, it.end);
-    const dd = ddayText(it.date, from);
-    if (it.hol) {
-      return `<li class="dd-row hol"><button type="button" class="dd-open" data-date="${it.date}">
-        <span class="dd-emoji" aria-hidden="true">🎌</span>
-        <span class="dd-main"><b>${esc(it.title)}</b><small>${esc(when)}</small></span>
-        <span class="dd-d num${dd === "D-DAY" ? " now" : ""}">${dd}</span></button>${can("edit") ? '<span class="dd-btns ph" aria-hidden="true"></span>' : ""}</li>`;
-    }
-    const extra = [nthLabel(it.ev, it.nth), it.ev.time ? it.ev.time : ""].filter(Boolean).join(" · ");
-    return `<li class="dd-row"><button type="button" class="dd-open" data-date="${it.date}">
-      <span class="dd-emoji" aria-hidden="true">${esc(it.ev.emoji)}</span>
-      <span class="dd-main"><b>${esc(it.ev.title)}</b><small>${esc(when)}${extra ? ` · ${esc(extra)}` : ""}</small></span>
-      <span class="dd-d num${dd === "D-DAY" ? " now" : ""}">${dd}</span></button>
-      ${can("edit") ? `<span class="dd-btns"><button type="button" class="btn sm" data-ev-edit="${esc(it.ev.id)}" data-date="${it.date}">수정</button><button type="button" class="btn sm danger" data-ev-del="${esc(it.ev.id)}">삭제</button></span>` : ""}</li>`;
-  });
-  // 처음 5개만 보이고, 나머지는 펼쳐서 봐요
-  const SHOW = 5;
-  const more = rows.length - SHOW;
-  ul.innerHTML =
-    rows.slice(0, SHOW).join("") ||
-    `<li class="empty">앞으로 ${DDAY_DAYS}일 동안 공휴일이나 등록된 일정이 없어요.</li>`;
-  let wrap = $(".dd-more", S.panel);
-  if (!wrap) {
-    wrap = document.createElement("details");
-    wrap.className = "dd-more";
-    ul.after(wrap);
-    wrap.addEventListener("toggle", () => {
-      S.ddOpen = wrap.open;
-      $("summary", wrap).textContent = wrap.open ? "접기" : `${wrap.dataset.n}개 더 보기`;
-    });
-  }
-  wrap.hidden = more <= 0;
-  wrap.dataset.n = String(Math.max(0, more));
-  wrap.open = !!S.ddOpen && more > 0;
-  wrap.innerHTML = `<summary>${wrap.open ? "접기" : `${more}개 더 보기`}</summary><ul class="list dd-list-more">${rows.slice(SHOW).join("")}</ul>`;
-}
-
-// 10월 3일 (토) / 10월 3일 (토) ~ 5일 (월) / 9월 30일 (수) ~ 10월 2일 (금)
-function rangeText(a, b) {
-  if (!b || b === a) return fmtMDW(a);
-  const end = a.slice(0, 7) === b.slice(0, 7) ? fmtMDW(b).replace(/^\d+월 /, "") : fmtMDW(b);
-  return `${fmtMDW(a)} ~ ${end}`;
 }

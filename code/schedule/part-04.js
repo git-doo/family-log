@@ -1,5 +1,5 @@
 // schedule.js — 조각 4 (읽기용으로 편 사본. 원본: server/schedule.js)
-// 이 조각의 이름들: CSS, fmtWhen, loadDeployStatus, unzipAll, pickZip, zipUpdate, runDeploy, loadActivity, SEARCH_CSS, openSearch, nfmt, bytesText, usageBar, loadUsage, agoText
+// 이 조각의 이름들: CSS, fmtWhen, loadDeployStatus, unzipAll, pickZip, zipUpdate, runDeploy, loadActivity, SEARCH_CSS, openSearch, nfmt, bytesText, usageBar, loadUsage
 
 
 
@@ -112,13 +112,17 @@ const CSS = `
 .cal-nav .today-btn{white-space:nowrap}
 .set-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:0 0 14px}
 .set-quick .btn{min-height:46px;font-weight:700}
-.set-more{margin:14px 0 6px;border-top:1px solid var(--rule);padding-top:6px}
-.set-more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:8px 0}
+.set-more{margin:18px 0 8px;border-radius:14px;background:var(--rule)}
+.set-more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:54px;padding:0 14px}
 .set-more>summary::-webkit-details-marker{display:none}
-.set-more>summary h3{margin:0;font-size:16px}
-.set-more>summary::after{content:'⌄';font-size:20px;color:var(--ink-3);transition:transform .2s}
-.set-more[open]>summary::after{transform:rotate(180deg)}
-.set-more-body{padding-left:2px}
+.set-more>summary h3{margin:0;font-size:16px;flex:1}
+.set-more>summary::after{content:'펼치기 ▾';font-size:12px;font-weight:700;color:var(--ink-2);background:var(--card,var(--paper));border-radius:999px;padding:4px 9px}
+.set-more[open]>summary::after{content:'접기 ▴'}
+.set-more[open]>summary{border-bottom:1px dashed color-mix(in srgb,var(--ink-3) 40%,transparent)}
+.set-more-body{padding:10px 8px 6px 14px}
+.set-more-body details.set-sec.fold>summary{min-height:46px}
+.set-more-body details.set-sec.fold>summary h3{font-size:14.5px;font-weight:600}
+.set-more-body>.set-sec:not(.fold){border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin:0 0 8px;background:var(--card,var(--paper))}
 .rep-sec{margin-top:10px}
 .cal-legend{display:flex;justify-content:flex-end;gap:12px;margin:6px 2px 0;font-size:12px;color:var(--ink-3)}
 .cal-legend span{display:inline-flex;align-items:center;gap:3px}
@@ -274,18 +278,23 @@ const CSS = `
 .swatch[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
 .mem-badge{flex:0 0 38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--c) 18%,transparent);box-shadow:inset 0 0 0 2px var(--c)}
 .row-chev{color:var(--ink-3)}
-.set-sec{margin-bottom:24px}
-.set-sec h3{font-size:14px;margin:0 0 6px}
-details.set-sec.fold{margin-bottom:0;border-top:1px solid var(--rule)}
-details.set-sec.fold>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:48px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.set-sec{margin:0 0 10px}
+.set-sec h3{font-size:15px;margin:0 0 6px}
+/* 칸마다 카드. 펼치면 제목줄에 색, 내용은 왼쪽 선과 함께 들여쓰기, 끝에 '▲ 접기' */
+details.set-sec.fold{margin:0 0 8px;border:1px solid var(--rule);border-radius:14px;background:var(--card,var(--paper));overflow:hidden}
+details.set-sec.fold>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 details.set-sec.fold>summary::-webkit-details-marker{display:none}
-details.set-sec.fold>summary h3{margin:0;flex:1}
-details.set-sec.fold>summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--ink-3);border-bottom:2px solid var(--ink-3);transform:rotate(45deg);margin:0 6px 4px 0;transition:transform .15s}
-details.set-sec.fold[open]>summary::after{transform:rotate(-135deg);margin-bottom:-2px}
-details.set-sec.fold[open]{padding-bottom:16px}
-details.set-sec.fold .fold-note{font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+details.set-sec.fold>summary h3{margin:0;flex:1;font-size:15.5px;font-weight:700}
+details.set-sec.fold>summary::after{content:'펼치기 ▾';flex:none;font-size:12px;font-weight:700;color:var(--ink-3);border:1px solid var(--rule);border-radius:999px;padding:4px 9px;white-space:nowrap}
+details.set-sec.fold[open]>summary{background:color-mix(in srgb,var(--jade,#1f7a63) 10%,transparent);border-bottom:1px solid var(--rule)}
+details.set-sec.fold[open]>summary h3{color:var(--jade,#1f7a63)}
+details.set-sec.fold[open]>summary::after{content:'접기 ▴';color:var(--jade,#1f7a63);border-color:currentColor}
+details.set-sec.fold[open]{box-shadow:0 2px 10px rgba(0,0,0,.06)}
+details.set-sec.fold .fold-body{border-left:3px solid color-mix(in srgb,var(--jade,#1f7a63) 35%,transparent);padding:2px 0 2px 12px;margin:12px 14px 0}
+details.set-sec.fold .fold-close{display:block;margin:12px auto 12px;border:0;background:none;color:var(--ink-3);font-size:13px;font-weight:700;padding:8px 16px;cursor:pointer}
+details.set-sec.fold .fold-note{font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums;font-weight:600}
 details.set-sec.fold .fold-note.warn{color:var(--danger-ink);font-weight:700}
-details.set-sec.fold+.set-sec:not(.fold){margin-top:20px}
+.sheet-body>.set-sec:not(.fold):not(.set-more):not(.rep-sec){border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin:0 0 8px}
 .set-sec p{margin:0;font-size:14px;color:var(--ink-2)}
 .set-sec .hint{margin-top:6px;font-size:13px;color:var(--ink-3)}
 .cycle-row{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
@@ -813,10 +822,3 @@ async function loadUsage(box) {
   html += '<p class="hint">Cloudflare 집계는 몇 분 늦게 반영돼요. 날짜는 UTC 기준이에요.</p>';
   box.innerHTML = html;
 }
-
-// ---------- 관리자: 문제 알림 (가족 휴대폰 자료 끊김, 화면·서버 오류) ----------
-const agoText = (t, now) => {
-  if (!t) return "받은 적 없음";
-  const m = Math.round((now - t) / 60);
-  return m < 60 ? `${m}분 전` : m < 48 * 60 ? `${Math.round(m / 60)}시간 전` : `${Math.round(m / 1440)}일 전`;
-};

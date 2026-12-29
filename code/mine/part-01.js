@@ -177,8 +177,13 @@ function sendToDev(fullText, txt, withInfo) {
         })()
       : "";
   const s = openSheet({
-    title: "🐞 개발자에게 보내기",
-    body: `<p class="hint">아래 내용이 그대로 개발자에게 가요. 우리 집 서버 주소(${esc(location.host)})도 함께 가요. 이름·가계부·위치 같은 기록은 가지 않아요.</p>
+    title: "📮 개발자에게 보내기",
+    body: `<div class="seg" role="radiogroup" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px">
+        <label class="check" style="border:1px solid var(--rule);border-radius:12px;padding:10px"><input type="radio" name="dk" value="bug" checked> 🐞 버그·오류</label>
+        <label class="check" style="border:1px solid var(--rule);border-radius:12px;padding:10px"><input type="radio" name="dk" value="request"> 💡 수정·기능 요청</label>
+      </div>
+      <label class="check"><input type="checkbox" data-d="name" checked> 보낸 사람 이름 같이 보내기 (<b>${esc((store.me && store.me.name) || "")}</b>)</label>
+      <p class="hint">아래 내용이 그대로 개발자에게 가요. 우리 집 서버 주소(${esc(location.host)})도 함께 가요. 가계부·위치 같은 기록은 가지 않아요.</p>
       <pre style="white-space:pre-wrap;font-size:12px;background:var(--rule);padding:8px;border-radius:8px;max-height:34vh;overflow:auto">${esc(fullText)}</pre>
       <label class="field"><span>답장 받을 연락처 (선택)</span><input type="text" data-d="contact" maxlength="80" placeholder="예) 카톡 아이디 또는 이메일 — 비워도 돼요"></label>
       <p class="hint">캡처가 필요하면 개발자가 연락처로 부탁드릴 수 있어요. 비밀번호·토큰·복구 코드는 적지 마세요.</p>
@@ -186,7 +191,7 @@ function sendToDev(fullText, txt, withInfo) {
   });
   s.body.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-d]");
-    if (!b || b.dataset.d === "contact") return;
+    if (!b || b.dataset.d === "contact" || b.dataset.d === "name") return;
     if (b.dataset.d === "no") return closeSheet(s);
     b.disabled = true;
     b.textContent = "보내는 중…";
@@ -199,6 +204,8 @@ function sendToDev(fullText, txt, withInfo) {
           ver: APP_VERSION,
           app: appVer,
           role: store.me && store.me.admin ? "admin" : "member",
+          kind: ($('input[name="dk"]:checked', s.body) || {}).value || "bug",
+          who: $('[data-d="name"]', s.body).checked ? (store.me && store.me.name) || "" : "",
           text: txt,
           info: withInfo ? fullText : "",
           contact: $('[data-d="contact"]', s.body).value.trim(),
@@ -256,7 +263,7 @@ export async function openBugs() {
                   x,
                 ) => `<div class="bug-it" data-id="${x.id}" style="border:1px solid var(--rule);border-radius:12px;padding:10px;margin:8px 0">
         <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap"><b>#${x.id} ${esc(BUG_ST[x.status] || x.status)}</b><small>${esc(new Date(x.at).toLocaleString("ko-KR"))}</small></div>
-        <div class="hint">${esc(x.server || "?")} · 서버 ${esc(x.ver || "?")}${x.app ? ` · 앱 ${esc(x.app)}` : ""} · ${x.role === "admin" ? "관리자" : "가족"}${x.contact ? ` · 연락처 ${esc(x.contact)}` : ""}</div>
+        <div class="hint">${x.kind === "request" ? "💡 수정·기능 요청" : "🐞 버그·오류"} · 보낸 사람 <b>${esc(x.who || "(이름 없음)")}</b> (${x.role === "admin" ? "관리자" : "가족"})${x.contact ? ` · 연락처 ${esc(x.contact)}` : ""}<br>${esc(x.server || "?")} · 서버 ${esc(x.ver || "?")}${x.app ? ` · 앱 ${esc(x.app)}` : ""}</div>
         <p style="white-space:pre-wrap;margin:6px 0">${esc(x.text)}</p>
         ${x.info ? `<details><summary>자세한 정보</summary><pre style="white-space:pre-wrap;font-size:12px">${esc(x.info)}</pre></details>` : ""}
         <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${["seen", "fixed", "closed"].map((k) => `<button type="button" class="btn small" style="flex:0 0 auto;width:auto" data-b="st" data-v="${k}" ${x.status === k ? "disabled" : ""}>${BUG_ST[k]}</button>`).join("")}<button type="button" class="btn small" style="flex:0 0 auto;width:auto" data-b="copy">📋 Claude용 복사</button></div>
@@ -285,7 +292,7 @@ export async function openBugs() {
       } else if (b.dataset.b === "copy") {
         const x = (s.body._items || []).find((y) => y.id === id) || {};
         await copyText(
-          `[우리가족 기록장 버그 신고 #${id}]\n서버 ${x.server} · ${x.ver} · ${x.role}\n${x.text}\n\n${x.info || ""}\n\n위 신고를 보고 원인을 찾아 본선에서 고쳐 줘.`,
+          `[우리가족 기록장 ${x.kind === "request" ? "수정 요청" : "버그 신고"} #${id}]\n보낸 사람 ${x.who || "-"} (${x.role}) · 서버 ${x.server} · ${x.ver}\n${x.text}\n\n${x.info || ""}\n\n위 ${x.kind === "request" ? "요청을 검토해서 본선에 넣어" : "신고를 보고 원인을 찾아 본선에서 고쳐"} 줘.`,
         );
         toast("복사했어요. Claude에게 붙여넣어 고쳐 달라고 하세요.");
       }
@@ -423,8 +430,8 @@ export function openReport() {
       <pre class="rep-prev" style="white-space:pre-wrap;font-size:12px;background:var(--rule);padding:8px;border-radius:8px;max-height:30vh;overflow:auto"></pre>
       <div class="btn-row"><button type="button" class="btn primary wide" data-r="copy">📋 글 복사하기</button></div>
       <p class="hint">복사한 뒤 카톡 등에 붙여넣어 보내 주세요. 화면 캡처도 같이 보내면 더 빨리 고칠 수 있어요.</p>
-      <div class="btn-row"><button type="button" class="btn wide" data-r="dev">🐞 개발자에게 바로 보내기</button></div>
-      <p class="hint">진짜 버그·오류일 때 눌러요. 위 글이 앱 개발자에게 바로 가요(카톡 없이). 하루 5건까지예요.</p>
+      <div class="btn-row"><button type="button" class="btn wide" data-r="dev">📮 개발자에게 바로 보내기 (버그·수정 요청)</button></div>
+      <p class="hint">버그·오류나 고쳐 줬으면 하는 것을 앱 개발자에게 바로 보내요(카톡 없이). 하루 5건까지예요.</p>
       <div class="btn-row"><button type="button" class="btn wide" data-r="claude">🤖 내 Claude에게 물어볼 말 복사</button></div>
       <p class="hint">내 Claude(claude.ai)와 먼저 원인을 찾아보고 싶을 때예요. 붙여넣고 화면 캡처를 같이 주세요. 토큰·복구 코드·초대 QR은 주지 마세요.</p>`,
   });

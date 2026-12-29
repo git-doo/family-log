@@ -276,25 +276,25 @@ async function onPanelClick(e) {
     const label = { expense: '지출', income: '입금', all: '합계' }[kind];
     if (sum.dataset.sum === 'month')
       return openLedgerList({ title: `${S.m}월 통장 ${label}`, from: monthFrom, to: monthTo, kind, note: '신용카드 사용분 제외 (카드값은 \'카드\' 분류로)', pick: isBankRow, inLabel: '입금', outSplit: bankKind });
-    if (sum.dataset.sum === 'samsung' && kind === 'settle') {
-      return openLedgerList({ title: `${S.m}월 정산`, from: monthFrom, to: monthTo, kind: 'income', note: "분류가 '정산'인 수입(회사 카드비 정산 등)", pick: (x) => x.category === '정산' });
-    }
     if (sum.dataset.sum === 'samsung') {
+      // 지출: 카드 주기(예 11/13~12/12) · 정산: 그 주기가 끝난 다음날~한 달(예 12/13~1/12, 보통 25일 입금) + 이 카드 취소·환불(주기 안)
       const split = new Set(store.accounts.filter((a) => a.split).map((a) => a.name));
-      const name = { company: '회사 지출', personal: '개인 지출', all: '지출 (개인·회사)', net: '회사 지출' }[kind];
+      const name = { company: '회사 지출', personal: '개인 지출', all: '지출 (개인·회사)', net: '회사 지출', settle: '회사 지출' }[kind];
+      const inCycle = (x) => x.date >= S.card.from && x.date <= S.card.to;
+      const md2 = (s) => `${Number(s.slice(5, 7))}/${Number(s.slice(8))}`;
       return openLedgerList({
         title: `${S.m}월 정산 삼성카드 ${name}`,
         from: S.card.from,
-        to: S.card.to,
-        kind: 'expense',
+        to: [S.card.to, S.settleWin.to].sort().pop(),
+        period: `지출 ${md2(S.card.from)}~${md2(S.card.to)} · 정산 ${md2(S.settleWin.from)}~${md2(S.settleWin.to)} 입금`,
+        kind: kind === 'settle' ? 'income' : kind === 'net' ? 'all' : 'expense',
         outSplit: (x) => (x.scope === 'company' ? '회사' : '개인'),
-        note: `삼성카드(${[...split].join('·') || '개인/회사 나누는 카드 없음'}) ${name}`,
-        // 카드에는 수입이 없어요: 가운데 칸은 '정산' = 같은 기간에 들어온 정산(분류 '정산', 회사 카드비 등) + 이 카드의 취소·환불
+        note: `이번 카드 주기에 쓴 돈과, 그걸 갚아 준 돈(보통 25일)을 비교해요`,
         inLabel: '정산',
         pick: (x) =>
           x.type === 'income'
-            ? x.category === '정산' || split.has(x.account)
-            : split.has(x.account) && (kind === 'company' || kind === 'net' ? x.scope === 'company' : kind === 'personal' ? x.scope !== 'company' : true),
+            ? isSettleRow(x, split)
+            : inCycle(x) && split.has(x.account) && (kind === 'company' || kind === 'net' || kind === 'settle' ? x.scope === 'company' : kind === 'personal' ? x.scope !== 'company' : true),
       });
     }
     if (sum.dataset.sum === 'place') return openPlaceList({ title: `${S.m}월 장소`, from: monthFrom, to: monthTo });
@@ -349,6 +349,7 @@ async function refresh({ events = false } = {}) {
   S.from = from;
   S.to = to;
   S.card = cardPeriod(S.y, S.m);
+  S.settleWin = settleWindow(S.card);
   const token = ++S.token;
   renderHead();
 
@@ -370,7 +371,8 @@ async function refresh({ events = false } = {}) {
 
   // 가계부는 카드 정산 기간(전월 14일~)까지 한 번에 받습니다.
   const ledgerFrom = S.card.from < from ? S.card.from : from;
-  const ledgerTo = S.card.to > to ? S.card.to : to;
+  // 정산(회사가 갚아 준 돈)은 카드 주기가 끝난 다음 한 달(보통 25일 입금)까지 받아야 해요
+  const ledgerTo = [S.card.to, to, S.settleWin.to].sort().pop();
   const status = $('.cal-status', S.panel);
   try {
     const [evs, visits, ledger] = await Promise.all([
@@ -768,7 +770,7 @@ function simplifySettings(root) {
     open = JSON.parse(storageGet('setOpen', '{}')) || {};
   } catch {}
   d.open = !!open['더 보기'];
-  d.innerHTML = '<summary><h3>🛠 더 보기 <small class="fold-note">관리·고급 설정</small></h3></summary><div class="set-more-body"></div>';
+  d.innerHTML = `<summary><h3>🛠 더 보기 <small class="fold-note" style="font-weight:500;color:var(--ink-3)">관리·고급 ${secs.length}개</small></h3></summary><div class="set-more-body"></div>`;
   d.addEventListener('toggle', () => {
     open['더 보기'] = d.open;
     storageSet('setOpen', JSON.stringify(open));
@@ -799,7 +801,20 @@ function foldSettings(root) {
       key === '문제 알림' && store.alerts ? `${store.alerts}건` : key === '앱 버전' ? APP_VERSION : key === '가족 구성원' ? `${store.members.length}명` : key === '카드·계좌' ? `${store.accounts.length}개` : '';
     if (note) sum.insertAdjacentHTML('beforeend', `<small class="fold-note${key === '문제 알림' ? ' warn' : ''}">${esc(String(note))}</small>`);
     d.appendChild(sum);
-    while (sec.firstChild) d.appendChild(sec.firstChild);
+    // 펼친 내용은 한 덩어리(왼쪽 선)로, 끝에 '▲ 접기' — 어디까지가 이 칸인지 보이게
+    const body = document.createElement('div');
+    body.className = 'fold-body';
+    while (sec.firstChild) body.appendChild(sec.firstChild);
+    d.appendChild(body);
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'fold-close';
+    close.textContent = `▲ ${key} 접기`;
+    close.addEventListener('click', () => {
+      d.open = false;
+      sum.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+    d.appendChild(close);
     d.open = open[key] != null ? !!open[key] : key === '문제 알림' && !!store.alerts;
     d.addEventListener('toggle', () => {
       open[key] = d.open;
@@ -809,6 +824,20 @@ function foldSettings(root) {
   }
 }
 
+// 카드 주기가 끝난 다음날 ~ 한 달 뒤 같은 날: 그 주기 카드값을 회사가 갚아 주는 때(보통 25일)
+function settleWindow(card) {
+  const d = new Date(card.to + 'T00:00:00');
+  const from = new Date(d.getTime() + 86400000);
+  const to = new Date(d.getFullYear(), d.getMonth() + 1, Math.min(d.getDate(), new Date(d.getFullYear(), d.getMonth() + 2, 0).getDate()));
+  const f = (x) => `${x.getFullYear()}-${pad2(x.getMonth() + 1)}-${pad2(x.getDate())}`;
+  return { from: f(from), to: f(to) };
+}
+// 정산으로 치는 입금: 분류 '정산'이고 정산 기간 안 + 나누는 카드의 취소·환불(카드 주기 안)
+function isSettleRow(x, split) {
+  if (x.type !== 'income') return false;
+  if (x.category === '정산') return x.date >= S.settleWin.from && x.date <= S.settleWin.to;
+  return split.has(x.account) && x.date >= S.card.from && x.date <= S.card.to;
+}
 /* ================= 요약 3칸 ================= */
 function renderSums() {
   const ym = `${S.y}-${pad2(S.m)}`;
@@ -821,9 +850,11 @@ function renderSums() {
   const sumAmt = (rows) => rows.reduce((n, x) => n + x.amount, 0);
   const company = sumAmt(samsungRows.filter((x) => x.scope === 'company'));
   const personal = sumAmt(samsungRows.filter((x) => x.scope !== 'company'));
-  // 지출 = 삼성카드 회사 사용분, 입금 = 이번 달에 들어온 '정산' 수입(회사 카드비 정산), 합계 = 입금 − 지출
-  const settleRows = S.ledger.filter((x) => x.type === 'income' && x.category === '정산' && x.date.startsWith(ym));
+  // 지출 = 이번 카드 주기의 회사 사용분, 정산 = 그 주기를 갚아 준 돈(주기 끝 다음날~한 달, 보통 25일 입금) + 이 카드 취소·환불
+  // 합계 = 정산 − 회사 지출 → +면 받은 돈이 더 많음(덜 씀), −면 더 씀
+  const settleRows = S.ledger.filter((x) => isSettleRow(x, splitAccts));
   const settle = sumAmt(settleRows);
+  const settlePending = !settleRows.some((x) => x.category === '정산') && todayStr() <= S.settleWin.to;
   const visits = S.visits.filter((v) => v.dt.startsWith(ym));
   const photos = visits.reduce((n, v) => n + v.media.filter((m) => m.kind === 'image').length, 0);
   const videos = visits.reduce((n, v) => n + v.media.filter((m) => m.kind === 'video').length, 0);
@@ -881,7 +912,7 @@ function renderSums() {
         (splitAccts.size ? `<article class="sum-card samsung">
       <header><span class="sum-tag">정산</span><h3>${splitTitle} <button type="button" class="sum-x" data-act="card-export" title="엑셀로 내보내기">📤 내보내기</button></h3><p class="sum-period num">${md(S.card.from)}~${md(S.card.to)}</p></header>
       <button type="button" class="sum-row" data-sum="samsung" data-kind="all"><span>지출</span><b class="num amt-out">${won(company + personal)}</b><span class="sum-subs num"><span>개인 ${won(personal)}</span><span>회사 ${won(company)}</span></span></button>
-      <button type="button" class="sum-row" data-sum="samsung" data-kind="settle"><span>정산</span><b class="num amt-in">${won(settle)}</b></button>
+      <button type="button" class="sum-row" data-sum="samsung" data-kind="settle"><span>정산 <small style="font-weight:400;color:var(--ink-3)">${md(S.settleWin.from)}~${md(S.settleWin.to)} 입금</small></span><b class="num amt-in">${settlePending ? '<small style="font-weight:500;color:var(--ink-3)">아직 안 들어옴</small>' : won(settle)}</b></button>
       <button type="button" class="sum-row total" data-sum="samsung" data-kind="net"><span>합계 <small style="font-weight:400;color:var(--ink-3)">정산−회사</small></span><b class="num ${settle - company < 0 ? 'amt-out' : settle - company > 0 ? 'amt-in' : ''}">${signedWon(settle - company)}</b></button>
     </article>` : '')
       : '') +
@@ -2242,13 +2273,17 @@ const CSS = `
 .cal-nav .today-btn{white-space:nowrap}
 .set-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:0 0 14px}
 .set-quick .btn{min-height:46px;font-weight:700}
-.set-more{margin:14px 0 6px;border-top:1px solid var(--rule);padding-top:6px}
-.set-more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:8px 0}
+.set-more{margin:18px 0 8px;border-radius:14px;background:var(--rule)}
+.set-more>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:54px;padding:0 14px}
 .set-more>summary::-webkit-details-marker{display:none}
-.set-more>summary h3{margin:0;font-size:16px}
-.set-more>summary::after{content:'⌄';font-size:20px;color:var(--ink-3);transition:transform .2s}
-.set-more[open]>summary::after{transform:rotate(180deg)}
-.set-more-body{padding-left:2px}
+.set-more>summary h3{margin:0;font-size:16px;flex:1}
+.set-more>summary::after{content:'펼치기 ▾';font-size:12px;font-weight:700;color:var(--ink-2);background:var(--card,var(--paper));border-radius:999px;padding:4px 9px}
+.set-more[open]>summary::after{content:'접기 ▴'}
+.set-more[open]>summary{border-bottom:1px dashed color-mix(in srgb,var(--ink-3) 40%,transparent)}
+.set-more-body{padding:10px 8px 6px 14px}
+.set-more-body details.set-sec.fold>summary{min-height:46px}
+.set-more-body details.set-sec.fold>summary h3{font-size:14.5px;font-weight:600}
+.set-more-body>.set-sec:not(.fold){border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin:0 0 8px;background:var(--card,var(--paper))}
 .rep-sec{margin-top:10px}
 .cal-legend{display:flex;justify-content:flex-end;gap:12px;margin:6px 2px 0;font-size:12px;color:var(--ink-3)}
 .cal-legend span{display:inline-flex;align-items:center;gap:3px}
@@ -2404,18 +2439,23 @@ const CSS = `
 .swatch[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink)}
 .mem-badge{flex:0 0 38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:color-mix(in srgb,var(--c) 18%,transparent);box-shadow:inset 0 0 0 2px var(--c)}
 .row-chev{color:var(--ink-3)}
-.set-sec{margin-bottom:24px}
-.set-sec h3{font-size:14px;margin:0 0 6px}
-details.set-sec.fold{margin-bottom:0;border-top:1px solid var(--rule)}
-details.set-sec.fold>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:48px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.set-sec{margin:0 0 10px}
+.set-sec h3{font-size:15px;margin:0 0 6px}
+/* 칸마다 카드. 펼치면 제목줄에 색, 내용은 왼쪽 선과 함께 들여쓰기, 끝에 '▲ 접기' */
+details.set-sec.fold{margin:0 0 8px;border:1px solid var(--rule);border-radius:14px;background:var(--card,var(--paper));overflow:hidden}
+details.set-sec.fold>summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:52px;padding:0 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 details.set-sec.fold>summary::-webkit-details-marker{display:none}
-details.set-sec.fold>summary h3{margin:0;flex:1}
-details.set-sec.fold>summary::after{content:'';width:8px;height:8px;border-right:2px solid var(--ink-3);border-bottom:2px solid var(--ink-3);transform:rotate(45deg);margin:0 6px 4px 0;transition:transform .15s}
-details.set-sec.fold[open]>summary::after{transform:rotate(-135deg);margin-bottom:-2px}
-details.set-sec.fold[open]{padding-bottom:16px}
-details.set-sec.fold .fold-note{font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+details.set-sec.fold>summary h3{margin:0;flex:1;font-size:15.5px;font-weight:700}
+details.set-sec.fold>summary::after{content:'펼치기 ▾';flex:none;font-size:12px;font-weight:700;color:var(--ink-3);border:1px solid var(--rule);border-radius:999px;padding:4px 9px;white-space:nowrap}
+details.set-sec.fold[open]>summary{background:color-mix(in srgb,var(--jade,#1f7a63) 10%,transparent);border-bottom:1px solid var(--rule)}
+details.set-sec.fold[open]>summary h3{color:var(--jade,#1f7a63)}
+details.set-sec.fold[open]>summary::after{content:'접기 ▴';color:var(--jade,#1f7a63);border-color:currentColor}
+details.set-sec.fold[open]{box-shadow:0 2px 10px rgba(0,0,0,.06)}
+details.set-sec.fold .fold-body{border-left:3px solid color-mix(in srgb,var(--jade,#1f7a63) 35%,transparent);padding:2px 0 2px 12px;margin:12px 14px 0}
+details.set-sec.fold .fold-close{display:block;margin:12px auto 12px;border:0;background:none;color:var(--ink-3);font-size:13px;font-weight:700;padding:8px 16px;cursor:pointer}
+details.set-sec.fold .fold-note{font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums;font-weight:600}
 details.set-sec.fold .fold-note.warn{color:var(--danger-ink);font-weight:700}
-details.set-sec.fold+.set-sec:not(.fold){margin-top:20px}
+.sheet-body>.set-sec:not(.fold):not(.set-more):not(.rep-sec){border:1px solid var(--rule);border-radius:14px;padding:12px 14px;margin:0 0 8px}
 .set-sec p{margin:0;font-size:14px;color:var(--ink-2)}
 .set-sec .hint{margin-top:6px;font-size:13px;color:var(--ink-3)}
 .cycle-row{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600}
