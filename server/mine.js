@@ -122,6 +122,15 @@ GitHub 공개 저장소 git-doo/family-log 의 CUSTOMIZE.md(맞춤 안내서)를
 지금 앱 버전: ${APP_VERSION}
 바꾸고 싶은 것: (여기에 적어 주세요)`;
 
+const CLAUDE_HELP = (report) => `'우리가족 기록장' 앱에서 문제가 있어요. 원인을 같이 찾아 주세요.
+먼저 GitHub 공개 저장소 git-doo/family-log 의 HELP.md(문제 해결 안내서)를 읽고 그 순서대로 봐 주세요.
+쓰는 법 설명서: https://family-log-dl.sw84-doo.workers.dev/
+- 제가 할 수 있는 해결책(설정·권한·업데이트·되돌리기 등)을 쉬운 말로 단계별로 알려 주세요.
+- 앱 본선 코드를 고쳐서 제 서버에 올리게 하지는 말아 주세요. 진짜 버그 같으면 관리자에게 보낼 글을 HELP.md 양식으로 써 주세요.
+- 필요하면 화면 캡처나 ⚙ → 🛠 더 보기 → ⚠️ 문제 알림 내용을 달라고 해 주세요.
+
+${report}`;
+
 export async function mountCustomBox(box) {
   const draw = async () => {
     let s;
@@ -232,7 +241,9 @@ export function openReport() {
       <label class="check"><input type="checkbox" data-r="err" checked> 최근 오류 기록과 휴대폰 정보 같이 보내기</label>
       <pre class="rep-prev" style="white-space:pre-wrap;font-size:12px;background:var(--rule);padding:8px;border-radius:8px;max-height:30vh;overflow:auto"></pre>
       <div class="btn-row"><button type="button" class="btn primary wide" data-r="copy">📋 글 복사하기</button></div>
-      <p class="hint">복사한 뒤 카톡 등에 붙여넣어 보내 주세요. 화면 캡처도 같이 보내면 더 빨리 고칠 수 있어요.</p>`,
+      <p class="hint">복사한 뒤 카톡 등에 붙여넣어 보내 주세요. 화면 캡처도 같이 보내면 더 빨리 고칠 수 있어요.</p>
+      <div class="btn-row"><button type="button" class="btn wide" data-r="claude">🤖 내 Claude에게 물어볼 말 복사</button></div>
+      <p class="hint">내 Claude(claude.ai)와 먼저 원인을 찾아보고 싶을 때예요. 붙여넣고 화면 캡처를 같이 주세요. 토큰·복구 코드·초대 QR은 주지 마세요.</p>`,
   });
   const build = () => {
     const txt = $('[data-r="txt"]', s.body).value.trim();
@@ -250,6 +261,11 @@ export function openReport() {
   s.body.addEventListener('change', prev);
   prev();
   s.body.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-r="claude"]')) {
+      const ok = await copyText(CLAUDE_HELP(build()));
+      toast(ok ? '복사했어요. 내 Claude 대화창에 붙여넣고 화면 캡처를 같이 주세요.' : '복사하지 못했어요.', { ms: 5000 });
+      return;
+    }
     if (!e.target.closest('[data-r="copy"]')) return;
     const ok = await copyText(build());
     toast(ok ? '복사했어요. 카톡 등에 붙여넣어 보내 주세요.' : '복사하지 못했어요. 위 글을 길게 눌러 복사해 주세요.', { ms: 5000 });

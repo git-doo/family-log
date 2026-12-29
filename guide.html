@@ -76,7 +76,7 @@ html{scroll-padding-top:76px;scroll-behavior:smooth}
     <div>
       <h1>우리 가족의 하루를<br>한곳에, 우리 서버에</h1>
       <p>일정·가계부·여행·의료비·쿠폰·스크랩, 그리고 원하면 출퇴근과 수면까지. 이 설명서는 앱의 모든 탭과 버튼이 <b>무엇을 하는지, 왜 있는지, 무엇을 설정하면 어떻게 되는지</b>를 처음 쓰는 분도 따라 할 수 있게 하나씩 적었어요.</p>
-      <div class="meta"><span>안드로이드 앱 + 웹</span><span>Cloudflare 무료 서버</span><span>가족은 QR로 참여</span><span>서버 2026.12.29-b 기준</span></div>
+      <div class="meta"><span>안드로이드 앱 + 웹</span><span>Cloudflare 무료 서버</span><span>가족은 QR로 참여</span><span>서버 2026.12.29-c 기준</span></div>
       <div class="dl"><a class="dlb" href="https://family-log-dl.sw84-doo.workers.dev/FamilyLog.apk">📥 안드로이드 앱 받기 (기본판)</a><a href="#prep">받기 전에 꼭 읽기 (2분)</a></div>
     </div>
     <figure style="margin:0" aria-label="예시 화면: 일정/가계부 탭">
@@ -1145,7 +1145,26 @@ mark{background:var(--goldbg);color:inherit;border-radius:3px}
     <tr><td>서버 자료를 읽어 우리 집만의 요약 보기</td><td>휴대폰 앱(위치·위젯·문자) 동작 바꾸기, 오류 고치기</td></tr>
   </tbody></table>
 
-  <h3>④ 사용법이 궁금할 때 Claude에게 묻기</h3>
+  <h3>④ 오류·문제를 내 Claude와 함께 해결하기 (누구나)</h3>
+  <p>관리자에게 보내기 전에, 내 Claude와 먼저 원인을 찾아볼 수 있어요. 앱 코드는 공개 저장소에 있어서 Claude가 직접 읽고 판단해요. Claude는 <b>문제 해결 안내서(<a href="https://github.com/git-doo/family-log/blob/main/HELP.md">HELP.md</a>)</b> 순서대로 봐요.</p>
+  <div class="flow"><span>⚙ → 💬 문제·제안 보내기</span><i>→</i><span>🤖 내 Claude에게 물어볼 말 복사</span><i>→</i><span>Claude 대화창에 붙여넣기 + 캡처</span><i>→</i><span>해결책 따라 하기 / 버그면 보낼 글 받기</span></div>
+  <ol class="steps">
+    <li>앱 ⚙ 맨 아래 <b>💬 문제·제안 보내기</b>를 열고, 무엇이 문제인지 적어요(어느 탭, 무엇을 눌렀을 때, 어떻게 됐는지).</li>
+    <li><b>🤖 내 Claude에게 물어볼 말 복사</b>를 눌러요. 내가 적은 내용 + 버전·기종·화면 크기·최근 오류 + Claude가 지킬 규칙이 함께 복사돼요.</li>
+    <li>claude.ai 대화창(새 대화)에 붙여넣고, 오류가 보이는 <b>화면 캡처</b>를 첨부해서 보내요.</li>
+    <li>Claude가 묻는 게 있으면 답해요. 관리자라면 <b>⚙ → 🛠 더 보기 → ⚠️ 문제 알림</b> 캡처를 달라고 할 수 있어요.</li>
+    <li>Claude가 알려 주는 해결책을 따라 해요. 예: 서버 업데이트, 준비 점검에서 권한 켜기, 내 맞춤 끄기, 키 넣기.</li>
+    <li><b>진짜 버그</b>로 보이면 Claude가 <b>관리자에게 보낼 글</b>(증상·재현 방법·의심 원인·고치는 방법 제안)을 써 줘요. 그 글을 카톡으로 관리자(앱을 알려 준 분)에게 보내면, 본선에서 고쳐 모든 집이 업데이트로 받아요.</li>
+  </ol>
+  <table class="stack"><thead><tr><th>Claude가 해 주는 것</th><th>Claude에게 맡기지 않는 것</th></tr></thead><tbody>
+    <tr><td>원인 찾기, 쉬운 말로 단계별 해결책</td><td>본선 코드를 고쳐서 내 서버에 올리기 (다음 업데이트 때 지워지고, 집마다 앱이 갈라져요)</td></tr>
+    <tr><td>설정·권한·업데이트·되돌리기 안내</td><td>Cloudflare 화면에서 자료(D1)를 직접 고치기</td></tr>
+    <tr><td>버그면 관리자에게 보낼 정리된 글</td><td>토큰·복구 코드·초대 QR·비밀번호 받기 (필요 없어요)</td></tr>
+    <tr><td>맞춤 때문이면 맞춤 파일 고치기 (③)</td><td>가계부·급여·위치 기록 보기</td></tr>
+  </tbody></table>
+  <div class="tip"><b>먼저 해 볼 세 가지</b> ① 앱을 완전히 닫았다 다시 열기 ② 서버가 최신인지(⚙ → 🛠 더 보기 → 앱 버전) ③ 내 맞춤을 쓰면 끄고 다시 해 보기. 이것만으로 풀리는 경우가 많아요.</div>
+
+  <h3>⑤ 사용법이 궁금할 때 Claude에게 묻기</h3>
   <p>맞춤이 아니라 <b>쓰는 법</b>이 궁금하면 이 설명서 주소를 Claude에게 주고 물어보세요: "<code>https://family-log-dl.sw84-doo.workers.dev/</code> 이 설명서를 보고, 우리가족 기록장에서 가족을 초대하는 방법을 알려 줘." 화면 캡처를 같이 주면 "지금 이 화면에서 어디를 누르면 돼?"처럼 물어도 돼요.</p>
 </section>
 <section class="ch" id="faq" data-s>
